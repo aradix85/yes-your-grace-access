@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The plugin tested without the game: the very library that goes into the game, on the .NET Framework
+       of Windows. What asks something of the running engine fails here, so what is tested is free of it.
+       tools\check.py runs it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- The runner that does not take a run without any test for a good one. -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <ProjectReference Include="..\..\plugin\Herald.csproj" />
+    <Reference Include="$(Core)\BepInEx.dll" />
+    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll" />
+    <Content Include="..\..\CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

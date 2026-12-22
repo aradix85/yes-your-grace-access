@@ -1,0 +1,10 @@
+#!/bin/sh
+# No commit without every check passing. What is checked is what is about to be committed, taken
+# out into a folder of its own, not what happens to lie in the working folder. Switched on with
+# git config core.hooksPath .githooks
+
+copy=$(mktemp -d)
+trap 'rm -rf "$copy"' EXIT
+git checkout-index --all --prefix="$copy/"
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
+python -u "$copy/tools/check.py"

@@ -1,0 +1,20 @@
+<Project>
+  <!-- Taken in by every C# project here, by its name and place: the compiler's strictest reading of
+       our own code. A warning stops the build; what does not fit this kind of program is switched
+       off by name, with its reason, in .editorconfig. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Only with this on does the compiler see which lines that take in a namespace are unused;
+         the remarks on undocumented members that come with it are not wanted. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- The game's libraries and the loader's; tools\game.py gives the GameFolder. -->
+    <Managed>$(GameFolder)\Yes, Your Grace_Data\Managed</Managed>
+    <Core>$(GameFolder)\BepInEx\core</Core>
+  </PropertyGroup>
+</Project>

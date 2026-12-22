@@ -1,0 +1,40 @@
+# What the tools and their tests need, on Python 3.12 or later: pip install --group dev
+[dependency-groups]
+dev = ["coverage", "mypy", "pytest", "ruff", "UnityPy[ttgen]"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+include = ["tools/*.py", "tests/*.py"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "B", "C4", "UP", "SIM", "RET", "PTH123", "N", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["compare", "assets", "fake_game", "inventory", "bridge", "build", "channel", "check", "game", "snippet"]
+
+[tool.mypy]
+files = ["tools", "tests"]
+mypy_path = "tools"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["UnityPy.*"]
+ignore_missing_imports = true
+follow_imports = "skip"  # a library that reads binary files: its own types say less than the files do
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
+
+# What needs the running game is tried in the game and left out here; of the rest every line is tested.
+[tool.coverage.run]
+branch = true
+parallel = true  # tools/check.py runs each file of tests by itself
+source = ["tools"]
+omit = ["tools/build.py", "tools/check.py", "tools/game.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+exclude_also = ["if __name__ == .__main__.:", "def launch", "def quit_game"]
