@@ -20,8 +20,8 @@ namespace YesYourGraceAccess
             return Sentences.Join(still.SelectMany(New).ToArray());
         }
 
-        // What was last told of a window, if anything: one can get its button later, as the credits do once they have
-        // rolled by.
+        // How a window last stood as news, if it did: one can get its button later, as the credits do once they have rolled
+        // by. What was new then is told before that button is.
         public Window? Told(Window window)
         {
             return told.TryGetValue(window.Opened, out Window last) ? last : null;

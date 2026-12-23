@@ -20,7 +20,7 @@ r"""Start the game with the bridge, ask it questions, tell it what to do, and st
     python tools\bridge.py play "Down Return"     keys one by one, and after each what was heard
     python tools\bridge.py do press "Space:3"     keys in a row without waiting; :3 holds one three seconds
     python tools\bridge.py do mouse "960 540"     let the pointer of a trial rest there
-    python tools\bridge.py do speaks 1            a trial goes on as if NVDA were still speaking, until do speaks 0
+    python tools\bridge.py do speaks 2.5          a trial goes on as if NVDA spoke that many seconds on each text
     python tools\bridge.py do eval "Time.frameCount"                C# in the game; @path reads it from a file
     python tools\bridge.py do record "AC.Menu.TurnOn|self"          log every call of a method
 

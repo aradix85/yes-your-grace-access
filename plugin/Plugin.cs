@@ -40,6 +40,7 @@ namespace YesYourGraceAccess
         {
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             if (Input.anyKeyDown) nvda.KeyPressed();
+            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) nvda.Pause();
             layer.Frame(windows.Read(), keys.Pressed());
         }
 

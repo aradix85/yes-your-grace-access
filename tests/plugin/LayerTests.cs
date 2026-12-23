@@ -48,29 +48,104 @@ namespace YesYourGraceAccess.Tests
         public void A_message_waits_too_as_long_as_NVDA_has_not_begun_with_what_came_before_it()
         {
             var both = new List<Window> { Of(1, Text("Gold minus 5")), Of(2, Text("Dear king"), Button("Continue")) };
-            Frame(both);
-            Frame(both);
-            Assert.Equal(new[] { "Dear king. Continue", "Gold minus 5" }, heard);
-
-            both.Add(Of(3, Text("Another"), Button("Continue")));
-            both[0] = Of(1, Text("Gold minus 6"));
-            Frame(both);
-            Frame(both);
             for (int time = 0; time < 100; time++) Frame(both);
-            Assert.Equal(new[] { "Dear king. Continue", "Gold minus 5", "Gold minus 6" }, heard);
+            Assert.Equal(new[] { "Gold minus 5" }, heard);
             Done();
-            Frame(both);
-            Frame(both);
-            Assert.Equal("Another. Continue", heard.Last());
+            for (int time = 0; time < 100; time++) Frame(both);
+            Assert.Equal(new[] { "Gold minus 5", "Dear king. Continue" }, heard);
         }
 
         [Fact]
-        public void A_key_in_the_frame_in_which_a_window_tells_itself_presses_nothing()
+        public void A_key_in_the_frame_in_which_a_window_would_tell_itself_presses_nothing()
         {
             Window letter = Of(1, Text("Dear king"), Button("Continue"));
             Frames(1, letter);
             Frames(1, letter, Key.Press);
-            Assert.Equal(new[] { "Dear king. Continue" }, heard);
+            Frames(2, letter);
+            Assert.Equal(new[] { "cut", "Dear king. Continue" }, heard);
+        }
+
+        // Two that say the same are two.
+        [Fact]
+        public void What_waits_behind_a_line_is_not_taken_away_by_the_Enter_that_goes_on()
+        {
+            Window Side(int messages) => Of(1, Enumerable.Range(0, messages).Select(at => new Part { Thing = at, Text = "Gold minus 5" }).ToArray());
+            Say("Audry: Your Grace.");
+            Frames(3, Side(0));
+            Frames(5, Side(1));
+            Frames(5, Side(2));
+            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+            Frames(1, Side(2), Key.Press);
+            Say("King Eryk: Yes?");
+            Frames(5, Side(2));
+            Assert.Equal(new[] { "Audry: Your Grace.", "on", "cut", "King Eryk: Yes?" }, heard);
+            for (int time = 0; time < 2; time++)
+            {
+                Done();
+                Frames(5, Side(2));
+            }
+
+            Assert.Equal(new[] { "Gold minus 5", "Gold minus 5" }, heard.Skip(4));
+        }
+
+        [Fact]
+        public void What_waits_is_not_taken_away_by_an_arrow_in_a_list()
+        {
+            Window side = Of(2, Text("Gold minus 5")), list = Of(1, Button("Send"), Button("Close"));
+            Frames(5, list);
+            for (int time = 0; time < 5; time++) Frame(new List<Window> { list, side });
+            foreach (Key key in new[] { Key.Down, Key.Up }) Frame(new List<Window> { list, side }, key);
+            for (int time = 0; time < 5; time++) Frame(new List<Window> { list, side });
+            Done();
+            Frame(new List<Window> { list, side });
+            Assert.Equal(new[] { "Send", "cut", "Close", "cut", "Send", "Gold minus 5" }, heard);
+        }
+
+        [Fact]
+        public void What_waits_is_not_given_together_with_the_answer_to_a_key()
+        {
+            Window side = Of(2, Text("Gold minus 5")), list = Of(1, Button("Send"), Button("Close"));
+            var both = new List<Window> { list, side };
+            Frames(5, list);
+            Frame(both);
+            Frame(both);
+            Done();
+            Frame(both, Key.Down);
+            Assert.Equal(new[] { "Send", "cut", "Close" }, heard);
+            Told(both, "Gold minus 5");
+        }
+
+        [Fact]
+        public void The_answer_to_a_key_comes_first_then_a_line_then_news_in_the_order_it_came()
+        {
+            Window Pay(bool isOn) => Of(1, new Part { Thing = "Pay", Text = "Pay", Role = Role.Switch, IsOn = isOn }, Button("Close"));
+            Window Side(string text) => Of(2, new Part { Thing = "side", Text = text });
+            Window five = Side("Gold minus 5");
+            Frames(5, Pay(false));
+            Frame(new List<Window> { Pay(false), five }, Key.Press);
+            Frame(new List<Window> { Pay(true), five });
+            Say("King Eryk: Well.");
+            var all = new List<Window> { Pay(true), Side("Gold minus 6") };
+            for (int time = 0; time < 10; time++) Frame(all);
+            Assert.Equal(new[] { "Pay, off", "cut", "Press Pay", "on" }, heard);
+            foreach (string text in new[] { "King Eryk: Well.", "Gold minus 5", "Gold minus 6" }) Told(all, text);
+        }
+
+        [Fact]
+        public void Before_a_window_that_was_not_told_every_key_cuts_off_one_text_and_presses_nothing()
+        {
+            Window Side(int messages) => Of(1, Enumerable.Range(1, messages).Select(at => new Part { Thing = at, Text = "message " + at }).ToArray());
+            Window list = Of(2, Button("Send"), Button("Close"));
+            for (int messages = 1; messages < 4; messages++) Frames(5, Side(messages));
+            var both = new List<Window> { Side(3), list };
+            foreach (Key key in new[] { Key.Press, Key.Down, Key.Press })
+            {
+                for (int time = 0; time < 9; time++) Frame(both);
+                Frame(both, key);
+            }
+
+            for (int time = 0; time < 9; time++) Frame(both);
+            Assert.Equal(new[] { "message 1", "cut", "message 2", "cut", "message 3", "cut", "Send" }, heard);
         }
 
         [Fact]
@@ -119,8 +194,11 @@ namespace YesYourGraceAccess.Tests
             Frames(2, Pay(false));
             Frames(1, Pay(false), Key.Press);
             var both = new List<Window> { side, Pay(true) };
-            for (int time = 0; time < 4; time++) Frame(both);
-            Assert.Equal(new[] { "Pay, off", "cut", "Press Pay", "on", "Gold minus 5" }, heard);
+            for (int time = 0; time < 10; time++) Frame(both);
+            Assert.Equal(new[] { "Pay, off", "cut", "Press Pay", "on" }, heard);
+            Done();
+            Frame(both);
+            Assert.Equal("Gold minus 5", heard.Last());
         }
 
         [Fact]
@@ -238,11 +316,12 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void An_Enter_in_the_frame_in_which_a_line_is_told_does_not_go_on()
+        public void An_Enter_in_the_frame_in_which_a_line_comes_does_not_go_on()
         {
             Say("Audry: Your Grace.");
             Frames(1, Key.Press);
-            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+            Frames(1);
+            Assert.Equal(new[] { "cut", "Audry: Your Grace." }, heard);
         }
 
         [Fact]
@@ -301,7 +380,12 @@ namespace YesYourGraceAccess.Tests
             Window answers = Whole(1, shown);
             Frames(3);
             Frames(1, Key.Press);
-            Frames(200, answers, Key.Press);
+            for (int time = 0; time < 100; time++)
+            {
+                Frames(1, answers, Key.Press);
+                Frames(1, answers);
+            }
+
             Assert.Equal(new[] { "Cook: Soup. Or bread?", "on" }, heard.Where(one => one != "cut").Take(2));
             Assert.Equal("Cook: Soup. Or bread?", heard.Last());
             Assert.DoesNotContain(heard, one => one.StartsWith(nameof(Key.Press), StringComparison.Ordinal));
@@ -318,7 +402,11 @@ namespace YesYourGraceAccess.Tests
             Frames(5, list);
             Say("King Eryk: Not now.");
             Frames(1, list, Key.Down);
-            Assert.Equal(new[] { "Send", "cut", "Close", "King Eryk: Not now." }, heard);
+            Frames(5, list);
+            Assert.Equal(new[] { "Send", "cut", "Close" }, heard);
+            Done();
+            Frames(1, list);
+            Assert.Equal("King Eryk: Not now.", heard.Last());
             Frames(1, list, Key.Press);
             Assert.Equal("Press Close", heard.Last());
         }
@@ -335,6 +423,16 @@ namespace YesYourGraceAccess.Tests
             Assert.DoesNotContain("on", heard);
             Frames(1, typed, Key.Press);
             Assert.Contains("on", heard);
+        }
+
+        // That it comes as soon as NVDA is done, and nothing else with it.
+        private void Told(List<Window> open, string text)
+        {
+            for (int time = 0; time < 9; time++) Frame(open);
+            heard.Clear();
+            Done();
+            for (int time = 0; time < 9; time++) Frame(open);
+            Assert.Equal(new[] { text }, heard);
         }
 
         private void Say(string line)

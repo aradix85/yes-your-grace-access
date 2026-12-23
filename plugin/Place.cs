@@ -29,6 +29,9 @@ namespace YesYourGraceAccess
         // Whether there is nothing to tell by itself.
         public bool IsTold => pressed == null && told == Window.AllText;
 
+        // What the last key brought about was not told yet.
+        public bool IsAnswering => pressed != null;
+
         // Nothing of it was told yet, or not what the last key brought about, or not what was typed: there is nothing yet a
         // key can do with it.
         public bool Waits => known == null || pressed != null || known.IsTypedIn;

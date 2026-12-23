@@ -4,18 +4,20 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using AC;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
+using UnityEngine;
 
 namespace YesYourGraceBridge
 {
     internal static class Layer
     {
         private static Traverse? windows, attention;
-        private static bool speaks;
+        private static float seconds, until;  // how long a text takes in a trial, and when the last one is done
 
         public static void Listen(Harmony harmony)
         {
@@ -25,7 +27,7 @@ namespace YesYourGraceBridge
             Type nvda = AccessTools.TypeByName("YesYourGraceAccess.Nvda");
             harmony.Patch(AccessTools.Method(nvda, "Queue"), new HarmonyMethod(typeof(Layer), nameof(Said)));
             harmony.Patch(AccessTools.Method(nvda, "Stop"), new HarmonyMethod(typeof(Layer), nameof(Stopped)));
-            if (Trial.Silent) Traverse.Create(layer.Instance).Field("nvda").Field("isSpeaking").SetValue((Func<bool>)(() => speaks));
+            if (Trial.Silent) Traverse.Create(layer.Instance).Field("nvda").Field("isSpeaking").SetValue((Func<bool>)(() => Time.realtimeSinceStartup < until));
         }
 
         // Every open window as the layer reads it, by the name it has in the game. The one in front is marked, and
@@ -62,23 +64,27 @@ namespace YesYourGraceBridge
             return Traverse.Create(words).Field("words").GetValue<Dictionary<string, string>>().Keys.Select(name => AccessTools.Method(words.GetType(), "get_Item", new[] { typeof(string) }).Invoke(words, new object[] { name })).ToList();
         }
 
-        // "1" lets a trial go on as if NVDA were still speaking, "0" ends that. In a trial NVDA is not asked, since what it
-        // says is not about the game; nothing given to it begins, so what waits for quiet comes once the patience runs out.
-        public static object Speaks(string yes)
+        // "2.5" lets a trial go on as if NVDA spoke two and a half seconds on each text, unless it is cut off. In a trial NVDA is
+        // not asked, since what it says is not about the game; without this nothing given to it begins, so what waits for
+        // quiet comes once the patience runs out.
+        public static object Speaks(string length)
         {
-            speaks = yes == "1";
-            return speaks;
+            seconds = float.Parse(length, CultureInfo.InvariantCulture);
+            until = 0;
+            return seconds;
         }
 
         private static bool Said(string text)
         {
             EventLog.Note("say", text);
+            until = Time.realtimeSinceStartup + seconds;
             return !Trial.Silent;
         }
 
         private static bool Stopped()
         {
             EventLog.Note("cancel", "");
+            until = 0;
             return !Trial.Silent;
         }
     }

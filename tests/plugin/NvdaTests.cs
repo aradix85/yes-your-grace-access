@@ -91,6 +91,53 @@ namespace YesYourGraceAccess.Tests
             Assert.True(nvda.IsQuiet());
         }
 
+        // The old text is still heard for a moment, and between that and the new one it is silent.
+        [Fact]
+        public void The_rest_of_what_a_key_cut_off_is_not_taken_for_the_answer()
+        {
+            Assert.Equal(new[] { false, false, false, false, true }, After(() => nvda.Replace("Throne"), true, false, false, true, false));
+        }
+
+        [Fact]
+        public void When_that_silence_is_too_short_to_be_seen_it_is_quiet_a_moment_later()
+        {
+            Assert.Equal(new[] { false, false, false, false, false, false, false, true }, After(() => nvda.Replace("Throne"), true, true, false, false, false, false, false, false));
+        }
+
+        [Fact]
+        public void While_NVDA_is_paused_it_is_not_quiet_and_once_it_goes_on_not_before_it_is_done()
+        {
+            Assert.DoesNotContain(true, After(nvda.Pause, new bool[60]));
+            nvda.KeyPressed();
+            Assert.Equal(new[] { false, false, false, true }, Looks(nvda.Pause, false, false, true, false));
+        }
+
+        [Fact]
+        public void Another_key_ends_the_pause_and_a_Shift_in_silence_begins_none()
+        {
+            Assert.Equal(new[] { true }, After(() => { nvda.Pause(); nvda.Stop(); }, false));
+            Assert.True(Looks(nvda.Pause, new bool[10]).Last());
+        }
+
+        // Whether it is quiet at each look after that was done while it spoke.
+        private List<bool> After(System.Action done, params bool[] speaking)
+        {
+            nvda.Queue("Gold 8");
+            speaks = true;
+            nvda.IsQuiet();
+            return Looks(done, speaking);
+        }
+
+        private List<bool> Looks(System.Action done, params bool[] speaking)
+        {
+            done();
+            return speaking.Select(now =>
+            {
+                speaks = now;
+                return nvda.IsQuiet();
+            }).ToList();
+        }
+
         private int Send(string call)
         {
             sent.Add(call);

@@ -8,7 +8,7 @@ In every window of the game with something to press the arrows up and down go th
 
 Enter presses the item that was last read out, and what that changes in the window is said: the text of an entry, a new total, a switch that is on or off, a question with its first answer. When such a panel closes you are back where you pressed. A message that comes while something else is still being read waits until that is done, so you never answer what you have not heard.
 
-What people say is read out line by line, with who says it, and Enter goes on to the next line. An Enter that cuts off what came before a line does not skip that line: it is read out next.
+What people say is read out line by line, with who says it, and Enter goes on to the next line. A key only cuts off what is being read out at that moment. What you had not heard yet, a line or a message such as a change of gold, still comes after it.
 
 When there is something to answer you hear the last line again and stand on it, with the answers under it: Down goes to the first, and Enter gives the answer that was last read out. On the line Enter does nothing, so going on never gives an answer by accident. Answers that had a time limit wait for you.
 
