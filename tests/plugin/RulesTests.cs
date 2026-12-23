@@ -19,15 +19,16 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void Only_the_edge_catches()
         {
-            None(Nodes(Files("plugin")).OfType<CatchClauseSyntax>().Where(caught => !IsAtTheEdge(caught)).Select(Place));
+            None(Nodes(Files("plugin")).OfType<CatchClauseSyntax>().Where(caught => !IsIn(caught, Edge)).Select(Place));
         }
 
-        // What is spoken and what the game calls its things stand in the data files; nameof is no text.
+        // What is spoken and what the game calls its things stand in the data files; nameof is no text. What
+        // the loader has to be told stands in its attribute, what Windows has to be told in NativeMethods.
         [Fact]
         public void No_words_stand_in_the_code()
         {
             IEnumerable<SyntaxNode> texts = Nodes(Files("plugin")).Where(node => node.IsKind(SyntaxKind.StringLiteralExpression) || node is InterpolatedStringTextSyntax);
-            None(texts.Where(text => text.ToString().Any(char.IsLetter) && !IsForTheLoader(text)).Select(Place));
+            None(texts.Where(text => text.GetFirstToken().ValueText.Any(char.IsLetter) && !IsForTheLoader(text) && !IsIn(text, "NativeMethods.cs")).Select(Place));
         }
 
         // Called from outside itself. For now a test counts too: the code is there before the keys that will
@@ -41,7 +42,7 @@ namespace YesYourGraceAccess.Tests
             CSharpCompilation all = CSharpCompilation.Create(null, plugin.Concat(Files("tests", "plugin")), libraries.Select(file => MetadataReference.CreateFromFile(file)));
             Dictionary<SyntaxTree, SemanticModel> meaning = all.SyntaxTrees.ToDictionary(file => file, file => all.GetSemanticModel(file));
             var called = new HashSet<ISymbol>(Nodes(all.SyntaxTrees).Select(node => Called(meaning[node.SyntaxTree], node)).OfType<ISymbol>(), SymbolEqualityComparer.Default);
-            IEnumerable<ISymbol> declared = Nodes(plugin).Where(node => !IsAtTheEdge(node) && node is MemberDeclarationSyntax or VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax })
+            IEnumerable<ISymbol> declared = Nodes(plugin).Where(node => !IsIn(node, Edge) && node is MemberDeclarationSyntax or VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax })
                 .Select(node => meaning[node.SyntaxTree].GetDeclaredSymbol(node)).OfType<ISymbol>().Where(symbol => symbol is not INamespaceSymbol && !symbol.IsOverride);
             None(declared.Where(symbol => !called.Contains(symbol)).Select(symbol => symbol.ToDisplayString()));
         }
@@ -75,14 +76,14 @@ namespace YesYourGraceAccess.Tests
             return files.SelectMany(file => file.GetRoot().DescendantNodes());
         }
 
-        private static bool IsAtTheEdge(SyntaxNode node)
+        private static bool IsIn(SyntaxNode node, string file)
         {
-            return Path.GetFileName(node.SyntaxTree.FilePath) == Edge;
+            return Path.GetFileName(node.SyntaxTree.FilePath) == file;
         }
 
         private static bool IsForTheLoader(SyntaxNode node)
         {
-            return IsAtTheEdge(node) && node.Ancestors().OfType<AttributeSyntax>().Any();
+            return IsIn(node, Edge) && node.Ancestors().OfType<AttributeSyntax>().Any();
         }
 
         private static string Place(SyntaxNode node)

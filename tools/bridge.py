@@ -27,7 +27,7 @@ started, as the Claude app does at an update, ends a game launched inside it too
 Every answer carries a cursor, the number the game's log stood at: act, then wait from the cursor of
 the call that acted, and the change is found even if it came before the wait began. The log names:
 scene, mode, menus (each when it changed), open (a window, in the order the game opens them, also
-within one frame), line (the game's own dialogue), say, cancel and braille
+within one frame), line (the game's own dialogue), say and cancel
 (the mod), call (a recorded method). Exit status 2 means no answer came, which says unknown, not no:
 do not repeat an action, ask `alive` instead.
 """
@@ -48,7 +48,7 @@ import snippet
 WINDOWED = ("-screen-fullscreen", "0", "-screen-width", "1280", "-screen-height", "720")
 SHOW_NOT_ACTIVE = 4  # the window opens without taking the keyboard from what is being read
 WAIT_S = 8.0
-HEARD = ("say", "braille", "line")
+HEARD = ("say", "line")
 
 Entry = tuple[int, float, str, str]  # number, seconds, name, detail
 

@@ -49,7 +49,8 @@ def compile_code(code: str) -> str:
     written = FOLDER / f"snippet{time.time_ns()}.cs"
     written.write_text(source(code), encoding="utf-8")
     library = written.with_suffix(".dll")
-    known = [*game.MANAGED.glob("*.dll"), game.CORE / "0Harmony.dll", game.PLUGINS / "YesYourGraceBridge.dll"]
+    bridge = game.PLUGINS / "YesYourGraceBridge" / "YesYourGraceBridge.dll"
+    known = [*game.MANAGED.glob("*.dll"), game.CORE / "0Harmony.dll", bridge]
     # The quotes are the compiler's own: without them a comma in a path begins the next library.
     done = subprocess.run(
         ["dotnet", _compiler(), "-nologo", "-noconfig", "-nostdlib", "-target:library", "-langversion:latest",

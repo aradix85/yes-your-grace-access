@@ -12,6 +12,7 @@
     <!-- Only with this on does the compiler see which lines that take in a namespace are unused;
          the remarks on undocumented members that come with it are not wanted. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- The game's libraries and the loader's; tools\game.py gives the GameFolder. -->
     <Managed>$(GameFolder)\Yes, Your Grace_Data\Managed</Managed>
