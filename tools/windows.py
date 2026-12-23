@@ -9,8 +9,7 @@ of its own in as well, under another name than the file has. A window that never
 and one that takes it during a scene too. After the parts of a window stand all pictures it can show,
 those that a script puts there while playing too, and the rows the game makes in it while playing, as
 copies of an object that some script holds. After the windows stand everybody who can speak, with the name
-the game shows under the mouse, and the texts of the game with their numbers, but for what people say and
-answer.
+the game shows under the mouse, and the texts of the game with their numbers.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -34,7 +33,6 @@ COPIED = [  # in which window, which script, and what it copies
 ]
 CLICKED = {"never": "ignoreMouseClicks", "in_scene": "canClickInCutscene"}
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
-SPOKEN = (0, 2)  # the kinds of text that are a line of dialogue or an answer
 UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
 FILLED = 3  # the kind of picture that can be shown for a part
 
@@ -59,8 +57,7 @@ def windows(files: assets.Files) -> ElementTree.Element:
         ElementTree.SubElement(found, "person", name=name, called=called)
     _, speech = next(files.of_class(None, "AC.SpeechManager"))
     for line in speech["lines"]:
-        if line["textType"] not in SPOKEN:
-            ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
+        ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
 
 

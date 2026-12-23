@@ -10,4 +10,6 @@ Enter presses the item that was last read out, and what that changes in the wind
 
 What people say is read out line by line, with who says it, and Enter goes on to the next line. An Enter that cuts off what came before a line does not skip that line: it is read out next.
 
+When there is something to answer you hear the last line again and stand on it, with the answers under it: Down goes to the first, and Enter gives the answer that was last read out. On the line Enter does nothing, so going on never gives an answer by accident. Answers that had a time limit wait for you.
+
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

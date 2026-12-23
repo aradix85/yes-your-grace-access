@@ -26,9 +26,9 @@ namespace YesYourGraceAccess
             IsTypedIn = Items.Exists(item => item.Part is { Role: Role.Field, IsOn: true });
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
-            IsMessage = controls == 1 && Items.Count > 1;
+            IsMessage = controls == 1 && Items.Exists(item => item.Part.Role == Role.Loose);
             int above = Items.TakeWhile(item => item.Part.Role == Role.Loose).Count();
-            Opening = controls < 2 ? Items : Items.Take(Math.Max(above, 1)).ToList();
+            Opening = controls == 0 || IsMessage ? Items : Items.Take(Math.Max(above, 1)).ToList();
         }
 
         public string Title { get; }
@@ -53,7 +53,8 @@ namespace YesYourGraceAccess
 
         public bool HasControl { get; }
 
-        // Something to read and one thing to press: there is nothing to choose.
+        // Something to read and one thing to press: there is nothing to choose. A line with one answer is none, or the Enter
+        // that goes on would give that.
         public bool IsMessage { get; }
 
         // Grows with every window that opens; one that opens again gets a new number.

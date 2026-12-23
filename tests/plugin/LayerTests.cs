@@ -9,7 +9,7 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks, waits;  // NVDA, and a line of a talk
@@ -288,6 +288,29 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Press Continue", heard.Last());
         }
 
+        [Theory]
+        [InlineData("Soup.", "Bread.")]
+        [InlineData("Soup.")]
+        public void The_Enter_that_goes_on_never_answers_and_Down_goes_to_the_first_answer(params string[] choices)
+        {
+            var talk = new Talk(new Meanings(Array.Empty<string>(), ""), words);
+            Say(talk.Line("Cook", () => "Cook", "Soup. Or bread?", false));
+            var shown = new Part();
+            shown.Parts.AddRange(choices.Select(Button));
+            talk.StandAbove(shown);
+            Window answers = Whole(1, shown);
+            Frames(3);
+            Frames(1, Key.Press);
+            Frames(200, answers, Key.Press);
+            Assert.Equal(new[] { "Cook: Soup. Or bread?", "on" }, heard.Where(one => one != "cut").Take(2));
+            Assert.Equal("Cook: Soup. Or bread?", heard.Last());
+            Assert.DoesNotContain(heard, one => one.StartsWith(nameof(Key.Press), StringComparison.Ordinal));
+            heard.Clear();
+            Frames(1, answers, Key.Down);
+            Frames(1, answers, Key.Press);
+            Assert.Equal(new[] { "cut", "Soup.", "cut", "Press Soup." }, heard);
+        }
+
         [Fact]
         public void A_line_in_front_of_which_a_list_lies_is_news_and_the_keys_are_for_the_list()
         {
@@ -385,6 +408,11 @@ namespace YesYourGraceAccess.Tests
         {
             var root = new Part();
             root.Parts.AddRange(parts);
+            return Whole(opened, root);
+        }
+
+        private static Window Whole(int opened, Part root)
+        {
             return new Window(root, new Meanings(Array.Empty<string>(), ""), words) { Opened = opened, TakesClick = true };
         }
 

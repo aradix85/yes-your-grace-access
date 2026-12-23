@@ -126,8 +126,8 @@ namespace YesYourGraceAccess.Tests
         {
             string[] lines = GameWindow.Lines(Meanings.File);
             var talk = new Talk(new Meanings(lines, nameof(Talk)), GameWindow.Words);
-            Assert.DoesNotContain(GameWindow.People.SelectMany(person => person.Select(shown => talk.Line(person.Key, () => shown, ""))), said => Regex.IsMatch(said, @"^\W|\d|\p{Ll}\p{Lu}"));
-            Assert.Equal(new[] { "King Eryk: Yes?", "Peasant: Yes?", "Cook: Yes?" }, new[] { "King Eryk", "Peasant2", "Cook" }.Select(name => talk.Line(name, () => GameWindow.People[name].Single(), "Yes?")));
+            Assert.DoesNotContain(GameWindow.People.SelectMany(person => person.Select(shown => talk.Line(person.Key, () => shown, "", false))), said => Regex.IsMatch(said, @"^\W|\d|\p{Ll}\p{Lu}"));
+            Assert.Equal(new[] { "King Eryk: Yes?", "Peasant: Yes?", "Cook: Yes?" }, new[] { "King Eryk", "Peasant2", "Cook" }.Select(name => talk.Line(name, () => GameWindow.People[name].Single(), "Yes?", false)));
 
             IEnumerable<string> named = lines.SkipWhile(line => line != "[" + nameof(Talk) + "]").Skip(1).TakeWhile(line => line.Length > 0).Select(line => line.Split('=')[0].Trim().Split(new[] { ' ' }, 2)[1]);
             Assert.DoesNotContain(named, name => !GameWindow.People.Contains(name));
@@ -301,6 +301,25 @@ namespace YesYourGraceAccess.Tests
         public void The_credits_name_each_maker_with_what_they_did()
         {
             Assert.Equal(new[] { "Developed by, Brave At Night", "Published by, No More Robots", "FMOD", "Brave At Night team:" }, AsPlayed("Credits", root => { }).Take(4));
+        }
+
+        [Fact]
+        public void The_answers_have_the_last_line_above_them_until_the_talk_ends()
+        {
+            var talk = new Talk(new Meanings(GameWindow.Lines(Meanings.File), nameof(Talk)), GameWindow.Words);
+            IEnumerable<string> Answers() => AsPlayed("Conversation", root =>
+            {
+                GameWindow.Remove(root, "Option3", "Option4", "Option5");
+                root.Named("Option1").Named("Text").Text = "Yes (5G).";
+                root.Named("Option2").Named("Text").Text = "...";
+                talk.StandAbove(root);
+            });
+            talk.Line("Peasant2", () => "", "My king.", false);
+            talk.Line("Cook", () => "Cook", "Soup. Or bread?", false);
+            talk.Line("Peasant2", () => "", "I am hungry.", true);
+            Assert.Equal(new[] { "Cook: Soup. Or bread?", "Yes (5G).", "Say nothing." }, Answers());
+            talk.Ends();
+            Assert.Equal(new[] { "Yes (5G).", "Say nothing." }, Answers());
         }
 
         [Fact]

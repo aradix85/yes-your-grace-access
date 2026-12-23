@@ -68,6 +68,10 @@ title Label
 
 [Conversation]
 nothing Slider
+text ... = SayNothing
+text … = SayNothing
+text …… = SayNothing
+text …... = SayNothing
 
 [Subtitles]
 nothing ButtonContainer

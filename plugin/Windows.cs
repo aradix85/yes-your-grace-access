@@ -11,15 +11,17 @@ namespace YesYourGraceAccess
     {
         private readonly string[] lines;
         private readonly Words words;
+        private readonly Talk talk;
         private readonly Dictionary<string, Meanings> meanings = new();
         private readonly Dictionary<Menu, int> opened = new();
         private List<Window> before = new();
         private int last;
 
-        public Windows(string[] lines, Words words)
+        public Windows(string[] lines, Words words, Talk talk)
         {
             this.lines = lines;
             this.words = words;
+            this.talk = talk;
         }
 
         public void Opens(Menu menu)
@@ -37,6 +39,7 @@ namespace YesYourGraceAccess
         private Window? Read(Menu menu)
         {
             if (Shown.Read(menu.RuntimeCanvas.transform) is not Part root) return null;
+            if (menu.appearType == AppearType.DuringConversation) talk.StandAbove(root);
             long fingerprint = root.Fingerprint();
             if (before.Find(one => one.Opened == opened[menu] && one.Fingerprint == fingerprint) is not Window window)
             {

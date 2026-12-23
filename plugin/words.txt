@@ -17,6 +17,9 @@ Of = {0} of {1}
 # A line of a talk: who says it, and what.
 Line = {0}: {1}
 
+# An answer of which the screen shows only three dots, which nobody would hear.
+SayNothing = 7347
+
 # People who have no name on the screen that can be said, besides Eryk and Aurelea below.
 Soldier = 7335
 RadovianSoldier = 10623

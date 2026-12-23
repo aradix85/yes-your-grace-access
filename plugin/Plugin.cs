@@ -21,13 +21,17 @@ namespace YesYourGraceAccess
             if (NativeMethods.LoadLibrary(Beside(NativeMethods.Client)) == IntPtr.Zero) throw new FileNotFoundException(null, NativeMethods.Client);
             string[] meanings = File.ReadAllLines(Beside(Meanings.File));
             var words = new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get);
-            windows = new Windows(meanings, words);
+            var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
+            windows = new Windows(meanings, words, talk);
             keys = new Keys(Config);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
             layer = new Layer(nvda, Pointer.Use, Talk.GoOn);
-            var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(speech)));
+            AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
+
+            // Asked right after this whether it has a time limit, and some seconds are too short to hear the answers.
+            AC.EventManager.OnStartConversation += answers => answers.isTimed = false;
         }
 
         // The windows of Unity walk with the arrows and press with Enter by themselves; with ours beside it every

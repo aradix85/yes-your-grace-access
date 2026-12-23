@@ -8,6 +8,8 @@ import pytest
 import assets
 import windows
 
+ANSWER = 2  # the kind of text an answer is
+
 
 @pytest.fixture(scope="module")
 def found(files: assets.Files) -> dict[str, ElementTree.Element]:
@@ -83,6 +85,20 @@ def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: asset
     there = {windows.hexadecimal(fields[field]) for script, field in held for _, fields in files.of_class(None, script)}
     lines = (Path(__file__).parents[1] / "plugin" / "meanings.txt").read_text(encoding="utf-8").splitlines()
     assert {line.split()[1] for line in lines if line.startswith("colour ")} == there
+
+
+def test_an_answer_that_is_only_dots_has_a_word_in_every_language(files: assets.Files) -> None:
+    _, speech = next(files.of_class(None, "AC.SpeechManager"))
+    answers = {text for line in speech["lines"] if line["textType"] == ANSWER for text in _in_all_languages(line)}
+    lines = (Path(__file__).parents[1] / "plugin" / "meanings.txt").read_text(encoding="utf-8").splitlines()
+    said = {line.split()[1] for line in lines if line.startswith("text ")}
+    dots = {text for text in answers if not any(map(str.isalnum, text))}
+    assert "..." in dots
+    assert dots <= said
+
+
+def _in_all_languages(line: assets.Fields) -> list[str]:
+    return [line["text"], *line["translationText"]]
 
 
 def test_the_buttons_that_do_nothing_are_those_a_click_did_nothing_on(found: dict[str, ElementTree.Element]) -> None:
