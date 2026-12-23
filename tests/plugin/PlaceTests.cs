@@ -41,18 +41,64 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void An_item_that_goes_just_before_Enter_is_not_pressed_nor_what_stands_there_now()
+        public void An_item_that_goes_just_before_Enter_is_not_pressed_nor_the_one_that_comes_in_its_place()
+        {
+            var place = new Place(Of("Audry", "Miller", "Throne", "Door"));
+            place.To(1);
+            place.Read(Of("Soldier", "Audry", "Throne", "Door"));
+            Assert.Null(place.Press());
+            Assert.Equal(new[] { "Throne" }, Texts(place.Here()));
+            Assert.Equal("Throne", place.Press()?.Text);
+            Assert.Equal("Door", place.Move(1)?.Text);
+
+            place.Read(Of("Soldier", "Audry"));
+            Assert.Equal("Audry", place.Move(1)?.Text);
+            place.Read(Of("Banker", "Miller"));
+            Assert.Equal("Banker", place.Move(1)?.Text);
+        }
+
+        [Fact]
+        public void An_item_that_is_back_before_the_next_key_is_still_the_place()
         {
             var place = new Place(Of("Audry", "Miller", "Throne"));
             place.To(1);
-            place.Read(Of("Soldier", "Audry", "Throne"));
-            Assert.Null(place.Press());
-            Assert.Equal(new[] { "Audry" }, Texts(place.Here()));
+            place.Read(Of("Audry", "Throne"));
+            place.Read(Of("Throne"));
+            place.Read(Of("Audry", "Miller", "Throne"));
+            Assert.Equal("Miller", place.Press()?.Text);
 
-            place.Read(Of("Throne", "Door"));
-            Assert.Null(place.Press());
+            place.Read(Of("Audry", "Throne"));
             Assert.Equal("Throne", place.Move(1)?.Text);
-            Assert.Equal("Door", place.Move(1)?.Text);
+            place.Read(Of("Audry", "Miller", "Throne"));
+            Assert.Equal("Throne", place.Press()?.Text);
+        }
+
+        // The second is called as the first was, once that has gone.
+        [Fact]
+        public void Another_with_the_same_words_is_not_pressed_for_the_one_that_was_heard()
+        {
+            Window Queue(params string[] who) => Of(who.Select(name => Control(name, "Soldier")).ToArray());
+            var place = new Place(Queue("first", "second", "third"));
+            Assert.Equal(new[] { "Soldier 1" }, Texts(place.Here()));
+            place.Read(Queue("second", "third"));
+            Assert.Null(place.Press());
+            Assert.Equal(new[] { "Soldier 1" }, Texts(place.Here()));
+        }
+
+        [Fact]
+        public void A_button_that_goes_leaves_one_on_the_control_it_lay_in()
+        {
+            Window Map(params Part[] its)
+            {
+                Part town = Control("Totkun");
+                town.Parts.AddRange(its);
+                return Of(Control("Grevno"), town, Control("Sevno"));
+            }
+
+            var place = new Place(Map(Control("Explore")));
+            place.To(2);
+            place.Read(Map());
+            Assert.Equal(new[] { "Totkun" }, Texts(place.Here()));
         }
 
         [Fact]
@@ -191,17 +237,23 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void What_closes_together_leads_back_to_where_it_began()
         {
-            Window Map(params string[] rest) => Of(new[] { "Grevno", "Totkun" }.Concat(rest).ToArray());
-            var place = new Place(Map("Explore", "Sevno"));
+            Window Map(bool isOpen, params string[] rest)
+            {
+                Part town = Control("Totkun");
+                if (isOpen) town.Parts.Add(Control("Explore"));
+                return Of(new[] { Control("Grevno"), town, Control("Sevno") }.Concat(rest.Select(name => Control(name))).ToArray());
+            }
+
+            var place = new Place(Map(true));
             place.To(2);
             place.Press();
-            place.Read(Map("Sevno", "General", "Witch"));
+            place.Read(Map(false, "General", "Witch"));
             place.Here();
             place.Press();
-            place.Read(Map("Sevno", "General", "Witch", "Confirm", "Cancel"));
+            place.Read(Map(false, "General", "Witch", "Confirm", "Cancel"));
             place.Here();
             place.Press();
-            place.Read(Map("Sevno"));
+            place.Read(Map(false));
             Assert.Equal(new[] { "Totkun" }, Texts(place.Here()));
         }
 
