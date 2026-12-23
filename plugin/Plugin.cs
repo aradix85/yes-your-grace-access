@@ -22,7 +22,7 @@ namespace YesYourGraceAccess
             windows = new Windows(File.ReadAllLines(Beside(Meanings.File)), new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get));
             keys = new Keys(Config);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
-            layer = new Layer(nvda, Pointer.Click);
+            layer = new Layer(nvda, Pointer.Use);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
         }
 

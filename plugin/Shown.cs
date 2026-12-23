@@ -20,6 +20,8 @@ namespace YesYourGraceAccess
                 if (component is Graphic { enabled: true } graphic && graphic.color.a > 0) Add(part, graphic);
             }
 
+            // What is being typed is said once it is done, and not anew at every letter.
+            if (part is { Role: Role.Field, IsOn: true }) return part;
             foreach (Transform under in thing)
             {
                 if (Read(under) is Part shown) part.Parts.Add(shown);
@@ -42,18 +44,24 @@ namespace YesYourGraceAccess
             }
         }
 
-        // A bar to scroll with is no control: the list goes everywhere by itself.
+        // A bar to scroll with is no control: the list goes everywhere by itself. In a list that folds out the engine
+        // keeps one at a time on by itself, without a group.
         private static void Add(Part part, Selectable control)
         {
             if (control is Toggle toggle)
             {
-                part.Role = toggle.group == null ? Role.Switch : Role.Choice;
+                part.Role = toggle.group == null && toggle.GetComponentInParent<Dropdown>() == null ? Role.Switch : Role.Choice;
                 part.IsOn = toggle.isOn;
             }
             else if (control is Slider slider)
             {
                 part.Role = Role.Slider;
                 part.Share = slider.normalizedValue;
+            }
+            else if (control is InputField field)
+            {
+                part.Role = Role.Field;
+                part.IsOn = field.isFocused;
             }
             else if (control is not Scrollbar)
             {

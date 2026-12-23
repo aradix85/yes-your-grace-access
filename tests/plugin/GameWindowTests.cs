@@ -11,6 +11,7 @@ namespace YesYourGraceAccess.Tests
         // What the makers left standing where the game writes something else while it is played.
         private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
         private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
+        private static readonly string[] madeByTheEngine = { "Blocker", "Dropdown List" };
         private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")), number => "");
 
         [Fact]
@@ -111,8 +112,8 @@ namespace YesYourGraceAccess.Tests
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
                 List<GameWindow> windows = GameWindow.All.FindAll(window => section == "*" || window.Title == section);
                 HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
-                IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides[1].Split(',').Select(name => name.Trim()) : Array.Empty<string>());
-                if (windows.Count == 0 || names.Any(name => !there.Contains(name))) absent.Add(section + ": " + line);
+                IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides.Skip(1).SelectMany(side => side.Split(',')).Select(name => name.Trim()) : Array.Empty<string>());
+                if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeByTheEngine.Contains(name))) absent.Add(section + ": " + line);
             }
 
             Assert.Empty(absent);
@@ -141,6 +142,31 @@ namespace YesYourGraceAccess.Tests
         public void The_options_are_read_as_they_look()
         {
             Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, On", "V-Sync, On", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => GameWindow.Remove(root, "Template")));
+        }
+
+        // As the engine's Dropdown does it: a copy of the template with a copy of its item for each choice, and a button over
+        // the rest of the window, which is gone before the list has faded out.
+        [Fact]
+        public void The_list_of_resolutions_is_all_there_is_as_long_as_it_is_open()
+        {
+            IEnumerable<string> Options(params string[] open) => AsPlayed("Game Options", root =>
+            {
+                GameWindow window = Of("Game Options");
+                Part list = root.Named("Template"), content = list.All().First(part => part.Parts.Exists(under => under.Name == "Item"));
+                list.Name = "Dropdown List";
+                content.Parts.Clear();
+                foreach (string size in new[] { "800 x 600", "1280 x 720" })
+                {
+                    Part item = window.Root.Named("Item");
+                    item.Named("Item Label").Text = size;
+                    item.IsOn = size == "1280 x 720";
+                    content.Parts.Add(item);
+                }
+
+                root.Parts.AddRange(open.Select(name => new Part { Name = name, Role = Role.Button }));
+            });
+            Assert.Equal(new[] { "800 x 600", "1280 x 720, On", "close" }, Options("Blocker"));
+            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, On" }, Options().Take(2));
         }
 
         [Fact]
@@ -306,7 +332,7 @@ namespace YesYourGraceAccess.Tests
         // Whether what stands after the equals sign is an object too, and no word.
         private static bool NamesObjects(string line)
         {
-            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides";
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "covers";
         }
 
         private static IEnumerable<GameWindow> Used()

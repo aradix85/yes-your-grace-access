@@ -15,7 +15,7 @@ namespace YesYourGraceAccess
         private string? heard;  // a message as a whole
         private Item? pressed;  // until what that brought about was told
         private List<Item> offered = new();  // the list in which that was pressed
-        private Window? known;  // as it was last told, but for a message that covered it for a while
+        private Window? known;  // as it was last told, but for what covered it for a while
         private string? told, shown;  // all its words when it was last told, and at the frame before
 
         public Place(Window window)
@@ -29,8 +29,9 @@ namespace YesYourGraceAccess
         // Whether there is nothing to tell by itself.
         public bool IsTold => pressed == null && told == Window.AllText;
 
-        // Nothing of it was told yet, or not what the last key brought about: there is nothing yet a key can do with it.
-        public bool Waits => known == null || pressed != null;
+        // Nothing of it was told yet, or not what the last key brought about, or not what was typed: there is nothing yet a
+        // key can do with it.
+        public bool Waits => known == null || pressed != null || known.IsTypedIn;
 
         private Item At => path.Select(stand => Window.Items.Find(stand.Item.Equals)).OfType<Item>().FirstOrDefault() ?? path.Last().Near(Window.Items) ?? Window.Items[0];
 
@@ -55,7 +56,7 @@ namespace YesYourGraceAccess
             if (!rests) return string.Empty;
             told = shown;
             string text = Sentences.Join(known == null ? Opening(news) : Changes(known));
-            if (known == null || !Window.IsMessage) known = Window;
+            if (known == null || !Window.IsCovered) known = Window;
             pressed = null;
             return text;
         }
@@ -73,7 +74,7 @@ namespace YesYourGraceAccess
             pressed = null;
         }
 
-        // What has to be heard before Enter presses anything: a message whole, and of any other list the item
+        // What has to be heard before a key does anything with it: a message whole, and of any other list the item
         // where the player stands. Nothing when that was heard already.
         public List<Item> Here()
         {
@@ -94,12 +95,13 @@ namespace YesYourGraceAccess
             return at < 0 || at >= Window.Items.Count ? null : Say(Window.Items[at]);
         }
 
-        // What Enter presses, if anything. A message has one thing to press, wherever in its text the player stands.
-        public Item? Press()
+        // What a key does something with, if anything; it may be for one kind of control only. A message has one thing to
+        // press, wherever in its text the player stands.
+        public Item? Press(Role? only = null)
         {
             if (!IsHeard()) return null;
             Item at = Window.IsMessage ? Window.Items.Single(item => item.Part.IsControl) : At;
-            if (!at.Part.IsControl) return null;
+            if (!at.Part.IsControl || (only != null && at.Part.Role != only)) return null;
             pressed = at;
             offered = Window.Items;
             shown = null;
@@ -116,7 +118,7 @@ namespace YesYourGraceAccess
 
         // What can be pressed anew is in the list and not said, but for the one where one stands; the other items by
         // their name and what is new of them. The one that was pressed answers first. When one stands elsewhere, or the
-        // panel one stood in has gone, that comes last.
+        // panel one stood in has gone, or the typing is done, that comes last.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
@@ -128,7 +130,7 @@ namespace YesYourGraceAccess
                 return Here().Select(item => item.Text);
             }
 
-            bool answers = pressed != null || leaves;
+            bool answers = pressed != null || leaves || (before.IsTypedIn && !Window.IsTypedIn);
             Item? at = answers ? Say(At) : IsSaid() ? At : null;
             IEnumerable<string> others = since.Where(item => !item.Equals(at) && !(item.Part.IsControl && came.Contains(item))).Select(item => item.Text);
             if (at == null || !answers) return others;
@@ -137,12 +139,13 @@ namespace YesYourGraceAccess
         }
 
         // What came was brought by the key, and when that goes one is back where the last key outside it was pressed. A
-        // button moves the list to the panel it brings, which has more than one control. A button that did not go itself
-        // brings one that was open already too: when something in it is new, or when a button of the same name brought it
-        // before, as that of another place on the map. Under a message what was pressed is only covered.
+        // button moves the list to the panel it brings, which has more than one control: to the choice that is on there, or
+        // else to the first. A button that did not go itself brings one that was open already too: when something in it is
+        // new, or when a button of the same name brought it before, as that of another place on the map. Under a cover
+        // what was pressed is still there.
         private void Bring(Item button, List<Item> came, List<Item> since)
         {
-            if (!Window.IsMessage)
+            if (!Window.IsCovered)
             {
                 StandAt(At);
                 panels.RemoveAll(open => !open.Items.Exists(Window.Items.Contains));
@@ -155,7 +158,7 @@ namespace YesYourGraceAccess
             Panel? to = outside.FindLast(open => Controls(open).Count > 1 && (open.Items == came || (stands && (open.By == button.Part.Name || open.Items.Exists(since.Contains)))));
             if (to == null || button.Part.Role != Role.Button) return;
             to.By = button.Part.Name;
-            StandAt(Controls(to)[0]);
+            StandAt(Controls(to).Find(item => item.Part is { Role: Role.Choice, IsOn: true }) ?? Controls(to)[0]);
         }
 
         private List<Item> Controls(Panel panel)

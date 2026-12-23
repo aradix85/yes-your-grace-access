@@ -8,7 +8,7 @@ namespace YesYourGraceAccess.Tests
 {
     public class WindowTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Of = {0} of {1}", "Gold = {0} gold", "News = news", "Open = open", "Closed = closed", "Map = Map", "Abbreviations = Mr.", "Deep = 7" }, number => "text " + number);
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Of = {0} of {1}", "Typing = typing", "Gold = {0} gold", "News = news", "Open = open", "Closed = closed", "Map = Map", "Abbreviations = Mr.", "Deep = 7" }, number => "text " + number);
 
         [Fact]
         public void A_control_gathers_the_texts_under_it_in_their_order_and_says_how_it_stands()
@@ -37,6 +37,16 @@ namespace YesYourGraceAccess.Tests
         public void A_slider_says_how_far_it_is(float share, string said)
         {
             Assert.Equal(new[] { said }, Read(new Part { Role = Role.Slider, Share = share }));
+        }
+
+        [Fact]
+        public void A_field_says_what_stands_in_it_and_whether_the_player_types_in_it()
+        {
+            Part Field(bool isOn, params Part[] under) => new() { Role = Role.Field, IsOn = isOn, Parts = { Text("", under) } };
+            Window Tasks(Part field) => new(Text("", Of(Role.Button, "Create"), field), new Meanings(Array.Empty<string>(), ""), words);
+            Assert.Equal(new[] { "Create", "feed the cat" }, Tasks(Field(false, Text("feed the cat"))).Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Create", "typing" }, Tasks(Field(true)).Items.Select(item => item.Text));
+            Assert.Equal((false, true), (Tasks(Field(false)).IsTypedIn, Tasks(Field(true)).IsTypedIn));
         }
 
         [Fact]
@@ -163,6 +173,18 @@ namespace YesYourGraceAccess.Tests
             string[] lines = { "[Map]", "hides Cover = Labels, Flower" };
             Assert.Equal(new[] { "Map" }, Read(Panel("Cover"), lines));
             Assert.Equal(new[] { "99", "End", "Map" }, Read(Panel(""), lines));
+        }
+
+        [Fact]
+        public void What_covers_the_window_is_all_there_is_and_what_goes_with_it_is_told_only_then()
+        {
+            Part Options(string cover) => Text("", new Part { Name = "Size", Text = "Size", Role = Role.Button, Parts = { new Part { Name = "Fold", Parts = { Text("800"), Text("1280") } } } }, Text("Music"), Text("", new Part { Name = cover, Text = "Close", Role = Role.Button }));
+            string[] lines = { "[Map]", "covers Cover = Fold", "covers Refusal" };
+            Assert.Equal(new[] { "800", "1280", "Close" }, Read(Options("Cover"), lines));
+            Assert.Equal(new[] { "Close" }, Read(Options("Refusal"), lines));
+            Assert.Equal(new[] { "Size", "Music", "Close" }, Read(Options(""), lines));
+            Window Whole(string cover) => new(Options(cover), new Meanings(lines, "Map"), words);
+            Assert.Equal((true, true, false), (Whole("Cover").IsCovered, Whole("Refusal").IsCovered, Whole("").IsCovered));
         }
 
         [Fact]

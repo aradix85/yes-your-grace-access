@@ -21,7 +21,7 @@ namespace YesYourGraceAccess
         // Which of the items of that part it is: a text has one per sentence.
         public int Nth { get; set; }
 
-        // How it stands, of what can be switched on and off, also when its text leaves that out.
+        // How it stands, of what can stand in more than one way, also when its text leaves that out.
         public string State { get; set; } = string.Empty;
 
         public string Text => Join(pieces.Select((piece, at) => at == 0 && number > 0 ? piece + " " + number : piece));

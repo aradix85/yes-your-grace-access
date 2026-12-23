@@ -9,7 +9,7 @@ namespace YesYourGraceAccess
     // The first word of a line; what each does stands at the top of the file.
     internal enum Meaning
     {
-        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar, Tells, Beside,
+        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Covers, Last, Label, Mark, Of, Row, Switch, Bar, Tells, Beside,
     }
 
     internal sealed class Meanings
@@ -28,13 +28,17 @@ namespace YesYourGraceAccess
             }
         }
 
-        public void Apply(Part window)
+        // Whether something covers the whole window.
+        public bool Apply(Part window)
         {
+            bool isCovered = false;
             if (Find(Meaning.Called, string.Empty) is string[] name) window.Parts.Insert(0, new Part { IsTitle = true, Words = { name[0] } });
             string[] hidden = window.All().SelectMany(part => Find(Meaning.Hides, part.Name) ?? new string[0]).ToArray();
             foreach (Part part in window.All().ToArray()) part.Parts.RemoveAll(under => hidden.Contains(under.Name));
+            foreach (KeyValuePair<string, string[]> cover in found[(int)Meaning.Covers]) isCovered |= Cover(window, cover.Key, cover.Value);
             foreach (Part part in window.All().ToArray()) GiveToOwner(part, window);
             Add(window, window);
+            return isCovered;
         }
 
         public string[]? Find(Meaning meaning, string name)
@@ -47,6 +51,17 @@ namespace YesYourGraceAccess
             string[] sides = line.Split(new[] { '=' }, 2);
             string[] thing = sides[0].Trim().Split(new[] { ' ' }, 2);
             found[(int)Enum.Parse(typeof(Meaning), thing[0], true)][thing.Length > 1 ? thing[1] : string.Empty] = sides.Skip(1).SelectMany(side => side.Split(',')).Select(word => word.Trim()).ToArray();
+        }
+
+        // Whether the cover is there. What goes with it goes at once, though the game lets it fade out.
+        private static bool Cover(Part window, string name, string[] with)
+        {
+            Part[] over = window.All().Where(part => with.Contains(part.Name)).Concat(window.All().Where(part => part.Name == name)).ToArray();
+            foreach (Part part in window.All().ToArray()) part.Parts.RemoveAll(over.Contains);
+            if (!over.Any(part => part.Name == name)) return false;
+            window.Parts.Clear();
+            window.Parts.AddRange(over);
+            return true;
         }
 
         // A mark whose owner is switched off stays where it lies, as the screen shows it.

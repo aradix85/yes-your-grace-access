@@ -10,7 +10,7 @@ namespace YesYourGraceAccess
     // By the name it has in the settings file, with the key it is from the start.
     internal enum Key
     {
-        Up = KeyCode.UpArrow, Down = KeyCode.DownArrow, First = KeyCode.Home, Last = KeyCode.End, Press = KeyCode.Return,
+        Up = KeyCode.UpArrow, Down = KeyCode.DownArrow, First = KeyCode.Home, Last = KeyCode.End, Press = KeyCode.Return, Less = KeyCode.LeftArrow, More = KeyCode.RightArrow,
     }
 
     internal sealed class Keys

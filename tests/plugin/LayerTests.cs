@@ -9,7 +9,7 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks;
@@ -18,7 +18,7 @@ namespace YesYourGraceAccess.Tests
         public LayerTests()
         {
             var nvda = new Nvda(Speak, _ => 0, Cut, () => speaks, 10);
-            layer = new Layer(nvda, part => heard.Add("press " + part.Text));
+            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text));
         }
 
         [Fact]
@@ -26,7 +26,7 @@ namespace YesYourGraceAccess.Tests
         {
             Frames(2, Of(1, Button("New Game"), Button("Options")));
             Frames(1, Of(1, Button("New Game"), Button("Options")), Key.Press);
-            Assert.Equal(new[] { "New Game", "cut", "press New Game" }, heard);
+            Assert.Equal(new[] { "New Game", "cut", "Press New Game" }, heard);
         }
 
         [Fact]
@@ -41,7 +41,7 @@ namespace YesYourGraceAccess.Tests
             Frames(3, letter);
             Assert.Equal("Dear king. Continue", heard.Last());
             Frames(1, letter, Key.Press);
-            Assert.Equal("press Continue", heard.Last());
+            Assert.Equal("Press Continue", heard.Last());
         }
 
         [Fact]
@@ -94,7 +94,7 @@ namespace YesYourGraceAccess.Tests
             Frames(3, rolled);
             Assert.Equal(new[] { "Developed by", "cut", "Thanks. Continue" }, heard);
             Frames(1, rolled, Key.Press);
-            Assert.Equal("press Continue", heard.Last());
+            Assert.Equal("Press Continue", heard.Last());
         }
 
         // The reading in the frame of the key is from before it was pressed.
@@ -108,7 +108,7 @@ namespace YesYourGraceAccess.Tests
             Frames(1, before, Key.Press);
             Frames(1, before);
             Frames(2, after);
-            Assert.Equal(new[] { "Send", "cut", "press Send", "Whom? General" }, heard);
+            Assert.Equal(new[] { "Send", "cut", "Press Send", "Whom? General" }, heard);
         }
 
         [Fact]
@@ -120,7 +120,7 @@ namespace YesYourGraceAccess.Tests
             Frames(1, Pay(false), Key.Press);
             var both = new List<Window> { side, Pay(true) };
             for (int time = 0; time < 4; time++) Frame(both);
-            Assert.Equal(new[] { "Pay, off", "cut", "press Pay", "on", "Gold minus 5" }, heard);
+            Assert.Equal(new[] { "Pay, off", "cut", "Press Pay", "on", "Gold minus 5" }, heard);
         }
 
         [Fact]
@@ -132,6 +132,77 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "Go on?" }, heard);
             Frames(1, Of(1, Text("Go on?"), Button("Yes"), Button("No")), Key.Down);
             Assert.Equal("Yes", heard.Last());
+        }
+
+        [Fact]
+        public void Left_and_right_change_what_was_heard_when_it_has_a_value_and_are_silent_on_the_rest()
+        {
+            Window Options(float share) => Of(1, new Part { Thing = "Music", Text = "Music", Role = Role.Slider, Share = share }, Button("Back"));
+            Frames(1, Options(0.5f), Key.More);
+            Frames(2, Options(0.5f));
+            Frames(1, Options(0.5f), Key.More);
+            Frames(3, Options(0.6f));
+            Frames(1, Options(0.6f), Key.Less);
+            Frames(3, Options(0.5f));
+            Assert.Equal(new[] { "cut", "Music, 50 percent", "cut", "More Music", "60 percent", "cut", "Less Music", "50 percent" }, heard);
+            Frames(1, Options(0.5f), Key.Down);
+            heard.Clear();
+            Frames(1, Options(0.5f), Key.More);
+            Frames(1, Options(0.5f), Key.Less);
+            Frames(3, Options(0.5f));
+            Assert.Empty(heard);
+        }
+
+        [Theory]
+        [InlineData(Key.More)]
+        [InlineData(Key.Less)]
+        public void Left_and_right_say_what_was_not_heard_and_change_nothing(object key)
+        {
+            Window Options(float share) => Of(1, new Part { Thing = "Music", Text = "Music", Role = Role.Slider, Share = share }, Button("Back"));
+            Frames(2, Options(0.5f));
+            Frames(1, Options(0.7f), (Key)key);
+            Assert.Equal(new[] { "Music, 50 percent", "cut", "Music, 70 percent" }, heard);
+        }
+
+        // The engine lets go of the field at Enter before the layer sees that key.
+        [Fact]
+        public void While_one_types_no_key_does_anything_and_the_Enter_that_ends_it_does_not_press_again()
+        {
+            BeginToType();
+            foreach (Key key in new[] { Key.Up, Key.Down, Key.First, Key.Last, Key.Less, Key.More }) Frames(1, Tasks(true), key);
+            Assert.Empty(heard);
+            Frames(1, Tasks(false), Key.Press);
+            Frames(20, Tasks(false));
+            Done();
+            Frames(20, Tasks(false));
+            Assert.Equal(new[] { "feed the cat" }, heard);
+        }
+
+        [Fact]
+        public void A_key_that_comes_before_the_typed_text_was_said_is_answered_with_that_text_once()
+        {
+            BeginToType();
+            speaks = true;
+            Frames(1, Tasks(false), Key.Press);
+            Frames(5, Tasks(false));
+            Frames(1, Tasks(false), Key.Down);
+            Frames(5, Tasks(false));
+            Done();
+            Frames(20, Tasks(false));
+            Assert.Equal(new[] { "cut", "feed the cat" }, heard);
+        }
+
+        [Fact]
+        public void The_Enter_that_ends_the_typing_does_not_answer_a_message_that_came_over_it()
+        {
+            BeginToType();
+            Window letter = Of(2, Text("Dear king"), Button("Continue"));
+            for (int time = 0; time < 20; time++) Frame(new List<Window> { Tasks(true), letter });
+            foreach (Key key in new[] { Key.Down, Key.Press }) Frame(new List<Window> { Tasks(true), letter }, key);
+            Frame(new List<Window> { Tasks(false), letter }, Key.Press);
+            Assert.Equal(new[] { "Dear king. Continue" }, heard);
+            Frame(new List<Window> { Tasks(false), letter }, Key.Press);
+            Assert.Equal("Press Continue", heard.Last());
         }
 
         [Fact]
@@ -150,6 +221,21 @@ namespace YesYourGraceAccess.Tests
             scene.TakesClick = false;
             foreach (Key key in new[] { Key.Press, Key.Down, Key.First }) Frames(1, scene, key);
             Assert.Equal(new[] { "New Game" }, heard);
+        }
+
+        private static Window Tasks(bool types)
+        {
+            return Of(1, new Part { Thing = "field", Text = types ? "" : "feed the cat", Role = Role.Field, IsOn = types }, Button("Delete"));
+        }
+
+        private void BeginToType()
+        {
+            Frames(2, Tasks(false));
+            Frames(1, Tasks(false), Key.Press);
+            Frames(3, Tasks(true));
+            Assert.Equal("typing", heard.Last());
+            heard.Clear();
+            Done();
         }
 
         private void Frames(int times, Window window, Key? key = null)

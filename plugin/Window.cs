@@ -17,12 +17,13 @@ namespace YesYourGraceAccess
         public Window(Part root, Meanings meanings, Words words)
         {
             this.words = words;
-            meanings.Apply(root);
+            IsCovered = meanings.Apply(root);
             Title = string.Join(Between, root.All().Where(part => part.IsTitle).SelectMany(Whole).ToArray());
             Items = Read(root).Where(item => item.Text.Length > 0 || item.Part.IsControl).ToList();
             Item.Number(Items.Where(item => item.Part.IsControl));
             AllText = string.Join("\n", new[] { Title }.Concat(Items.Select(item => item.Text)).ToArray());
             IsBeside = meanings.Find(Meaning.Beside, string.Empty) != null;
+            IsTypedIn = Items.Exists(item => item.Part is { Role: Role.Field, IsOn: true });
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
             IsMessage = controls == 1 && Items.Count > 1;
@@ -43,6 +44,12 @@ namespace YesYourGraceAccess
 
         // Lies beside the room and not over it.
         public bool IsBeside { get; }
+
+        // Something in it lies over all the rest, which is there again when that goes.
+        public bool IsCovered { get; }
+
+        // The keys go to a field in it.
+        public bool IsTypedIn { get; }
 
         public bool HasControl { get; }
 
@@ -73,7 +80,7 @@ namespace YesYourGraceAccess
         private IEnumerable<Item> Read(Part part)
         {
             if (part.IsTitle) return new Item[0];
-            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) { State = part.Role is Role.Switch or Role.Choice ? Stands(part) : string.Empty } }.Concat(Inside(part).SelectMany(Read));
+            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) { State = part.Role == Role.Choice ? Stands(part) : State(part) } }.Concat(Inside(part).SelectMany(Read));
             return new[] { new Item(part, Join(Counting(part).Concat(Marks(part)))) }.Concat(Sentences.Cut(part.Text, words.Abbreviations).Select((text, at) => new Item(part, text) { Nth = at + 1 })).Concat(part.Parts.SelectMany(Read));
         }
 
@@ -90,6 +97,7 @@ namespace YesYourGraceAccess
                 Role.Switch => Stands(part),
                 Role.Choice when part.IsOn => Stands(part),
                 Role.Slider => Said(Word.Percent, Math.Round(part.Share * 100)),
+                Role.Field when part.IsOn => words[Word.Typing],
                 Role.Bar => Full(part.Share, part.End > 0 ? part.End : int.Parse(Texts(part).Last(IsNumber), CultureInfo.InvariantCulture)),
                 _ => string.Empty,
             };

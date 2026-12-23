@@ -7,10 +7,10 @@ namespace YesYourGraceAccess
 {
     // What an object is to who reads. Loose is all that is not one of the others. A row and a bar say all
     // that is in them at once and cannot be pressed, the rest are controls. A switch is on or off by itself;
-    // of a choice one at a time is on, and the others say nothing.
+    // of a choice one at a time is on, and the others say nothing. A field is on while the player types in it.
     internal enum Role
     {
-        Loose, Row, Bar, Button, Switch, Choice, Slider,
+        Loose, Row, Bar, Button, Switch, Choice, Slider, Field,
     }
 
     internal sealed class Part

@@ -24,8 +24,8 @@ r"""Start the game with the bridge, ask it questions, tell it what to do, and st
     python tools\bridge.py do eval "Time.frameCount"                C# in the game; @path reads it from a file
     python tools\bridge.py do record "AC.Menu.TurnOn|self"          log every call of a method
 
-Keys have Unity's names: Return, UpArrow, LeftShift+Tab, Alpha1. A program that ends all it
-started, as the Claude app does at an update, ends a game launched inside it too.
+Keys have Unity's names: Return, UpArrow, LeftShift+Tab, Alpha1; in a field one types in, C A T gives cat.
+A program that ends all it started, as the Claude app does at an update, ends a game launched inside it too.
 
 Every answer carries a cursor, the number the game's log stood at: act, then wait from the cursor of
 the call that acted, and the change is found even if it came before the wait began. The log names:

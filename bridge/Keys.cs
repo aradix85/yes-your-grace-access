@@ -1,6 +1,7 @@
 // Keys for a game that is not in front, at the one place where the game, Adventure Creator and the
 // accessibility mod all look: Unity's own Input. "Return", "LeftShift+Return", "Space:3" (held for
-// three seconds), or several in a row: "DownArrow DownArrow Return".
+// three seconds), or several in a row: "DownArrow DownArrow Return". A field to type in takes its keys
+// from the window and not from Input, so it is given them itself, letters as "C A T" and always small.
 //
 // A key is down for exactly one frame, the one after it was asked, whichever script looks first in a
 // frame. Real keys do not reach a silent game: see Trial.cs.
@@ -10,6 +11,7 @@ using System.Globalization;
 using System.Linq;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace YesYourGraceBridge
 {
@@ -46,6 +48,7 @@ namespace YesYourGraceBridge
             Patch(harmony, nameof(Input.GetButtonUp), nameof(ButtonUp), typeof(string));
             Patch(harmony, "get_anyKeyDown", nameof(AnyDown));
             Patch(harmony, "get_anyKey", nameof(Any));
+            harmony.Patch(AccessTools.Method(typeof(InputField), nameof(InputField.OnUpdateSelected)), new HarmonyMethod(typeof(Keys), nameof(Typed)));
         }
 
         private static void Patch(Harmony harmony, string method, string answer, params Type[] takes)
@@ -101,6 +104,22 @@ namespace YesYourGraceBridge
         private static void ButtonDown(string buttonName, ref bool __result) => __result = Real(__result) || (IsDown && Bound(buttonName));
         private static void Button(string buttonName, ref bool __result) => __result = Real(__result) || (IsHeld && Bound(buttonName));
         private static void ButtonUp(string buttonName, ref bool __result) => __result = Real(__result) || (IsUp && Bound(buttonName));
+        // As the field does it with what it takes from the window, which in a silent game it does no more. The code of a key
+        // that has a character is that character.
+        private static bool Typed(InputField __instance)
+        {
+            if (!__instance.isFocused || !IsDown) return !Trial.Silent;
+            foreach (KeyCode key in keys)
+            {
+                var pressed = new Event { type = EventType.KeyDown, keyCode = key, character = key < KeyCode.Delete ? (char)key : '\0' };
+                object goes = AccessTools.Method(typeof(InputField), "KeyPressed").Invoke(__instance, new object[] { pressed });
+                __instance.ForceLabelUpdate();
+                if (goes.ToString() == "Finish") __instance.DeactivateInputField();
+            }
+
+            return !Trial.Silent;
+        }
+
         private static void AnyDown(ref bool __result) => __result = Real(__result) || IsDown;
         private static void Any(ref bool __result) => __result = Real(__result) || IsHeld;
     }

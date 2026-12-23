@@ -71,8 +71,9 @@ namespace YesYourGraceAccess.Tests
             Role role = Said("control") switch
             {
                 "" => Role.Loose,
-                "Toggle" => Said("grouped") == "1" ? Role.Choice : Role.Switch,
+                "Toggle" => Said("grouped") == "1" || element.Ancestors().Any(around => around.Attribute("control")?.Value == "Dropdown") ? Role.Choice : Role.Switch,
                 "Slider" => Role.Slider,
+                "InputField" => Role.Field,
                 _ => Role.Button,
             };
             var part = new Part

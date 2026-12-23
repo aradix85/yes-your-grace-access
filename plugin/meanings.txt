@@ -18,6 +18,8 @@
 #   bar NAME = OTHER, ALL  the same, and its end is how many things lie in ALL
 #   tells NAME = OTHER     a press on it is answered with the text of OTHER, also when that stood there already
 #   hides NAME = OTHER     lies over other objects as long as it is there; more with a comma between them
+#   covers NAME            lies over all the rest of the window as long as it is there
+#   covers NAME = OTHER    the same, but for OTHER, which lies on top as well and is told only then
 #   beside                 the window lies beside the room and not over it
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
@@ -29,6 +31,9 @@ picture IconSmallGold = Gold
 picture IconSmallSupplies = Supplies
 picture IconSmallArmy = Army
 picture IconSmallContentment = Contentment
+# The engine makes these two itself for a list that folds out: a click beside the list closes it.
+covers Blocker = Dropdown List
+object Blocker = Close
 
 [Game Options]
 title MenuLabel
@@ -173,7 +178,7 @@ picture ViaLytCover = NotMet
 object CloseQuestReminder = Details
 last CloseQuestReminder
 last ClosePanelBtn
-hides InfoPanel = CharacterMask, ResourcesText, GoldResource, SuppliesResource, ArmyResource, PigeonResource, QuestReminder, ClosePanelBtn
+covers InfoPanel
 
 [Text Prompt]
 object PromptButton = Continue

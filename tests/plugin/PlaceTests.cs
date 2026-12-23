@@ -8,7 +8,7 @@ namespace YesYourGraceAccess.Tests
 {
     public class PlaceTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "New = new", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "New = new", "Percent = {0} percent", "Typing = typing", "Abbreviations = Mr." }, number => "");
 
         [Fact]
         public void The_first_key_says_where_one_stands_the_next_ones_walk_and_the_ends_are_silent()
@@ -727,7 +727,7 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void A_refusal_over_the_window_is_said_whole_and_what_comes_back_from_under_it_is_not_said()
         {
-            Window lords = Of(Control("Etton"), Control("Invite"), Text("20 gold")), refused = Of(new Part { Thing = "refusal", Text = "He is away." }, Control("Confirm"));
+            Window lords = Of(Control("Etton"), Control("Invite"), Text("20 gold")), refused = Of(new Part { Name = "Cover", Parts = { new Part { Thing = "refusal", Text = "He is away." }, Control("Confirm") } });
             var place = new Place(lords);
             Told(place);
             for (int time = 0; time < 2; time++)
@@ -739,6 +739,65 @@ namespace YesYourGraceAccess.Tests
                 Assert.Equal("Invite", Told(place, lords));
                 Assert.Equal("Invite", place.Press()?.Text);
             }
+        }
+
+        // As the resolutions: closed without a choice, with one, and with the one that was on already.
+        [Fact]
+        public void A_list_that_folds_out_over_the_window_is_entered_at_the_choice_that_is_on_and_leads_back_to_its_button()
+        {
+            Window Closed(string size) => Of(new Part { Thing = "Size", Text = "Size", Role = Role.Button, Parts = { new Part { Thing = "label", Text = size } } }, Text("Version 1"), Control("Back"));
+            Window Open(string size) => Of(new Part { Name = "Cover", Parts = { Switch("800", Role.Choice, size == "800"), Switch("1280", Role.Choice, size == "1280"), Switch("1920", Role.Choice, size == "1920"), Control("Close") } });
+            var place = new Place(Closed("1280"));
+            Assert.Equal("Size, 1280", Told(place));
+            string size = "1280";
+            foreach ((int by, string pressed, string next) in new[] { (2, "Close", "1280"), (1, "1920", "1920"), (0, "1920, on", "1920"), (-2, "800", "800") })
+            {
+                place.Press();
+                Assert.Equal(size + ", on", Told(place, Open(size)));
+                for (int step = 0; step != by; step += Math.Sign(by)) place.Move(Math.Sign(by));
+                Assert.Equal(pressed, place.Press()?.Text);
+                Assert.Equal("Size, " + next, Told(place, Closed(next)));
+                size = next;
+            }
+
+            Assert.Equal("Version 1", place.Move(1)?.Text);
+        }
+
+        [Fact]
+        public void A_switch_that_is_on_in_a_panel_is_not_where_one_begins()
+        {
+            var place = new Place(Of("Send"));
+            Told(place);
+            place.Press();
+            Assert.Equal("General", Told(place, Of(Control("Send"), Control("General"), Switch("Pay", Role.Switch, true))));
+        }
+
+        [Fact]
+        public void A_slider_says_how_far_it_is_after_every_key_also_when_it_can_go_no_further()
+        {
+            Window Options(float share) => Of(new Part { Thing = "music", Text = "Music", Role = Role.Slider, Share = share }, Control("Back"));
+            var place = new Place(Options(0.9f));
+            Told(place);
+            Assert.Equal("Music, 90 percent", place.Press(Role.Slider)?.Text);
+            Assert.Equal("100 percent", Told(place, Options(1)));
+            Assert.Equal("Music, 100 percent", place.Press(Role.Slider)?.Text);
+            Assert.Equal("100 percent", Told(place));
+            place.Move(1);
+            Assert.Null(place.Press(Role.Slider));
+            Assert.Equal("Back", place.Press()?.Text);
+        }
+
+        [Fact]
+        public void What_was_typed_in_a_field_is_said_when_that_is_done_and_one_is_still_there()
+        {
+            Window Tasks(bool types, string text, string week = "Week 1") => Of(new Part { Thing = "field", Text = types ? "" : text, Role = Role.Field, IsOn = types }, Control("Delete"), Text(week));
+            var place = new Place(Tasks(false, "Enter text..."));
+            Told(place);
+            place.Press();
+            Assert.Equal("typing", Told(place, Tasks(true, "")));
+            Assert.Equal("Week 2", Told(place, Tasks(true, "", "Week 2")));
+            Assert.Equal("feed the cat", Told(place, Tasks(false, "feed the cat", "Week 2")));
+            Assert.Equal("Delete", place.Move(1)?.Text);
         }
 
         [Fact]
@@ -791,7 +850,7 @@ namespace YesYourGraceAccess.Tests
         {
             var root = new Part();
             root.Parts.AddRange(parts);
-            return new Window(root, new Meanings(new[] { "[*]", "title Title", "object New = New", "tells Entry = Description" }, ""), words);
+            return new Window(root, new Meanings(new[] { "[*]", "title Title", "object New = New", "tells Entry = Description", "covers Cover" }, ""), words);
         }
 
         private static Window Titled(string title, params string[] controls)
