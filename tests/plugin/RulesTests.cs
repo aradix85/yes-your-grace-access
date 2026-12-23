@@ -1,6 +1,7 @@
 // The rules of the code that no analyser knows, held against the plugin's own source.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -23,12 +24,13 @@ namespace YesYourGraceAccess.Tests
         }
 
         // What is spoken and what the game calls its things stand in the data files; nameof is no text. What
-        // the loader has to be told stands in its attribute, what Windows has to be told in NativeMethods.
+        // the loader has to be told stands in its attribute, what Windows has to be told in NativeMethods. The
+        // name of a data file is one that lies beside the code.
         [Fact]
         public void No_words_stand_in_the_code()
         {
             IEnumerable<SyntaxNode> texts = Source.Plugin.Where(node => node.IsKind(SyntaxKind.StringLiteralExpression) || node is InterpolatedStringTextSyntax);
-            None(texts.Where(text => text.GetFirstToken().ValueText.Any(char.IsLetter) && !IsForTheLoader(text) && Source.File(text) != "NativeMethods.cs").Select(Source.Place));
+            None(texts.Where(text => text.GetFirstToken().ValueText.Any(char.IsLetter) && !IsForTheLoader(text) && !IsDataFile(text) && Source.File(text) != "NativeMethods.cs").Select(Source.Place));
         }
 
         // What we declare ourselves as never null is not looked at for null. A thing of the engine is: it is null
@@ -67,6 +69,11 @@ namespace YesYourGraceAccess.Tests
         private static bool IsForTheLoader(SyntaxNode node)
         {
             return Source.File(node) == Edge && node.Ancestors().OfType<AttributeSyntax>().Any();
+        }
+
+        private static bool IsDataFile(SyntaxNode node)
+        {
+            return node is LiteralExpressionSyntax && File.Exists(Path.Combine(Path.GetDirectoryName(node.SyntaxTree.FilePath), node.GetFirstToken().ValueText));
         }
 
         private static ExpressionSyntax? LookedAt(SyntaxNode node)

@@ -11,7 +11,7 @@ include = ["tools/*.py", "tests/*.py"]
 select = ["F", "E", "W", "I", "B", "C4", "UP", "SIM", "RET", "PTH123", "N", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["compare", "assets", "fake_game", "inventory", "bridge", "build", "channel", "check", "game", "snippet"]
+known-first-party = ["compare", "assets", "fake_game", "inventory", "bridge", "build", "channel", "check", "game", "snippet", "windows"]
 
 [tool.mypy]
 files = ["tools", "tests"]

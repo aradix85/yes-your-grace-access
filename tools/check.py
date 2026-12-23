@@ -16,6 +16,7 @@ import game
 
 BASE = Path(__file__).parents[1]
 PYTHON = [sys.executable, "-m"]
+TESTS = BASE / "tests" / "plugin" / "bin" / "Release"
 # A build server would go on holding files of this folder after the check.
 BUILD = ["-c", "Release", "-nologo", "-v", "quiet", "--disable-build-servers", game.BUILD_PROPERTY]
 
@@ -27,7 +28,8 @@ CHECKS = {
     "the bridge builds without a remark": [["dotnet", "build", "bridge", *BUILD]],
     "the plugin builds without a remark and passes its tests": [
         ["dotnet", "build", "tests/plugin", *BUILD],
-        [str(BASE / "tests" / "plugin" / "bin" / "Release" / "YesYourGraceAccess.Tests.exe")],
+        [sys.executable, "tools/windows.py", str(TESTS / "windows.xml")],
+        [str(TESTS / "YesYourGraceAccess.Tests.exe")],
     ],
     **{
         f"{tests.stem} passes": [[*PYTHON, "coverage", "run", "-m", "pytest", "-q", "--tb=short", str(tests)]]

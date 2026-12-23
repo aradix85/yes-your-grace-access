@@ -1,0 +1,14 @@
+# What the mod says of its own; all other words come from the game itself.
+# To translate: change what stands after the equals sign, never what stands before it. Whatever {0}
+# stands for is put in its place. A line that begins with # is not read.
+
+# A thing that can be switched on and off, and how it stands.
+On = on
+Off = off
+
+# How far a slider is.
+Percent = {0} percent
+
+# Not said. After these a sentence goes on, though they end in a full stop: those that the game's texts
+# use, in all its languages together. A space between each.
+Abbreviations = Mr. M. Sr.

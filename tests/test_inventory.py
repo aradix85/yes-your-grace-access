@@ -4,17 +4,10 @@ Thirty-eight things in the Throne Room were counted in the running game (22 Dece
 conversations by hasajaza, who made the first access mod for the game, and the windows by the game's own log.
 """
 
-from collections.abc import Iterator
-
 import pytest
 
 import assets
 import inventory
-
-
-@pytest.fixture(scope="session")
-def files() -> Iterator[assets.Files]:
-    yield assets.Files()
 
 
 def test_the_rooms_hold_what_the_running_game_shows(files: assets.Files) -> None:
