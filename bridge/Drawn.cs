@@ -6,7 +6,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using AC;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -37,7 +36,7 @@ namespace YesYourGraceBridge
                     ["is_menu"] = menu != null,
                     ["order"] = canvas.sortingOrder,
                     ["opened"] = opened.IndexOf(menu!),
-                    ["takes_click"] = menu?.IsClickable(),
+                    ["takes_click"] = menu == null ? null : menu.IsClickable(),
                     ["parts"] = canvas.GetComponentsInChildren<Graphic>(false).Where(Visible).Select(graphic => Describe(graphic, canvas)).ToList(),
                 }).ToList();
         }
@@ -59,7 +58,7 @@ namespace YesYourGraceBridge
             return new Facts
             {
                 ["path"] = Path(graphic.transform, canvas.transform),
-                ["text"] = graphic is Text text ? text.text : graphic is TMP_Text rich ? rich.text : null,
+                ["text"] = graphic is Text text ? text.text : null,
                 ["picture"] = graphic is Image image && image.sprite != null ? image.sprite.name : graphic is RawImage raw && raw.texture != null ? raw.texture.name : null,
                 ["control"] = control == null ? null : control.GetType().Name + " " + control.name,
                 ["usable"] = control == null ? null : control.IsInteractable(),

@@ -1,0 +1,15 @@
+T:System.DateTime;No clock: the game says itself when something happens
+T:System.DateTimeOffset;No clock: the game says itself when something happens
+T:System.Diagnostics.Stopwatch;No clock: the game says itself when something happens
+P:System.Environment.TickCount;No clock: the game says itself when something happens
+M:System.Threading.Thread.Sleep(System.Int32);No clock: the game says itself when something happens
+M:System.Threading.Thread.Sleep(System.TimeSpan);No clock: the game says itself when something happens
+T:System.Threading.Timer;No clock: the game says itself when something happens
+T:System.Timers.Timer;No clock: the game says itself when something happens
+T:UnityEngine.Time;No clock: the game says itself when something happens
+T:UnityEngine.WaitForSeconds;No clock: the game says itself when something happens
+T:UnityEngine.WaitForSecondsRealtime;No clock: the game says itself when something happens
+M:UnityEngine.MonoBehaviour.Invoke(System.String,System.Single);No clock: the game says itself when something happens
+M:UnityEngine.MonoBehaviour.InvokeRepeating(System.String,System.Single,System.Single);No clock: the game says itself when something happens
+T:AC.GlobalVariables;A variable goes by a number from inside the game: read what the screen shows
+T:AC.LocalVariables;A variable goes by a number from inside the game: read what the screen shows

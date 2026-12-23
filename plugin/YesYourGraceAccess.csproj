@@ -1,14 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The accessibility layer itself, a BepInEx 5 plugin. The game runs the old Mono,
-       hence .NET 3.5. The version stands in Plugin.cs, and the changelog begins with it. -->
-  <PropertyGroup>
-    <TargetFramework>net35</TargetFramework>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <DebugType>none</DebugType>
-  </PropertyGroup>
+  <!-- The accessibility layer itself. The version stands in Plugin.cs, and the changelog begins with it. -->
+  <Import Project="..\InGame.props" />
   <ItemGroup>
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
-    <Reference Include="$(Core)\BepInEx.dll" Private="false" />
+    <InternalsVisibleTo Include="YesYourGraceAccess.Tests" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="BannedSymbols.txt" />
+    <!-- By name and not by the dozen: what the game does not have, such as TextMeshPro, does not build. -->
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
   </ItemGroup>
 </Project>

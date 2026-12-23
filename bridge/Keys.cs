@@ -35,12 +35,15 @@ namespace YesYourGraceBridge
 
         public static void Listen(Harmony harmony)
         {
-            foreach (string moment in new[] { "Down", "", "Up" })
-            {
-                Patch(harmony, "GetKey" + moment, "Key" + moment, typeof(KeyCode));
-                Patch(harmony, "GetKey" + moment, "Named" + moment, typeof(string));
-                Patch(harmony, "GetButton" + moment, "Button" + moment, typeof(string));
-            }
+            Patch(harmony, nameof(Input.GetKeyDown), nameof(KeyDown), typeof(KeyCode));
+            Patch(harmony, nameof(Input.GetKey), nameof(Key), typeof(KeyCode));
+            Patch(harmony, nameof(Input.GetKeyUp), nameof(KeyUp), typeof(KeyCode));
+            Patch(harmony, nameof(Input.GetKeyDown), nameof(NamedDown), typeof(string));
+            Patch(harmony, nameof(Input.GetKey), nameof(Named), typeof(string));
+            Patch(harmony, nameof(Input.GetKeyUp), nameof(NamedUp), typeof(string));
+            Patch(harmony, nameof(Input.GetButtonDown), nameof(ButtonDown), typeof(string));
+            Patch(harmony, nameof(Input.GetButton), nameof(Button), typeof(string));
+            Patch(harmony, nameof(Input.GetButtonUp), nameof(ButtonUp), typeof(string));
             Patch(harmony, "get_anyKeyDown", nameof(AnyDown));
             Patch(harmony, "get_anyKey", nameof(Any));
         }

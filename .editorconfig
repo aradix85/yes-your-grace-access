@@ -15,6 +15,18 @@ dotnet_style_require_accessibility_modifiers = always:warning
 # Layout, and lines that take in a namespace nobody uses.
 dotnet_diagnostic.IDE0055.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
+# What is there for nothing: a private member, a value or a parameter nobody uses, a line nobody
+# reaches, a silencing that silences nothing, a comparison or a look at null that changes nothing.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0035.severity = warning
+dotnet_diagnostic.IDE0079.severity = warning
+dotnet_diagnostic.IDE0100.severity = warning
+dotnet_diagnostic.IDE0031.severity = warning
+# Where an object of the engine is not what the usual C# takes it for, such as null after it is gone.
+dotnet_analyzer_diagnostic.category-Correctness.severity = warning
 csharp_new_line_before_members_in_object_initializers = false
 
 # Not for this kind of program. Every other rule of the strictest set is on.
