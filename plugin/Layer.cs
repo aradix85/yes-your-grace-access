@@ -12,21 +12,29 @@ namespace YesYourGraceAccess
         private readonly News news = new();
         private readonly Nvda nvda;
         private readonly Action<Part, Key> use;
-        private readonly Func<bool> goOn;
+        private readonly Func<bool> goOn, putBack;
         private readonly Queue<string> lines = new(), messages = new();  // of a talk, and news; not given to NVDA yet
         private bool isTyping;  // somebody, in a field, at the frame before
 
-        // How a control is used, and how a talk goes on, which tells whether a line was waiting for that.
-        public Layer(Nvda nvda, Action<Part, Key> use, Func<bool> goOn)
+        // How a control is used, how a talk goes on, which tells whether a line was waiting for that, and how the hand is
+        // emptied, which tells whether something was in it.
+        public Layer(Nvda nvda, Action<Part, Key> use, Func<bool> goOn, Func<bool> putBack)
         {
             this.nvda = nvda;
             this.use = use;
             this.goOn = goOn;
+            this.putBack = putBack;
         }
 
         public void Hear(string line)
         {
             lines.Enqueue(line);
+        }
+
+        // News that no window shows.
+        public void Learn(string news)
+        {
+            messages.Enqueue(news);
         }
 
         // A key goes before what is told in the same frame: it came before that was heard. While somebody types all keys are for
@@ -74,20 +82,25 @@ namespace YesYourGraceAccess
         // What uses an item does that with one that was heard, and anything else it says first.
         private void Answer(Place place, Key key)
         {
-            if (key is Key.Press or Key.Less or Key.More) Use(place, key);
+            if (key is Key.Press or Key.Less or Key.More or Key.LookOrPutBack) Use(place, key);
             else if (Keys.Walk(place, key) is Item item) nvda.Replace(item.Text);
         }
 
         private void Use(Place place, Key key)
         {
+            Role? only = key switch { Key.Press => null, Key.LookOrPutBack => Role.Carried, _ => Role.Slider };
             if (place.Here() is { Count: > 0 } unheard)
             {
                 nvda.Replace(Sentences.Join(unheard.Select(item => item.Text)));
             }
-            else if (place.Press(key == Key.Press ? null : Role.Slider) is Item used)
+            else if (place.Press(only) is Item used)
             {
                 nvda.Stop();
                 use(used.Part, key);
+            }
+            else if (key == Key.LookOrPutBack && putBack())
+            {
+                nvda.Stop();
             }
         }
     }

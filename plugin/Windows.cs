@@ -52,7 +52,8 @@ namespace YesYourGraceAccess
             return window;
         }
 
-        // What has a name only under the pointer of the mouse: a room on the castle map, and what is carried.
+        // What has a name only under the pointer of the mouse: a room on the castle map, and what is carried, of which one
+        // thing can be in the hand.
         private static void Name(Menu menu, Part root)
         {
             foreach (MenuElement element in menu.elements)
@@ -60,9 +61,18 @@ namespace YesYourGraceAccess
                 for (int slot = 0; slot < element.GetNumSlots(); slot++)
                 {
                     string name = element.GetHotspotLabelOverride(slot, Options.GetLanguage());
-                    if (name.Length > 0 && root.Of(element.GetObjectToSelect(slot)) is Part named) named.Text = name;
+                    if (name.Length == 0 || root.Of(element.GetObjectToSelect(slot)) is not Part named) continue;
+                    named.Text = name;
+                    if (element is MenuInventoryBox bag) Carry(named, bag, slot);
                 }
             }
+        }
+
+        private static void Carry(Part named, MenuInventoryBox bag, int slot)
+        {
+            InvItem item = bag.GetItem(slot);
+            named.Hold(item, Enumerable.Range(0, slot).Select(before => (object)bag.GetItem(before)));
+            if (item == KickStarter.runtimeInventory.SelectedItem) named.Words.Add(nameof(Word.InHand));
         }
     }
 }

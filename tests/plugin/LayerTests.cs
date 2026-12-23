@@ -9,10 +9,10 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
-        private bool speaks, waits;  // NVDA, and a line of a talk
+        private bool speaks, waits, holds;  // NVDA, a line of a talk, and the hand
         private int begins;  // in so many frames
         private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting" }, nameof(Room)), words, -1);
         private Window? room;
@@ -21,7 +21,7 @@ namespace YesYourGraceAccess.Tests
         public LayerTests()
         {
             var nvda = new Nvda(Speak, _ => 0, Cut, () => speaks, 10);
-            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text), GoOn);
+            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text), GoOn, PutBack);
         }
 
         [Fact]
@@ -714,6 +714,82 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Press Enter text...", heard.Last());
         }
 
+        // As the needles: Enter takes them and Enter puts them back, and used on somebody they go back as well.
+        [Fact]
+        public void What_is_taken_in_the_hand_says_so_and_that_it_is_back_comes_after_the_answer()
+        {
+            Window Panel(bool isTaken)
+            {
+                Part needles = Carried("Needles");
+                if (isTaken) needles.Words.Add(nameof(Word.InHand));
+                return Beside(1, Text("Week: 1"), needles, Button("ARCHIVES"));
+            }
+
+            Enter(true, "Audry", "Throne");
+            Frames(5, Panel(false));
+            foreach (Key key in new[] { Key.Aside, Key.Down, Key.Press }) Frames(1, Panel(false), key);
+            heard.Clear();
+            Frames(5, Panel(true));
+            Assert.Equal(new[] { "in your hand" }, heard);
+            Frames(1, Panel(true), Key.Press);
+            Assert.Equal("Press Needles", heard.Last());
+            layer.Learn("Needles put back");
+            heard.Clear();
+            Frames(20, Panel(false));
+            Assert.Equal(new[] { "Needles put back" }, heard);
+            Frames(1, Panel(false), Key.Press);
+            Assert.Equal("Press Needles", heard.Last());
+
+            Frames(5, Panel(true));
+            foreach (Key key in new[] { Key.Aside, Key.Press }) Frames(1, Panel(true), key);
+            Assert.Equal("Press Audry", heard.Last());
+            sits = true;
+            Enter(true, "Audry", "Throne");
+            layer.Learn("Needles put back");
+            heard.Clear();
+            Frames(5, Panel(false));
+            Assert.Equal(new[] { "Throne, sitting" }, heard);
+            Told(new List<Window> { Panel(false) }, "Needles put back");
+        }
+
+        // As the right button of the mouse does.
+        [Fact]
+        public void One_key_looks_at_what_is_carried_and_elsewhere_puts_back_what_is_in_the_hand()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Carried("Crown"), Button("ARCHIVES"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            Done();
+            heard.Clear();
+            Frames(3, panel, Key.LookOrPutBack);
+            Assert.Empty(heard);
+            holds = true;
+            Frames(1, panel, Key.More);
+            Assert.Empty(heard);
+            Frames(3, panel, Key.LookOrPutBack);
+            Assert.Equal(new[] { "back", "cut" }, heard);
+
+            foreach (Key key in new[] { Key.Aside, Key.LookOrPutBack, Key.Down, Key.LookOrPutBack }) Frames(1, panel, key);
+            Assert.Equal(new[] { "Week: 1", "Crown", "LookOrPutBack Crown" }, heard.Skip(2).Where(one => one != "cut"));
+            Frames(3, panel);
+            Frames(1, panel, Key.Down);
+            holds = true;
+            Frames(1, panel, Key.LookOrPutBack);
+            Assert.Equal(new[] { "ARCHIVES", "back", "cut" }, heard.Skip(heard.Count - 3));
+        }
+
+        [Fact]
+        public void News_that_no_window_shows_comes_after_a_line_and_no_Enter_that_goes_on_takes_it_away()
+        {
+            layer.Learn("Needles put back");
+            Say("Audry: Your Grace.");
+            Frames(5);
+            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+            Frames(1, Key.Press);
+            Frames(5);
+            Assert.Equal(new[] { "on", "cut", "Needles put back" }, heard.Skip(1));
+        }
+
         // That it comes as soon as NVDA is done, and nothing else with it.
         private void Told(List<Window> open, string text)
         {
@@ -742,6 +818,14 @@ namespace YesYourGraceAccess.Tests
             waits = false;
             if (waited) heard.Add("on");
             return waited;
+        }
+
+        private bool PutBack()
+        {
+            bool held = holds;
+            holds = false;
+            if (held) heard.Add("back");
+            return held;
         }
 
         private static Window Tasks(bool types)
@@ -819,6 +903,11 @@ namespace YesYourGraceAccess.Tests
         private static Part Text(string text)
         {
             return new Part { Thing = text, Text = text };
+        }
+
+        private static Part Carried(string text)
+        {
+            return new Part { Thing = text, Text = text, Role = Role.Carried };
         }
 
         private static Part Button(string text)

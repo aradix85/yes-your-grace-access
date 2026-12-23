@@ -15,6 +15,7 @@ namespace YesYourGraceAccess
         private Layer layer = null!;
         private Windows windows = null!;
         private Rooms rooms = null!;
+        private Hand hand = null!;
         private Keys keys = null!;
 
         private void Awake()
@@ -25,9 +26,10 @@ namespace YesYourGraceAccess
             var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             windows = new Windows(meanings, words, talk);
             rooms = new Rooms(meanings, words, talk);
+            hand = new Hand(words);
             keys = new Keys(Config);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
-            layer = new Layer(nvda, Pointer.Use, Talk.GoOn);
+            layer = new Layer(nvda, Pointer.Use, Talk.GoOn, Hand.PutBack);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
@@ -43,6 +45,7 @@ namespace YesYourGraceAccess
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             if (Input.anyKeyDown) nvda.KeyPressed();
             if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) nvda.Pause();
+            if (hand.Look() is { Length: > 0 } news) layer.Learn(news);
             layer.Frame(rooms.Read(), windows.Read(), keys.Pressed());
         }
 

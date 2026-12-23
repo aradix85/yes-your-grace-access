@@ -11,7 +11,7 @@ namespace YesYourGraceAccess
     internal enum Key
     {
         Up = KeyCode.UpArrow, Down = KeyCode.DownArrow, First = KeyCode.Home, Last = KeyCode.End, Press = KeyCode.Return, Less = KeyCode.LeftArrow, More = KeyCode.RightArrow,
-        Aside = KeyCode.Tab,
+        Aside = KeyCode.Tab, LookOrPutBack = KeyCode.Backspace,
     }
 
     internal sealed class Keys

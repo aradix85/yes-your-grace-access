@@ -279,7 +279,7 @@ namespace YesYourGraceAccess.Tests
             void Carried(int first, params string[] gone) => played["Resource Panel"] = root =>
             {
                 GameWindow.Remove(root, gone.Concat(new[] { "ResourceCover" }).ToArray());
-                for (int slot = 0; slot < 8; slot++) root.Named("Slot " + (slot + 1)).Text = "item " + (char)('a' + first + slot);
+                for (int slot = 0; slot < 8; slot++) Carry(root.Named("Slot " + (slot + 1)), "item " + (char)('a' + first + slot));
             };
             Open("Resource Panel");
             Carried(0, "ShigtLeft");
@@ -292,6 +292,17 @@ namespace YesYourGraceAccess.Tests
             Look();
             Assert.Equal("item i", Told());
             Assert.Equal("ShigtRight", attention.Front.Press()?.Part.Name);
+
+            // The arrow back goes at the first page, and a thing that was used meanwhile is not where that leads.
+            Told();
+            attention.Front.To(attention.Front.Window.Items.FindIndex(item => item.Text == "item c"));
+            attention.Front.Press();
+            Told();
+            attention.Front.To(attention.Front.Window.Items.FindIndex(item => item.Part.Name == "ShigtLeft"));
+            attention.Front.Press();
+            Carried(0, "ShigtLeft");
+            Look();
+            Assert.Equal("item a. items after these", Told());
         }
 
         [Fact]
@@ -300,7 +311,7 @@ namespace YesYourGraceAccess.Tests
             void Carried(params string[] gone) => played["Resource Panel"] = root =>
             {
                 GameWindow.Remove(root, gone.Concat(new[] { "ResourceCover", "NextTurnButtonInactive", "ShigtLeft", "ShigtRight", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6", "Slot 7", "Slot 8" }).ToArray());
-                root.Named("Inventory").Parts.ForEach(slot => slot.Text = "Crown");
+                root.Named("Inventory").Parts.ForEach(slot => Carry(slot, "Crown"));
             };
             Open("Resource Panel");
             Carried();
@@ -362,6 +373,13 @@ namespace YesYourGraceAccess.Tests
             Part root = window.Root;
             play?.Invoke(root);
             return new Window(root, window.Meanings, GameWindow.Words) { Opened = opened, TakesClick = window.TakesClick(scene) };
+        }
+
+        // As the running game has it, with the name that the pointer shows.
+        private static void Carry(Part slot, string name)
+        {
+            slot.Role = Role.Carried;
+            slot.Thing = slot.Text = name;
         }
 
         // The map with these of its panels, the one of a place at Beltoise.

@@ -8,16 +8,19 @@ namespace YesYourGraceAccess
     // What an object is to who reads. Loose is all that is not one of the others. A row and a bar say all
     // that is in them at once and cannot be pressed, the rest are controls. A switch is on or off by itself;
     // of a choice one at a time is on, and the others say nothing. A field is on while the player types in it.
-    // A person and a thing stand in a room, in this order.
+    // A person and a thing stand in a room, in this order, and what is carried lies beside it.
     internal enum Role
     {
-        Loose, Row, Bar, Person, Thing, Button, Switch, Choice, Slider, Field,
+        Loose, Row, Bar, Person, Thing, Carried, Button, Switch, Choice, Slider, Field,
     }
 
     internal sealed class Part
     {
         // The object of the game it was read from: the same at every reading.
         public object Thing { get; set; } = new();
+
+        // Where what is carried lies now, which takes the click for it: it moves up when another goes.
+        public object? Slot { get; set; }
 
         public string Name { get; set; } = string.Empty;
 
@@ -62,8 +65,17 @@ namespace YesYourGraceAccess
 
         public string[] States { get; set; } = { nameof(Word.On), nameof(Word.Off) };
 
+        // This slot is told as what lies in it, given what lies in those before it. Of some things the engine has one object for
+        // all there are, so it counts too which of those this is.
+        public void Hold(object item, IEnumerable<object> before)
+        {
+            Slot = Thing;
+            Thing = new KeyValuePair<object, int>(item, before.Count(item.Equals));
+            Role = Role.Carried;
+        }
+
         // One number for all that is read of it and of what lies in it: it is another as soon as anything is. Asked
-        // in every frame, so it leaves nothing behind for the old runtime to clear away.
+        // in every frame, so it leaves next to nothing behind for the old runtime to clear away.
         public long Fingerprint()
         {
             long sum = Mix(Mix(Mix(Mix(Parts.Count, Thing.GetHashCode()), Name.GetHashCode()), Text.GetHashCode()), Colour.GetHashCode());

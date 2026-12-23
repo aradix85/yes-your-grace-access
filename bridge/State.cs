@@ -37,6 +37,7 @@ namespace YesYourGraceBridge
                 ["timed"] = talk == null ? null : talk.isTimed,
                 ["queue"] = QueueManager.instance.queueCount,
                 ["carried"] = KickStarter.runtimeInventory.localItems.Select(item => item.GetLabel(Language)).ToList(),
+                ["hand"] = KickStarter.runtimeInventory.SelectedItem?.GetLabel(Language),
             };
         }
 

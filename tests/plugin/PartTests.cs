@@ -30,6 +30,33 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(found.Count, found.Distinct().Count());
         }
 
+        // Of two that the engine has one object for each is another, or a list could not tell them apart.
+        [Fact]
+        public void What_is_carried_is_the_same_in_another_slot_and_two_of_one_are_two()
+        {
+            Part Slot(string at, string item, params string[] before)
+            {
+                var slot = new Part { Thing = at, Text = item, Role = Role.Button };
+                slot.Hold(item, before);
+                return slot;
+            }
+
+            var words = new Words(new[] { "Abbreviations = Mr." }, number => "");
+            Window Row(params Part[] slots)
+            {
+                var root = new Part();
+                root.Parts.AddRange(slots);
+                return new Window(root, new Meanings(Array.Empty<string>(), ""), words);
+            }
+
+            Window before = Row(Slot("1", "Dust"), Slot("2", "Dust", "Dust"), Slot("3", "Pie", "Dust", "Dust"));
+            Window after = Row(Slot("1", "Crown"), Slot("2", "Dust", "Crown"), Slot("3", "Dust", "Crown", "Dust"), Slot("4", "Pie", "Crown", "Dust", "Dust"));
+            Assert.Equal(new[] { "Dust 1", "Dust 2", "Pie" }, before.Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Crown" }, after.Since(before).Select(item => item.Text));
+            Assert.Equal(new[] { "1", "2", "3", "4" }, after.Items.Select(item => item.Part.Slot));
+            Assert.Equal(new[] { 1, 2, 3 }, before.Items.Select(item => after.Items.IndexOf(item)));
+        }
+
         private static Part Made(Action<Part> change)
         {
             var part = new Part { Thing = thing, Name = "Pay", Text = "Pay 5", Colour = "000000", Picture = "Coin", Role = Role.Switch, Share = 0.3f };

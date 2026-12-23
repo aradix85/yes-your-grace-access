@@ -723,6 +723,21 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("", Told(place));
         }
 
+        // What comes in front pushes the others up, and in a full row another comes into sight then: that is not what was got.
+        [Fact]
+        public void What_comes_of_using_what_is_carried_is_not_said_here_and_one_stays_where_one_was_or_goes_to_what_came_after_it()
+        {
+            Window Bag(params string[] names) => Of(names.Select(name => new Part { Thing = name, Text = name, Role = Role.Carried }).Concat(new[] { Control("ARCHIVES") }).ToArray());
+            var place = new Place(Bag("Casket", "Crown"));
+            Told(place);
+            place.Press();
+            Assert.Equal("", Told(place, Bag("Ring", "Casket", "Crown", "Letter")));
+            Assert.Equal("Casket", place.Press()?.Text);
+            Assert.Equal("Crown", Told(place, Bag("Ring", "Crown", "Letter")));
+            Assert.Equal("Crown", place.Press()?.Text);
+            Assert.Equal("Letter", Told(place, Bag("Ring", "Letter")));
+        }
+
         // What lay under it was there all the time.
         [Fact]
         public void A_refusal_over_the_window_is_said_whole_and_what_comes_back_from_under_it_is_not_said()

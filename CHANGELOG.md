@@ -18,6 +18,8 @@ Enter uses who or what was last read out in a room: you call somebody who waits,
 
 Tab goes from the room to what lies beside it and back: first your resources, with the archives, the map, the allies and what you carry, then your tasks. You hear where you stand there, and the arrows and Enter work as everywhere. What you carry is called by its name, and Enter does with it what a click does. The end of the week is the last of the list. When a window you opened from there is closed, you are back there and hear where you stand.
 
+Some of what you carry goes into your hand, and you hear that it does. Enter then uses it on who or what was last read out, in the room or among what you carry, and after that it goes back by itself, which you hear as well, unless it was used up. Backspace puts it back unused. With nothing in your hand Backspace looks at what you carry, though most things have nothing to say then.
+
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.
 
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

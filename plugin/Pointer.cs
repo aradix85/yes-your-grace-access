@@ -11,17 +11,18 @@ namespace YesYourGraceAccess
         // The click as Unity itself sends it to what lies under the mouse, so everything that waits for one gets it: the
         // control, the script behind it and the sound. A slider, which the mouse drags, goes a tenth to one side, as
         // Unity lets it go by key, and tells twice where it is: a mouse tells it all along the way, and the slider of the
-        // voices leaves out the first time.
+        // voices leaves out the first time. The right button looks at what is carried, or puts back what is in the hand.
         public static void Use(Part control, Key key)
         {
-            var thing = (GameObject)control.Thing;
+            var thing = (GameObject)(control.Slot ?? control.Thing);
             if (control.Role is Role.Person or Role.Thing)
             {
                 Use(thing.GetComponentInChildren<Hotspot>());
             }
-            else if (key == Key.Press)
+            else if (key is Key.Press or Key.LookOrPutBack)
             {
-                ExecuteEvents.Execute(thing, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+                PointerEventData.InputButton button = key == Key.Press ? PointerEventData.InputButton.Left : PointerEventData.InputButton.Right;
+                ExecuteEvents.Execute(thing, new PointerEventData(EventSystem.current) { button = button }, ExecuteEvents.pointerClickHandler);
             }
             else
             {
@@ -31,10 +32,20 @@ namespace YesYourGraceAccess
             }
         }
 
-        // As the engine does at a click, which leaves who or what has no use for one alone. A place to walk into has nothing here.
+        // As the engine does at a click: what is in the hand is used on it and goes back, whatever comes of that; with an
+        // empty hand who or what has no use for a click is left alone. A place to walk into has nothing here.
         private static void Use(Hotspot there)
         {
-            if (there != null && there.HasContextUse()) KickStarter.playerInteraction.UseHotspot(there);
+            if (there == null) return;
+            if (KickStarter.runtimeInventory.SelectedItem is InvItem held)
+            {
+                KickStarter.playerInteraction.UseInventoryOnHotspot(there, held.id);
+                KickStarter.runtimeInventory.SetNull();
+            }
+            else if (there.HasContextUse())
+            {
+                KickStarter.playerInteraction.UseHotspot(there);
+            }
         }
     }
 }

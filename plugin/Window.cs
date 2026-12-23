@@ -73,14 +73,11 @@ namespace YesYourGraceAccess
         public bool PassesClick { get; set; }
 
         // What it says that it did not say at that reading: of an item that was there its name and what is new. Of a text
-        // of which one sentence is another all sentences. A control with other words is not new when they were there as often
-        // before: what is carried moves up when the first of it goes.
+        // of which one sentence is another all sentences.
         public List<Item> Since(Window? before)
         {
-            List<Item> then = before?.Items ?? new List<Item>();
-            Dictionary<Item, Item> known = then.ToDictionary(item => item);
-            int TimesIn(List<Item> items, Item item) => items.Count(one => one.Unnumbered == item.Unnumbered);
-            bool IsNew(Item item) => !known.TryGetValue(item, out Item last) || (item.SaysMoreThan(last) && (!item.Part.IsControl || TimesIn(Items, item) > TimesIn(then, item)));
+            Dictionary<Item, Item> known = (before?.Items ?? new List<Item>()).ToDictionary(item => item);
+            bool IsNew(Item item) => !known.TryGetValue(item, out Item last) || item.SaysMoreThan(last);
             var other = new HashSet<object>(Items.Where(IsNew).Select(item => item.Part.Thing));
             return Items.Where(item => other.Contains(item.Part.Thing)).Select(item => known.TryGetValue(item, out Item last) ? item.Since(last) : item).ToList();
         }

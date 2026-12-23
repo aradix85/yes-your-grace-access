@@ -27,8 +27,6 @@ namespace YesYourGraceAccess
         // The words it begins with, without the number.
         public string Name => pieces.FirstOrDefault() ?? string.Empty;
 
-        public string Unnumbered => Join(pieces);
-
         public string Text => Join(pieces.Select((piece, at) => at == 0 && number > 0 ? piece + " " + number : piece));
 
         public override bool Equals(object? obj)

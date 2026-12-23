@@ -139,14 +139,14 @@ namespace YesYourGraceAccess
             return news == null ? new[] { Window.Title }.Concat(Window.Opening.Select(item => item.Text)) : Window.Since(news).Where(Window.Opening.Contains).Select(item => item.Text);
         }
 
-        // What can be pressed anew is in the list and not said, but for the one where one stands; the other items by
-        // their name and what is new of them. The one that was pressed answers first. When one stands elsewhere, or the
+        // What can be pressed anew is in the list and not said, but for the one where one stands and for the next page of
+        // what is carried, which a button brings; the other items by their name and what is new of them. The one that was pressed answers first. When one stands elsewhere, or the
         // panel one stood in has gone, or a room is back, or the typing is done, that comes last.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
             bool leaves = path.Length > 1 && !Window.Items.Contains(path[0].Item);
-            if (pressed?.Part.Role > Role.Thing) Bring(pressed, came.FindAll(item => !offered.Contains(item)), since);
+            if (pressed?.Part.Role > Role.Thing) Bring(pressed, came.FindAll(item => item.Part.Role != Role.Carried && !offered.Contains(item)), since);
             if (Window.IsMessage)
             {
                 if (!IsHeard()) StandAt(Window.Items[0]);
@@ -155,17 +155,19 @@ namespace YesYourGraceAccess
 
             bool answers = pressed != null || isBack || leaves || (before.IsTypedIn && !Window.IsTypedIn);
             Item? at = answers ? Say(At) : IsSaid() ? At : null;
-            IEnumerable<string> others = since.Where(item => !item.Equals(at) && !(item.Part.IsControl && came.Contains(item))).Select(item => item.Text);
+            IEnumerable<string> others = since.Where(item => !item.Equals(at) && ((item.Part.Role == Role.Carried && pressed?.Part.Role == Role.Button) || !item.Part.IsControl || !came.Contains(item))).Select(item => item.Text);
             if (at == null || !answers) return others;
             if (pressed == null || !at.Equals(pressed) || (isBack && at.Answer(pressed).Length == 0)) return others.Concat(new[] { at.Text });
             return new[] { at.Answer(pressed) }.Concat(others).Concat(Window.Items.Where(item => item.Part.Name == at.Part.Tells && !since.Contains(item)).Select(item => item.Text));
         }
 
-        // What came was brought by the key, and when that goes one is back where the last key outside it was pressed. A
+        // What came was brought by the key, and when that goes one is back where the last key outside it was pressed; from
+        // one thing alone, as the arrow back beside a row, where that was brought. A
         // button moves the list to the panel it brings, which has more than one control: to the choice that is on there, or
         // else to the first. A button that did not go itself brings one that was open already too: when something in it is
         // new, or when a button of the same name brought it before, as that of another place on the map. Under a cover
         // what was pressed is still there. In a room nothing is brought: who comes in walks there by themselves.
+        // And what is carried is never something to choose from.
         private void Bring(Item button, List<Item> came, List<Item> since)
         {
             if (!Window.IsCovered)
@@ -176,7 +178,7 @@ namespace YesYourGraceAccess
 
             if (came.Count > 0) panels.Add(new Panel(came, button.Part.Name, path));
             List<Panel> outside = panels.FindAll(open => !path.Any(stand => open.Items.Contains(stand.Item)));
-            outside.ForEach(open => open.Back = path);
+            outside.FindAll(open => open.Items.Count > 1).ForEach(open => open.Back = path);
             bool stands = path[0].Item.Equals(button);
             Panel? to = outside.FindLast(open => Controls(open).Count > 1 && (open.Items == came || (stands && (open.By == button.Part.Name || open.Items.Exists(since.Contains)))));
             if (to == null || button.Part.Role != Role.Button) return;

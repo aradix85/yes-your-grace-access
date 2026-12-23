@@ -29,6 +29,11 @@ Peasant = 16831
 # A field in which the player begins to type: what stands there is selected, so the first letter takes its place.
 Typing = typing replaces it
 
+# Something that is carried and was taken in the hand, to use it on something else, and what is said when it is no
+# longer there: {0} is its name.
+InHand = in your hand
+PutBack = {0} put back
+
 # What there is so many of.
 Gold = {0} gold
 Supplies = {0} supplies
