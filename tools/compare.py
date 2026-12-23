@@ -31,8 +31,9 @@ ROLES = re.compile(r", (button|check box|slider|list|edit|inventory item|checked
 
 
 def plain(text: str) -> str:
-    """Without markup and roles, spaces alike: what is left is what both sides should share."""
-    return " ".join(ROLES.sub("", re.sub(r"<[^>]*>", "", text)).split()).casefold()
+    """Without roles, spaces alike: what is left is what both sides should share. The game has no markup:
+    what it puts between angle brackets is part of what it says."""
+    return " ".join(ROLES.sub("", text).split()).casefold()
 
 
 def differences(parts: list[Part], items: list[str]) -> list[str]:

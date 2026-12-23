@@ -14,12 +14,13 @@ def part(text: str | None = None, picture: str | None = None, control: str | Non
 
 
 def test_a_window_that_is_said_whole_gives_nothing() -> None:
-    parts = [part("<b>ALLIES</b>"), part("Etton", control="Toggle Etton"), part("  ")]
+    parts = [part("ALLIES"), part("Etton", control="Toggle Etton"), part("  ")]
     assert compare.differences(parts, ["> ALLIES", "Etton, not met yet, checked, check box"]) == []
 
 
 def test_each_planted_fault_is_found_once() -> None:
     parts = [
+        part("<Sobbing>"),
         part("Army"),
         part("1500"),
         part("INVITE"),
@@ -27,7 +28,13 @@ def test_each_planted_fault_is_found_once() -> None:
         part(picture="Frame", control="Button x"),
     ]
     found = compare.differences(parts, ["Army", "INVITE, button", "INVITE, button", "Music Slider, 100%, slider"])
-    assert found == ["not said: 1500", "only a name: music slider, 100%", "twice: invite", "picture: AtanaSymbol, 1"]
+    assert found == [
+        "not said: <sobbing>",
+        "not said: 1500",
+        "only a name: music slider, 100%",
+        "twice: invite",
+        "picture: AtanaSymbol, 1",
+    ]
 
 
 def test_the_open_windows_are_laid_beside_the_areas(
