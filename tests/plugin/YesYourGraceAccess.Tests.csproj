@@ -14,7 +14,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <ProjectReference Include="..\..\plugin\YesYourGraceAccess.csproj" />
     <Reference Include="$(Core)\BepInEx.dll" />
-    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll" />
+    <!-- Beside the tests too, since those of the rules read the plugin as the compiler does. -->
+    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.UIModule.dll" />
+    <Reference Include="$(Managed)\UnityEngine.UI.dll;$(Managed)\Assembly-CSharp.dll" />
     <Reference Include="System.Xml.Linq" />
     <Content Include="..\..\CHANGELOG.md;decoration.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -43,7 +43,7 @@ namespace YesYourGraceBridge
 
         private static bool Visible(Graphic graphic)
         {
-            return graphic.enabled && !graphic.canvasRenderer.cull && graphic.color.a > 0.02f
+            return graphic.enabled && graphic.color.a > 0.02f
                 && graphic.GetComponentsInParent<CanvasGroup>().All(group => group.alpha > 0.02f)
                 && graphic.GetComponentsInParent<Canvas>().All(canvas => canvas.enabled);
         }
@@ -61,6 +61,7 @@ namespace YesYourGraceBridge
                 ["text"] = graphic is Text text ? text.text : null,
                 ["picture"] = graphic is Image image && image.sprite != null ? image.sprite.name : graphic is RawImage raw && raw.texture != null ? raw.texture.name : null,
                 ["control"] = control == null ? null : control.GetType().Name + " " + control.name,
+                ["scrolled_away"] = graphic.canvasRenderer.cull,
                 ["usable"] = control == null ? null : control.IsInteractable(),
                 ["on"] = control is Toggle toggle ? toggle.isOn : null,
                 ["reached"] = control == null ? null : Clicked(place) == control,

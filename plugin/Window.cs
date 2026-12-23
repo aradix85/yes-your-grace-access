@@ -42,6 +42,9 @@ namespace YesYourGraceAccess
         // Grows with every window that opens; one that opens again gets a new number.
         public int Opened { get; set; }
 
+        // Of what it was read from: the same number means that nothing in it changed.
+        public long Fingerprint { get; set; }
+
         // Whether the game lets it be clicked now.
         public bool TakesClick { get; set; }
 

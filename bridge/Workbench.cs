@@ -18,7 +18,7 @@ namespace YesYourGraceBridge
         public static readonly Handlers Queries = new()
         {
             ["alive"] = Alive, ["state"] = State.Now, ["room"] = State.Room, ["variables"] = State.Variables,
-            ["drawn"] = Drawn.Windows, ["areas"] = Layer.Areas, ["events"] = EventLog.After,
+            ["drawn"] = Drawn.Windows, ["lists"] = Layer.Lists, ["words"] = Layer.Words, ["events"] = EventLog.After,
         };
 
         public static readonly Handlers Actions = new()

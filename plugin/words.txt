@@ -19,10 +19,10 @@ Gold = {0} gold
 Supplies = {0} supplies
 Army = {0} army
 Contentment = {0} contentment
-Generals = {0} generals
-Witches = {0} witches
-Hunters = {0} hunters
-Pigeons = {0} pigeons
+Generals = generals {0}
+Witches = witches {0}
+Hunters = hunters {0}
+Pigeons = pigeons {0}
 Crates = crates
 Page = page {0}
 

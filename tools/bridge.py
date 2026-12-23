@@ -11,7 +11,9 @@ r"""Start the game with the bridge, ask it questions, tell it what to do, and st
     python tools\bridge.py variables crown        the game's variables whose name holds crown
     python tools\bridge.py drawn                  every text, picture and control on the screen, per window, and
                                                   whether a click on it gets there
-    python tools\bridge.py areas                  the mod's own lists, and where its cursor is
+    python tools\bridge.py lists                  every open window as the layer reads it, which is in front and
+                                                  where the player stands in it
+    python tools\bridge.py words                  what the layer can say of its own, in the language of the game
     python tools\bridge.py events 120             the log after number 120
     python tools\bridge.py wait mode 120 60 Normal    until the log holds it after 120, or 60 s
 

@@ -1,4 +1,4 @@
-r"""What the screen shows beside what the mod says of it, per window, in the running game.
+r"""What the screen shows beside what the layer says of it, per window, in the running game.
 
     python tools\compare.py              the windows that are open now
     python tools\compare.py tour         every window of the game, opened one after another and closed again
@@ -6,9 +6,10 @@ r"""What the screen shows beside what the mod says of it, per window, in the run
 
 A line begins with what is the matter:
 
-    not said      a text on the screen that is in no item of the mod's list
-    only a name   an item with none of the screen's words in it: the mod made its words, or took the
-                  name an object has inside the game
+    not said      a text on the screen that is neither in the title nor in the list of the layer; also one
+                  that is scrolled away
+    only a name   an item with none of the screen's words in it, nor made of words from words.txt
+    no name       so many items say nothing at all
     twice         an item that is there more than once with the same words
     picture       a picture that belongs to no control, so nothing says it; most are decoration, and
                   which mean something is for the reader to judge
@@ -27,44 +28,66 @@ from typing import Any
 import bridge
 
 Part = dict[str, Any]
-ROLES = re.compile(r", (button|check box|slider|list|edit|inventory item|checked|not checked|selected|unavailable)\b")
+NUMBER = r"[-+]?\d[\d.,/]*"
 
 
 def plain(text: str) -> str:
-    """Without roles, spaces alike: what is left is what both sides should share. The game has no markup:
+    """Spaces alike and without colons, which the layer leaves out at an end. The game has no markup:
     what it puts between angle brackets is part of what it says."""
-    return " ".join(ROLES.sub("", text).split()).casefold()
+    return " ".join(text.replace(":", " ").replace("\uff1a", " ").split()).casefold()
 
 
-def differences(parts: list[Part], items: list[str]) -> list[str]:
-    """The faults of one window, from what is drawn in it and what the mod lists for it."""
-    shown = [plain(part["text"]) for part in parts if part["text"] and part["text"].strip()]
+def holds(words: str, text: str) -> bool:
+    """Whether a text stands in it as whole words: a 5 is not in 15."""
+    return re.search(rf"(?<!\w){re.escape(text)}(?!\w)", words) is not None
+
+
+def own(words: list[str]) -> re.Pattern[str]:
+    """What an item looks like that holds nothing but words of the layer, with the numbers put in."""
+    each = "|".join(
+        re.escape(plain(word)).replace(r"\{0\}", NUMBER).replace(r"\{1\}", NUMBER) for word in words if word
+    )
+    return re.compile(rf"(?:{each})(?: \d+)?(?:, (?:{each}))*")
+
+
+def differences(parts: list[Part], title: str, items: list[str], ours: re.Pattern[str]) -> list[str]:
+    """The faults of one window, from what is drawn in it and what the layer has for it."""
+    shown = [text for part in parts if (text := plain(part["text"] or ""))]
     said = [plain(item.removeprefix("> ")) for item in items]
-    found = [f"not said: {text}" for text in dict.fromkeys(shown) if not any(text in words for words in said)]
-    found += [f"only a name: {words}" for words in said if not any(text in words for text in shown)]
-    found += [f"twice: {words}" for words, times in Counter(said).items() if times > 1]
+    whole = " ".join([plain(title), *said])  # a long text is an item per sentence
+    found = [f"not said: {text}" for text in dict.fromkeys(shown) if not holds(whole, text)]
+    found += [
+        f"only a name: {words}"
+        for words in said
+        if words and not ours.fullmatch(words) and not any(holds(words, text) or holds(text, words) for text in shown)
+    ]
+    found += [f"no name: {said.count('')}"] * ("" in said)
+    found += [f"twice: {words}" for words, times in Counter(said).items() if words and times > 1]
     pictures = [part["picture"] for part in parts if part["picture"] and not part["control"]]
     found += [f"picture: {name}, {times}" for name, times in Counter(pictures).items()]
     return found
 
 
-def report(title: str, parts: list[Part], items: list[str]) -> str:
-    said = "\n".join(f"    {item}" for item in items)
-    return "\n  ".join([f"{title}: {len(items)} items", *differences(parts, items)]) + "\n" + said
+def report(name: str, parts: list[Part], title: str, items: list[str], ours: re.Pattern[str]) -> str:
+    said = "".join(f"\n    {item}" for item in items)
+    return "\n  ".join([f"{name}: {title}, {len(items)} items", *differences(parts, title, items, ours)]) + said
 
 
 def open_now() -> str:
     """Every open window that both sides know."""
-    listed = {area["area"].casefold(): area["items"] for area in bridge.query("areas")}
-    windows = [window for window in bridge.query("drawn") if window["window"].casefold() in listed]
-    return "\n".join(report(w["window"], w["parts"], listed[w["window"].casefold()]) for w in windows)
+    ours = own(bridge.query("words"))
+    drawn = {window["window"]: window["parts"] for window in bridge.query("drawn")}
+    return "\n".join(
+        report(read["window"], drawn[read["window"]], read["title"], read["items"], ours)
+        for read in bridge.query("lists")
+    )
 
 
 OPEN = """
 var menu = PlayerMenus.GetMenuWithName(NAME);
 var toggle = PlayerMenus.GetElementWithName("Resource Panel", BUTTON) as MenuToggle;
 if (toggle != null && toggle.actionListOnClick != null) AdvGame.RunActionListAsset(toggle.actionListOnClick);
-else menu.TurnOn();
+else menu.TurnOn(false);
 """
 BUTTONS = {"Quest Log": "Archives", "Map": "Map", "Lord Panel": "Allies", "Preferences": "Options"}
 TITLES = "PlayerMenus.GetMenus(true).Where(m => m.menuSource != MenuSource.AdventureCreator).Select(m => m.title)"
@@ -72,15 +95,17 @@ TITLES = "PlayerMenus.GetMenus(true).Where(m => m.menuSource != MenuSource.Adven
 
 def tour(name: str) -> None:
     """Open each window as its button does, or else directly, and lay both sides beside each other."""
+    ours = own(bridge.query("words"))
     for title in bridge.do("eval", TITLES)["result"]:
         if name not in title:
             continue
         names = OPEN.replace("NAME", json.dumps(title)).replace("BUTTON", json.dumps(BUTTONS.get(title, "")))
         bridge.do("eval", names)
         time.sleep(1.2)
-        window = next((w for w in bridge.query("drawn") if w["window"] == title), None)
-        area = next((a for a in bridge.query("areas") if a["area"].casefold() == title.casefold()), None)
-        print(report(title, window["parts"] if window else [], area["items"] if area else []), flush=True)
+        drawn: list[Part] = next((window["parts"] for window in bridge.query("drawn") if window["window"] == title), [])
+        nothing: dict[str, Any] = {"title": "", "items": []}
+        read = next((window for window in bridge.query("lists") if window["window"] == title), nothing)
+        print(report(title, drawn, read["title"], read["items"], ours), flush=True)
         bridge.do("eval", f"PlayerMenus.GetMenuWithName({json.dumps(title)}).TurnOff();")
 
 

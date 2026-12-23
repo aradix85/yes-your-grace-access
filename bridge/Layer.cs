@@ -1,40 +1,60 @@
-// The accessibility mod as the workbench sees it: every text it sends to the screen reader, whether
-// that gets there, and the list its keys walk over. Found by name, so the bridge also runs without it.
-// In the log a text is `say`; `cancel` before it means it cut off what was being said.
+// The accessibility layer as the workbench sees it: every text it sends to the screen reader, whether that
+// gets there, and the lists its keys walk through. Found by name, so the bridge also runs without it. In the
+// log a text is `say`; `cancel` before it means it cut off what was being said.
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using AC;
+using BepInEx;
+using BepInEx.Bootstrap;
 using HarmonyLib;
 
 namespace YesYourGraceBridge
 {
     internal static class Layer
     {
-        private static Type? navigator;
+        private static Traverse? windows, attention;
 
         public static void Listen(Harmony harmony)
         {
-            navigator = AccessTools.TypeByName("YesYourGraceAccess.Nav.Navigator");
+            if (!Chainloader.PluginInfos.TryGetValue("aradix85.yesyourgraceaccess", out PluginInfo layer)) return;
+            windows = Traverse.Create(layer.Instance).Field("windows");
+            attention = Traverse.Create(layer.Instance).Field("attention");
             Type nvda = AccessTools.TypeByName("YesYourGraceAccess.Nvda");
-            if (nvda == null) return;
             harmony.Patch(AccessTools.Method(nvda, "Queue"), new HarmonyMethod(typeof(Layer), nameof(Said)));
             harmony.Patch(AccessTools.Method(nvda, "Stop"), new HarmonyMethod(typeof(Layer), nameof(Stopped)));
         }
 
-        // The mod's areas, each with what it holds; the current one and the item in it are marked.
-        public static object Areas(string _)
+        // Every open window as the layer reads it, by the name it has in the game. The one in front is marked, and
+        // in it the item where the player stands.
+        public static object Lists(string _)
         {
-            Traverse mod = Traverse.Create(navigator);
-            object current = mod.Property("Current").GetValue();
-            object item = mod.Property("CurrentItem").GetValue();
-            return mod.Property("Regions").GetValue<IEnumerable>().Cast<object>().Select(area => new Dictionary<string, object?>
+            Dictionary<int, string> names = windows!.Field("opened").GetValue<Dictionary<Menu, int>>().ToDictionary(menu => menu.Value, menu => menu.Key.title);
+            object? place = attention!.Property("Front").GetValue(), at = null;
+            int front = 0;
+            if (place != null)
             {
-                ["area"] = Traverse.Create(area).Property("Title").GetValue(),
-                ["current"] = area == current,
-                ["items"] = (area == current ? mod.Field("_items") : Traverse.Create(area).Method("Build")).GetValue<IEnumerable>().Cast<object>()
-                    .Select(thing => (thing == item ? "> " : "") + Traverse.Create(thing).Method("Label").GetValue()).ToList(),
+                front = Traverse.Create(place).Property("Window").Property("Opened").GetValue<int>();
+                at = Traverse.Create(place).Property("At").GetValue();
+            }
+
+            return windows.Method("Read").GetValue<IEnumerable>().Cast<object>().Select(Traverse.Create).Select(window =>
+            {
+                int opened = window.Property("Opened").GetValue<int>();
+                return new Dictionary<string, object?>
+                {
+                    ["window"] = names[opened], ["front"] = opened == front, ["title"] = window.Property("Title").GetValue(),
+                    ["items"] = window.Property("Items").GetValue<IEnumerable>().Cast<object>().Select(item => (opened == front && item.Equals(at) ? "> " : "") + Traverse.Create(item).Property("Text").GetValue()).ToList(),
+                };
             }).ToList();
+        }
+
+        // What the layer can say of its own, in the language of the game; {0} and {1} stand for numbers.
+        public static object Words(string _)
+        {
+            object words = windows!.Field("words").GetValue();
+            return Traverse.Create(words).Field("words").GetValue<Dictionary<string, string>>().Keys.Select(name => AccessTools.Method(words.GetType(), "get_Item", new[] { typeof(string) }).Invoke(words, new object[] { name })).ToList();
         }
 
         private static bool Said(string text)

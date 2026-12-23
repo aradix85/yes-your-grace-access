@@ -54,6 +54,16 @@ namespace YesYourGraceAccess
 
         public string[] States { get; set; } = { nameof(Word.On), nameof(Word.Off) };
 
+        // One number for all that is read of it and of what lies in it: it is another as soon as anything is. Asked
+        // in every frame, so it leaves nothing behind for the old runtime to clear away.
+        public long Fingerprint()
+        {
+            long sum = Mix(Mix(Mix(Mix(Parts.Count, Thing.GetHashCode()), Name.GetHashCode()), Text.GetHashCode()), Colour.GetHashCode());
+            sum = Mix(Mix(Mix(Mix(sum, Picture.GetHashCode()), (int)Role), IsOn ? 1 : 0), Share.GetHashCode());
+            foreach (Part under in Parts) sum = Mix(sum, under.Fingerprint());
+            return sum;
+        }
+
         // This part and all that lies in it, in the order of the game.
         public IEnumerable<Part> All()
         {
@@ -63,6 +73,11 @@ namespace YesYourGraceAccess
         public Part Named(string name)
         {
             return All().First(part => part.Name == name);
+        }
+
+        private static long Mix(long sum, long one)
+        {
+            return unchecked((sum * 1000003) ^ one);
         }
     }
 }

@@ -181,7 +181,7 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[]
             {
                 "KING TALYS, 100 gold, 100 supplies, 100 army, not met yet, news", "INVITE KING TALYS", "ETTON, 100 gold, 100 supplies, 100 army, ally, invited, On", "INVITE ETTON",
-                "999 gold", "999 supplies", "999 army", "0/1 pigeons", "He waits.", "It is cold.", "DETAILS, close", "close",
+                "999 gold", "999 supplies", "999 army", "pigeons 0/1", "He waits.", "It is cold.", "DETAILS, close", "close",
             }, read);
         }
 
