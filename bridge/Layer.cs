@@ -16,13 +16,14 @@ namespace YesYourGraceBridge
 {
     internal static class Layer
     {
-        private static Traverse? windows, attention;
+        private static Traverse? windows, rooms, attention;
         private static float seconds, until;  // how long a text takes in a trial, and when the last one is done
 
         public static void Listen(Harmony harmony)
         {
             if (!Chainloader.PluginInfos.TryGetValue("aradix85.yesyourgraceaccess", out PluginInfo layer)) return;
             windows = Traverse.Create(layer.Instance).Field("windows");
+            rooms = Traverse.Create(layer.Instance).Field("rooms");
             attention = Traverse.Create(layer.Instance).Field("layer").Field("attention");
             Type nvda = AccessTools.TypeByName("YesYourGraceAccess.Nvda");
             harmony.Patch(AccessTools.Method(nvda, "Queue"), new HarmonyMethod(typeof(Layer), nameof(Said)));
@@ -30,31 +31,40 @@ namespace YesYourGraceBridge
             if (Trial.Silent) Traverse.Create(layer.Instance).Field("nvda").Field("isSpeaking").SetValue((Func<bool>)(() => Time.realtimeSinceStartup < until));
         }
 
-        // Every open window as the layer reads it, by the name it has in the game. The one in front is marked, and
-        // in it the item where the player stands; `speaks` is whether it says itself as it opens, and `opening` how
-        // many of its items then.
+        // Every open window as the layer reads it, by the name it has in the game; `speaks` is whether it says itself as it
+        // opens, and `opening` how many of its items then.
         public static object Lists(string _)
         {
             Dictionary<int, string> names = windows!.Field("opened").GetValue<Dictionary<Menu, int>>().ToDictionary(menu => menu.Value, menu => menu.Key.title);
-            object? place = attention!.Property("Front").GetValue(), at = null;
-            int front = 0;
-            if (place != null)
+            return windows.Method("Read").GetValue<IEnumerable>().Cast<object>().Select(window =>
             {
-                front = Traverse.Create(place).Property("Window").Property("Opened").GetValue<int>();
-                at = Traverse.Create(place).Property("At").GetValue();
-            }
-
-            return windows.Method("Read").GetValue<IEnumerable>().Cast<object>().Select(Traverse.Create).Select(window =>
-            {
-                int opened = window.Property("Opened").GetValue<int>();
-                return new Dictionary<string, object?>
-                {
-                    ["window"] = names[opened], ["front"] = opened == front, ["title"] = window.Property("Title").GetValue(),
-                    ["speaks"] = !window.Property("IsBeside").GetValue<bool>() && !window.Property("PassesClick").GetValue<bool>(),
-                    ["opening"] = window.Property("Opening").Property("Count").GetValue(),
-                    ["items"] = window.Property("Items").GetValue<IEnumerable>().Cast<object>().Select(item => (opened == front && item.Equals(at) ? "> " : "") + Traverse.Create(item).Property("Text").GetValue()).ToList(),
-                };
+                Dictionary<string, object?> told = Told(window);
+                Traverse one = Traverse.Create(window);
+                told["window"] = names[one.Property("Opened").GetValue<int>()];
+                told["speaks"] = !one.Property("IsBeside").GetValue<bool>() && !one.Property("PassesClick").GetValue<bool>();
+                told["opening"] = one.Property("Opening").Property("Count").GetValue();
+                return told;
             }).ToList();
+        }
+
+        // The room as the layer reads it, null when there is none, or no layer.
+        public static object? Room()
+        {
+            object? room = rooms?.Method("Read").GetValue();
+            return room == null ? null : Told(room);
+        }
+
+        // The title and the items of a list. The one in front is marked, and in it the item where the player stands.
+        private static Dictionary<string, object?> Told(object window)
+        {
+            object? place = attention!.Property("Front").GetValue(), at = place == null ? null : Traverse.Create(place).Property("At").GetValue();
+            Traverse list = Traverse.Create(window);
+            bool isFront = place != null && Traverse.Create(place).Property("Window").Property("Opened").GetValue<int>() == list.Property("Opened").GetValue<int>();
+            return new Dictionary<string, object?>
+            {
+                ["front"] = isFront, ["title"] = list.Property("Title").GetValue(),
+                ["items"] = list.Property("Items").GetValue<IEnumerable>().Cast<object>().Select(item => (isFront && item.Equals(at) ? "> " : "") + Traverse.Create(item).Property("Text").GetValue()).ToList(),
+            };
         }
 
         // What the layer can say of its own, in the language of the game; {0} and {1} stand for what is put in.

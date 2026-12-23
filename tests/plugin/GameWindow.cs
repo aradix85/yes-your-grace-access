@@ -1,4 +1,4 @@
-// A window of the game, as tools\windows.py takes it out of the game's files.
+// A window or a room of the game, as tools\windows.py takes it out of the game's files.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -22,6 +22,8 @@ namespace YesYourGraceAccess.Tests
 
         public static List<GameWindow> All { get; } = game.Elements("window").Select(window => new GameWindow(window)).ToList();
 
+        public static List<GameWindow> Rooms { get; } = game.Elements("room").Select(room => new GameWindow(room)).ToList();
+
         public static Words Words { get; } = new(Lines(Words.File), number => texts[number]);
 
         // Who can speak: the object, and the name under the mouse, if any.
@@ -41,7 +43,7 @@ namespace YesYourGraceAccess.Tests
         // The rows the game makes in it while playing, new each time too.
         public List<Part> Rows => window.Elements("copy").Select(copy => PartOf(copy.Element("part"))).ToList();
 
-        public Meanings Meanings => new(meanings, Title);
+        public Meanings Meanings => Rooms.Contains(this) ? new(meanings, Title, nameof(Room)) : new(meanings, Title);
 
         // As the game does by switching off.
         public static void Remove(Part part, params string[] names)
@@ -77,6 +79,8 @@ namespace YesYourGraceAccess.Tests
                 "Toggle" => Said("grouped") == "1" || element.Ancestors().Any(around => around.Attribute("control")?.Value == "Dropdown") ? Role.Choice : Role.Switch,
                 "Slider" => Role.Slider,
                 "InputField" => Role.Field,
+                "Person" => Role.Person,
+                "Thing" => Role.Thing,
                 _ => Role.Button,
             };
             var part = new Part

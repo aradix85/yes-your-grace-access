@@ -14,6 +14,7 @@ namespace YesYourGraceAccess
         private Nvda nvda = null!;
         private Layer layer = null!;
         private Windows windows = null!;
+        private Rooms rooms = null!;
         private Keys keys = null!;
 
         private void Awake()
@@ -23,11 +24,12 @@ namespace YesYourGraceAccess
             var words = new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get);
             var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             windows = new Windows(meanings, words, talk);
+            rooms = new Rooms(meanings, words, talk);
             keys = new Keys(Config);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
             layer = new Layer(nvda, Pointer.Use, Talk.GoOn);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
-            AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(speech)));
+            AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
 
             // Asked right after this whether it has a time limit, and some seconds are too short to hear the answers.
@@ -41,7 +43,7 @@ namespace YesYourGraceAccess
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             if (Input.anyKeyDown) nvda.KeyPressed();
             if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) nvda.Pause();
-            layer.Frame(windows.Read(), keys.Pressed());
+            layer.Frame(rooms.Read(), windows.Read(), keys.Pressed());
         }
 
         private string Beside(string file)

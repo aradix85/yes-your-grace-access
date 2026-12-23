@@ -18,13 +18,13 @@ namespace YesYourGraceAccess
         private const string Everywhere = "*";
         private readonly Dictionary<string, string[]>[] found = Enum.GetValues(typeof(Meaning)).Cast<Meaning>().Select(_ => new Dictionary<string, string[]>()).ToArray();
 
-        public Meanings(IEnumerable<string> lines, string window)
+        public Meanings(IEnumerable<string> lines, params string[] windows)
         {
             string section = string.Empty;
             foreach (string line in DataFile.Lines(lines))
             {
                 if (line[0] == '[') section = line.Trim('[', ']');
-                else if (section == window || section == Everywhere) Add(line);
+                else if (windows.Contains(section) || section == Everywhere) Add(line);
             }
         }
 

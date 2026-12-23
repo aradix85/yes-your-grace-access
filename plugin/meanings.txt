@@ -24,6 +24,8 @@
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
 # Under [Talk] stand no windows but people: those who have no name under the mouse, or one from inside the game.
+# Under [Room] stands what holds in every room, and under the name of its scene what holds in one. A room is read as a window,
+# with who and what is in the picture for its objects. A picture is there how the king stands, and last is every way out.
 
 [*]
 text ??? = Unknown
@@ -50,6 +52,55 @@ object Peasant1 = Peasant
 object Peasant2 = Peasant
 object Peasant3 = Peasant
 object AureleaInvisible = Aurelea
+
+[Room]
+object AdvisorTip = Advice
+object Trigger2D Left = WayLeft
+object Trigger2D Right = WayRight
+object LeaveLeft = WayLeft
+object LeaveRight = WayRight
+object LeaveLeftBottom = WayLeft
+object LeaveRightBottom = WayRight
+object LeaveRightTop = WayRight
+last Trigger2D Left
+last Trigger2D Right
+last LeaveLeft
+last LeaveRight
+last LeaveLeftBottom
+last LeaveRightBottom
+last LeaveRightTop
+last DoorsHotspot
+last BottomDoors
+last TopDoors
+
+[ThroneRoom]
+called = ThroneRoom
+mark King Eryk = ThroneHotspot
+picture ErykIdle = Standing
+picture ErykIdleNoCrown = Standing
+picture ThroneIdle = Sitting
+picture ThroneIdleNoCrown = Sitting
+
+[Gardens]
+called = Gardens
+
+[Dungeon]
+called = Dungeon
+
+[BedChamber]
+called = Bedchamber
+
+[CouncilChamber]
+called = CouncilChamber
+
+[CastleWallIntro]
+called = CastleWall
+
+[CastleWallDay]
+called = CastleWall
+
+[CastleWallSiege]
+called = CastleWall
 
 [Game Options]
 title MenuLabel

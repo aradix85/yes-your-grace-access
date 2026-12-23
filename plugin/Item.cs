@@ -24,6 +24,9 @@ namespace YesYourGraceAccess
         // How it stands, of what can stand in more than one way, also when its text leaves that out.
         public string State { get; set; } = string.Empty;
 
+        // The words it begins with, without the number.
+        public string Name => pieces.FirstOrDefault() ?? string.Empty;
+
         public string Text => Join(pieces.Select((piece, at) => at == 0 && number > 0 ? piece + " " + number : piece));
 
         public override bool Equals(object? obj)

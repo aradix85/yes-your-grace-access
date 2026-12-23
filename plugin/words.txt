@@ -41,6 +41,18 @@ Pigeons = pigeons {0}
 Crates = crates
 Page = page {0}
 
+# Somebody who stands in the line of those that want to speak to the king, and what the mark over the advisor tells.
+Waiting = waiting
+Advice = has advice
+
+# The king himself, told at his throne.
+Sitting = you are sitting
+Standing = you are standing
+
+# Where walking leads out of a room.
+WayLeft = way out on the left
+WayRight = way out on the right
+
 # Windows without a title.
 MainMenu = 10848
 CastleMap = Castle map
@@ -66,7 +78,7 @@ Sequel = Yes, Your Grace: Snowfall, add to wishlist
 # The flower that ends the week, when it is closed.
 WeekGoesOn = the week cannot end yet
 
-# The rooms on the castle map, which show no name there, and what is marked on it.
+# The rooms, which show no name on the castle map nor in themselves, and what is marked on that map.
 CastleWall = 10734
 Gardens = 10735
 CouncilChamber = 10736

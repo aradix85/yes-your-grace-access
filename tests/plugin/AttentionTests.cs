@@ -360,7 +360,7 @@ namespace YesYourGraceAccess.Tests
         private void Look(bool scene = false)
         {
             var root = new Part();
-            root.Parts.AddRange(room.Select(name => new Part { Thing = name, Text = name, Role = Role.Button }));
+            root.Parts.AddRange(room.Select(name => new Part { Thing = name, Text = name, Role = Role.Thing }));
             int number = Math.Max(opened.IndexOf("Throne Room"), opened.IndexOf("Gardens"));
             attention.Look(new Window(root, new Meanings(Array.Empty<string>(), ""), GameWindow.Words) { Opened = number, TakesClick = !scene }, Windows(scene));
         }

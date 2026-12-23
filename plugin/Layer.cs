@@ -1,5 +1,5 @@
-// What happens in one frame of the game: the windows as they stand go in with the key that went down, and what was said
-// in a talk; what is told goes to NVDA, and what is pressed back to the game. Free of the engine, so that whole sequences can be tried.
+// What happens in one frame of the game: the room and the windows as they stand go in with the key that went down, and what was
+// said in a talk; what is told goes to NVDA, and what is pressed back to the game. Free of the engine, so that whole sequences can be tried.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,9 +32,9 @@ namespace YesYourGraceAccess
         // A key goes before what is told in the same frame: it came before that was heard. While somebody types all keys are for
         // the field. It takes them before this looks, so with the Enter that ends the typing it has let go already: how it
         // stood at the frame before tells whose the key is.
-        public void Frame(List<Window> open, Key? key)
+        public void Frame(Window? room, List<Window> open, Key? key)
         {
-            attention.Look(null, open);
+            attention.Look(room, open);
             if (news.Look(open) is { Length: > 0 } text) messages.Enqueue(text);
             bool isQuiet = nvda.IsQuiet(), acts = key is Key down && !isTyping && Act(down);
             if (isQuiet && !acts) Tell();

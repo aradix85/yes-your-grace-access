@@ -18,14 +18,14 @@ namespace YesYourGraceAccess
             this.words = words;
         }
 
-        public string Line(Speech speech)
+        public string Called(string person, Func<string> underTheMouse)
         {
-            return Line(speech.speaker.name, () => speech.speaker.GetComponentInChildren<Hotspot>(true).GetName(Options.GetLanguage()), speech.FullText, speech.isBackground);
+            return names.Find(Meaning.Object, person) is string[] ours ? words[ours[0]] : underTheMouse();
         }
 
-        public string Line(string person, Func<string> underTheMouse, string text, bool isBackground)
+        public string Line(string who, string text, bool isBackground)
         {
-            string line = words.With(Word.Line, names.Find(Meaning.Object, person) is string[] ours ? words[ours[0]] : underTheMouse(), text);
+            string line = words.With(Word.Line, who, text);
             if (!isBackground) last = line;
             return line;
         }

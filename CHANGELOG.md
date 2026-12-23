@@ -12,4 +12,6 @@ What people say is read out line by line, with who says it, and Enter goes on to
 
 When there is something to answer you hear the last line again and stand on it, with the answers under it: Down goes to the first, and Enter gives the answer that was last read out. On the line Enter does nothing, so going on never gives an answer by accident. Answers that had a time limit wait for you.
 
+In a room the arrows go through all that is in the picture: the people first, then the things, then the ways out, each from left to right. Several with one name are counted from the left, such as Swords 1 and Swords 2, and in a talk people keep the number they have in the list. You hear who waits to speak to you, whether you sit on your throne, and when your advisor has advice. As you come in, the name of the room is said.
+
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

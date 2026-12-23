@@ -70,6 +70,17 @@ def test_the_rows_the_game_copies_are_there(found: dict[str, ElementTree.Element
     assert part(found["Tasks Panel"], "InputField").attrib["control"] == "InputField"
 
 
+def test_a_room_holds_its_people_with_what_hangs_under_them_its_things_and_its_ways_out(files: assets.Files) -> None:
+    throne_room = next(room for room in windows.rooms(files) if room.attrib["title"] == "ThroneRoom")
+    assert len(throne_room[0]) == 38 + 2 + 1  # and the king; the 38 were counted in the running game
+    assert part(throne_room, "Audry").attrib == {"name": "Audry", "control": "Person", "text": "Audry"}
+    assert "AdvisorTip" in {under.attrib["name"] for under in part(throne_room, "Audry")}
+    assert part(throne_room, "ThroneHotspot").attrib["control"] == "Thing"
+    assert part(throne_room, "Trigger2D Left").attrib["text"] == ""
+    assert throne_room[0][-1].attrib == {"name": "King Eryk"}
+    assert pictures(throne_room) == {"ErykIdle", "ErykIdleNoCrown", "ThroneIdle", "ThroneIdleNoCrown"}
+
+
 def test_nearly_everybody_who_speaks_has_a_name_under_the_mouse(files: assets.Files) -> None:
     called = dict(windows.people(files))
     assert called["Cook"] == "Cook"

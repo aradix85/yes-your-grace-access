@@ -8,9 +8,10 @@ namespace YesYourGraceAccess
     // What an object is to who reads. Loose is all that is not one of the others. A row and a bar say all
     // that is in them at once and cannot be pressed, the rest are controls. A switch is on or off by itself;
     // of a choice one at a time is on, and the others say nothing. A field is on while the player types in it.
+    // A person and a thing stand in a room, in this order.
     internal enum Role
     {
-        Loose, Row, Bar, Button, Switch, Choice, Slider, Field,
+        Loose, Row, Bar, Person, Thing, Button, Switch, Choice, Slider, Field,
     }
 
     internal sealed class Part
@@ -39,15 +40,19 @@ namespace YesYourGraceAccess
         // What a full bar stands for, where no number says it.
         public int End { get; set; }
 
+        // Where it stands in a room, growing to the right.
+        public float Left { get; set; }
+
         public List<Part> Parts { get; } = new();
 
-        // From here on what Meanings adds. The words are the names of lines in words.txt: for the object, for
-        // its picture or colour, and for how a switch stands when that is not simply on and off.
-        public bool IsTitle { get; set; }
-
+        // The names of the lines in words.txt that say something of the object itself. Meanings adds to them.
         public List<string> Words { get; } = new();
 
+        // From here on what only Meanings gives. These are names of lines too, for the picture or the colour, and at the end
+        // for how a switch stands when that is not simply on and off.
         public List<string> Marks { get; } = new();
+
+        public bool IsTitle { get; set; }
 
         // What the control around this one is called, when it has to be said whose this one is.
         public string Whose { get; set; } = string.Empty;
@@ -63,6 +68,7 @@ namespace YesYourGraceAccess
         {
             long sum = Mix(Mix(Mix(Mix(Parts.Count, Thing.GetHashCode()), Name.GetHashCode()), Text.GetHashCode()), Colour.GetHashCode());
             sum = Mix(Mix(Mix(Mix(sum, Picture.GetHashCode()), (int)Role), IsOn ? 1 : 0), Share.GetHashCode());
+            foreach (string word in Words) sum = Mix(sum, word.GetHashCode());
             foreach (Part under in Parts) sum = Mix(sum, under.Fingerprint());
             return sum;
         }

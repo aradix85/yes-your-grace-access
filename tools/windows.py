@@ -1,4 +1,4 @@
-r"""Every window of the game as its files hold it, written out for the plugin's tests in C#:
+r"""Every window and room of the game as its files hold it, written out for the plugin's tests in C#:
 
     python tools\windows.py tests\plugin\bin\Release\windows.xml
 
@@ -8,8 +8,9 @@ deal of them from its own list of elements, and empties what it fills while play
 of its own in as well, under another name than the file has. A window that never takes a click says so,
 and one that takes it during a scene too. After the parts of a window stand all pictures it can show,
 those that a script puts there while playing too, and the rows the game makes in it while playing, as
-copies of an object that some script holds. After the windows stand everybody who can speak, with the name
-the game shows under the mouse, and the texts of the game with their numbers.
+copies of an object that some script holds. After the windows stand the rooms in the same way: all people, things and
+places where walking does something, with the king last and for pictures how a script there can make him stand. Then
+everybody who can speak, with the name the game shows under the mouse, and the texts of the game with their numbers.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -33,6 +34,7 @@ COPIED = [  # in which window, which script, and what it copies
 ]
 CLICKED = {"never": "ignoreMouseClicks", "in_scene": "canClickInCutscene"}
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
+STANDS, IDLE = 3, 0  # what a step that moves somebody does: sets how they are from now on, when they do nothing
 UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
 FILLED = 3  # the kind of picture that can be shown for a part
 
@@ -53,12 +55,38 @@ def windows(files: assets.Files) -> ElementTree.Element:
                     copy = ElementTree.SubElement(window, "copy")
                     _add(copy, *_tree(files, holder, held[field]), [])
                     copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
+    found.extend(rooms(files))
     for name, called in sorted(set(people(files))):
         ElementTree.SubElement(found, "person", name=name, called=called)
     _, speech = next(files.of_class(None, "AC.SpeechManager"))
     for line in speech["lines"]:
         ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
+
+
+def rooms(files: assets.Files) -> Iterator[ElementTree.Element]:
+    place, player = next(files.of_class(None, "AC.Player"))
+    for scene, file in files.scenes():
+        room = ElementTree.Element("room", title=scene)
+        root = ElementTree.SubElement(room, "part", name=scene)
+        for at, thing in files.of_class(file, "AC.Hotspot"):
+            somebody = files.above(at, thing, "AC.NPC")
+            named = thing["hotspotName"] or files.owner(at, thing)
+            _stand(files, root, "Thing" if somebody is None else "Person", at if somebody is None else somebody, named)
+        for at, _ in files.of_class(file, "AC.AC_Trigger"):
+            _stand(files, root, "Thing", at, "")
+        ElementTree.SubElement(root, "part", name=files.owner(place, player))
+        moves = [step for _, step in files.of_class(file, "AC.ActionCharAnim") if step["isPlayer"]]
+        stands = {step["clip2D"] for step in moves if (step["method"], step["standard"]) == (STANDS, IDLE)}
+        room.extend(ElementTree.Element("picture", name=name) for name in sorted(stands))
+        yield room
+
+
+def _stand(files: assets.Files, room: ElementTree.Element, control: str, place: Any, named: str) -> None:
+    """Puts somebody or something in a room, with all that hangs under them."""
+    name, *under = (held["m_Name"] for _, held, _ in files.tree(place, files.fields(place)["m_GameObject"]))
+    part = ElementTree.SubElement(room, "part", name=name, control=control, text=named)
+    part.extend(ElementTree.Element("part", name=one) for one in under)
 
 
 def people(files: assets.Files) -> Iterator[tuple[str, str]]:

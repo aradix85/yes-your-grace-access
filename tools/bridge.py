@@ -7,7 +7,8 @@ r"""Start the game with the bridge, ask it questions, tell it what to do, and st
 
     python tools\bridge.py alive                  scene, mode, frame
     python tools\bridge.py state                  mode, open windows, lines, choices, what is running
-    python tools\bridge.py room                   the people, things and exits, and where the king is
+    python tools\bridge.py room                   the people, things and exits, where the king is, and the list the
+                                                  layer makes of them
     python tools\bridge.py variables crown        the game's variables whose name holds crown
     python tools\bridge.py drawn                  every text, picture and control on the screen, per window, and
                                                   whether a click on it gets there

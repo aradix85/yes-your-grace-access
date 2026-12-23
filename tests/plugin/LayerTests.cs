@@ -9,11 +9,13 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks, waits;  // NVDA, and a line of a talk
         private int begins;  // in so many frames
+        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here" }, nameof(Room)), words, -1);
+        private Window? room;
 
         public LayerTests()
         {
@@ -373,7 +375,7 @@ namespace YesYourGraceAccess.Tests
         public void The_Enter_that_goes_on_never_answers_and_Down_goes_to_the_first_answer(params string[] choices)
         {
             var talk = new Talk(new Meanings(Array.Empty<string>(), ""), words);
-            Say(talk.Line("Cook", () => "Cook", "Soup. Or bread?", false));
+            Say(talk.Line("Cook", "Soup. Or bread?", false));
             var shown = new Part();
             shown.Parts.AddRange(choices.Select(Button));
             talk.StandAbove(shown);
@@ -425,6 +427,65 @@ namespace YesYourGraceAccess.Tests
             Assert.Contains("on", heard);
         }
 
+        [Fact]
+        public void Coming_into_a_room_tells_its_name_once_the_king_is_free_and_the_arrows_go_through_it()
+        {
+            Enter(false, "Audry", "Throne");
+            Frames(5);
+            Assert.Empty(heard);
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            Assert.Equal(new[] { "Throne Room. Audry" }, heard);
+            foreach (Key key in new[] { Key.Down, Key.Down, Key.Press }) Frames(1, key);
+            Assert.Equal(new[] { "cut", "Throne", "cut", "Press Throne" }, heard.Skip(1));
+        }
+
+        // The one who was called comes forward and goes, and somebody else came in meanwhile: that was not brought by the key.
+        [Fact]
+        public void After_a_talk_one_stands_on_who_was_called_or_on_who_stands_there_now()
+        {
+            Enter(true, "Peasant", "Cook", "Throne");
+            Frames(5);
+            Frames(1, Key.Down);
+            Frames(1, Key.Press);
+            Enter(false, "Peasant", "Cook", "Throne");
+            Frames(3);
+            Enter(false, "Miller", "Peasant", "Throne");
+            Frames(3);
+            Enter(true, "Miller", "Peasant", "Throne");
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "Throne" }, heard);
+
+            Frames(1, Key.Up);
+            Frames(1, Key.Up);
+            Assert.Equal("Miller", heard.Last());
+            Enter(true, "Peasant", "Throne");
+            heard.Clear();
+            Frames(20);
+            Assert.Empty(heard);
+            Frames(1, Key.Down);
+            Assert.Equal("Peasant", heard.Last());
+        }
+
+        [Fact]
+        public void A_window_over_the_room_goes_before_it_and_the_place_in_the_room_is_kept()
+        {
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            Frames(1, Key.Down);
+            Frames(5);
+            Done();
+            Window map = Of(1, Button("Gardens"), Button("Close"));
+            Frames(5, map);
+            Assert.Equal("Gardens", heard.Last());
+            Done();
+            Frames(15);
+            Assert.Equal("Gardens", heard.Last());
+            Frames(1, Key.Press);
+            Assert.Equal("Throne", heard.Last());
+        }
+
         // That it comes as soon as NVDA is done, and nothing else with it.
         private void Told(List<Window> open, string text)
         {
@@ -433,6 +494,12 @@ namespace YesYourGraceAccess.Tests
             Done();
             for (int time = 0; time < 9; time++) Frame(open);
             Assert.Equal(new[] { text }, heard);
+        }
+
+        // The Throne Room with these in it, from left to right.
+        private void Enter(bool isFree, params string[] names)
+        {
+            room = throneRoom.Read(names.Select((name, at) => new Part { Thing = name, Text = name, Left = at, Role = name == "Throne" ? Role.Thing : Role.Person }), new Part(), isFree);
         }
 
         private void Say(string line)
@@ -477,7 +544,7 @@ namespace YesYourGraceAccess.Tests
 
         private void Frame(List<Window> open, Key? key = null)
         {
-            layer.Frame(open, key);
+            layer.Frame(room, open, key);
             speaks |= begins == 1;
             begins = Math.Max(begins - 1, 0);
         }

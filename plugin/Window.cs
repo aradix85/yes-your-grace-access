@@ -57,7 +57,7 @@ namespace YesYourGraceAccess
         // that goes on would give that.
         public bool IsMessage { get; }
 
-        // Grows with every window that opens; one that opens again gets a new number.
+        // Grows with every window that opens; one that opens again gets a new number. Of a room it is below nought.
         public int Opened { get; set; }
 
         // Of what it was read from: the same number means that nothing in it changed.

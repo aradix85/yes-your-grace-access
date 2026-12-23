@@ -126,7 +126,7 @@ namespace YesYourGraceAccess
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
             bool leaves = path.Length > 1 && !Window.Items.Contains(path[0].Item);
-            if (pressed != null) Bring(pressed, came.FindAll(item => !offered.Contains(item)), since);
+            if (pressed?.Part.Role > Role.Thing) Bring(pressed, came.FindAll(item => !offered.Contains(item)), since);
             if (Window.IsMessage)
             {
                 if (!IsHeard()) StandAt(Window.Items[0]);
@@ -145,7 +145,7 @@ namespace YesYourGraceAccess
         // button moves the list to the panel it brings, which has more than one control: to the choice that is on there, or
         // else to the first. A button that did not go itself brings one that was open already too: when something in it is
         // new, or when a button of the same name brought it before, as that of another place on the map. Under a cover
-        // what was pressed is still there.
+        // what was pressed is still there. In a room nothing is brought: who comes in walks there by themselves.
         private void Bring(Item button, List<Item> came, List<Item> since)
         {
             if (!Window.IsCovered)

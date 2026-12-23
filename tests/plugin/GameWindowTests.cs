@@ -111,7 +111,7 @@ namespace YesYourGraceAccess.Tests
                 if (line[0] == '[' || section == nameof(Talk) || line.StartsWith("colour", StringComparison.Ordinal) || line.StartsWith("text", StringComparison.Ordinal)) continue; // tests\test_windows.py holds the colours to the files; a text comes while playing
 
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
-                List<GameWindow> windows = GameWindow.All.FindAll(window => section == "*" || window.Title == section);
+                List<GameWindow> windows = section == nameof(Room) ? GameWindow.Rooms : GameWindow.All.Concat(GameWindow.Rooms).Where(window => section == "*" || window.Title == section).ToList();
                 HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
                 IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides.Skip(1).SelectMany(side => side.Split(',')).Select(name => name.Trim()) : Array.Empty<string>());
                 if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeByTheEngine.Contains(name))) absent.Add(section + ": " + line);
@@ -126,8 +126,8 @@ namespace YesYourGraceAccess.Tests
         {
             string[] lines = GameWindow.Lines(Meanings.File);
             var talk = new Talk(new Meanings(lines, nameof(Talk)), GameWindow.Words);
-            Assert.DoesNotContain(GameWindow.People.SelectMany(person => person.Select(shown => talk.Line(person.Key, () => shown, "", false))), said => Regex.IsMatch(said, @"^\W|\d|\p{Ll}\p{Lu}"));
-            Assert.Equal(new[] { "King Eryk: Yes?", "Peasant: Yes?", "Cook: Yes?" }, new[] { "King Eryk", "Peasant2", "Cook" }.Select(name => talk.Line(name, () => GameWindow.People[name].Single(), "Yes?", false)));
+            Assert.DoesNotContain(GameWindow.People.SelectMany(person => person.Select(shown => talk.Called(person.Key, () => shown))), said => Regex.IsMatch(said, @"^\W|^$|\d|\p{Ll}\p{Lu}"));
+            Assert.Equal(new[] { "King Eryk", "Peasant", "Cook" }, new[] { "King Eryk", "Peasant2", "Cook" }.Select(name => talk.Called(name, () => GameWindow.People[name].Single())));
 
             IEnumerable<string> named = lines.SkipWhile(line => line != "[" + nameof(Talk) + "]").Skip(1).TakeWhile(line => line.Length > 0).Select(line => line.Split('=')[0].Trim().Split(new[] { ' ' }, 2)[1]);
             Assert.DoesNotContain(named, name => !GameWindow.People.Contains(name));
@@ -314,9 +314,9 @@ namespace YesYourGraceAccess.Tests
                 root.Named("Option2").Named("Text").Text = "...";
                 talk.StandAbove(root);
             });
-            talk.Line("Peasant2", () => "", "My king.", false);
-            talk.Line("Cook", () => "Cook", "Soup. Or bread?", false);
-            talk.Line("Peasant2", () => "", "I am hungry.", true);
+            talk.Line("Peasant", "My king.", false);
+            talk.Line("Cook", "Soup. Or bread?", false);
+            talk.Line("Peasant", "I am hungry.", true);
             Assert.Equal(new[] { "Cook: Soup. Or bread?", "Yes (5G).", "Say nothing." }, Answers());
             talk.Ends();
             Assert.Equal(new[] { "Yes (5G).", "Say nothing." }, Answers());

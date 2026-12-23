@@ -63,13 +63,15 @@ namespace YesYourGraceBridge
         }
 
         // Everything in the room that takes a click, and the places where walking does something. The
-        // room is seen from the side: x is left to right, `seen` says whether it is in the picture.
+        // room is seen from the side: x is left to right, `seen` says whether it is in the picture. `list` is what the
+        // layer makes of it.
         public static object Room(string _)
         {
             Player king = KickStarter.player;
             return new Facts
             {
                 ["scene"] = Scene,
+                ["list"] = Layer.Room(),
                 ["king_x"] = king == null ? null : king.transform.position.x,
                 ["things"] = Object.FindObjectsOfType<Hotspot>().Select(thing => new Facts
                 {

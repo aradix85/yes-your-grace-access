@@ -37,7 +37,7 @@ def rooms(files: assets.Files) -> dict[str, list[str]]:
     for scene, file in files.scenes():
         lines = [
             f"{thing['hotspotName'] or files.owner(place, thing)}"
-            f"{', person' if files.has_above(place, thing, 'AC.NPC') else ''}"
+            f"{', person' if files.above(place, thing, 'AC.NPC') is not None else ''}"
             f"{', use' if thing['provideUseInteraction'] else ''}{', look' if thing['provideLookInteraction'] else ''}"
             f"{', item' if thing['provideInvInteraction'] else ''}"
             for place, thing in files.of_class(file, "AC.Hotspot")

@@ -1,0 +1,181 @@
+// The list of a room: on small ones made here, and on all rooms as the game's files hold them.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace YesYourGraceAccess.Tests
+{
+    public class RoomTests
+    {
+        private readonly Room room = Of("ThroneRoom");
+        private string stands = "ErykIdle";
+
+        [Fact]
+        public void People_come_first_then_things_then_the_ways_out_each_from_left_to_right()
+        {
+            Part[] found = { Thing("Trigger2D Right", 2.7f, ""), Thing("Window", -1), Thing("Trigger2D Left", -2.4f, ""), Person("Audry", 2), Thing("Crown", 0.9f), Person("Aurelea", -2) };
+            Assert.Equal(new[] { "Aurelea", "Audry", "Window", "Crown", "way out on the left", "way out on the right" }, Read(found).Where(text => text != "you are standing"));
+        }
+
+        [Fact]
+        public void Several_of_one_name_are_counted_from_the_left()
+        {
+            Part[] found = { Thing("Swords", 2.3f), Person("Peasant", -1), Thing("Swords", -2.2f), Person("Peasant", 1), Thing("Crown", 0.9f), Person("Peasant", -2) };
+            List<Item> items = Read(true, found).Items;
+            Assert.Equal(new[] { "Peasant 1", "Peasant 2", "Peasant 3", "Swords 1", "Crown", "Swords 2" }, items.Take(6).Select(item => item.Text));
+            Assert.Equal(new[] { found[5], found[1], found[3], found[2], found[4], found[0] }.Select(part => part.Thing), items.Take(6).Select(item => item.Part.Thing));
+        }
+
+        [Fact]
+        public void The_throne_says_whether_the_king_sits_and_the_advisor_that_there_is_advice()
+        {
+            Part throne = Thing("ThroneHotspot", 0, "Throne"), audry = Person("Audry", 1);
+            Assert.Equal(new[] { "Audry", "Throne, you are standing" }, Read(audry, throne));
+            stands = "ThroneIdleNoCrown";
+            audry.Parts.Add(new Part { Name = "AdvisorTip" });
+            Assert.Equal(new[] { "Audry, has advice", "Throne, you are sitting" }, Read(audry, throne));
+        }
+
+        [Fact]
+        public void Who_waits_in_the_line_says_so_until_the_king_has_called_them()
+        {
+            Part peasant = Person("Peasant", -1);
+            peasant.Words.Add(nameof(Word.Waiting));
+            Assert.Equal("Peasant, waiting", Read(peasant)[0]);
+            peasant.Words.Clear();
+            Assert.Equal("Peasant", Read(peasant)[0]);
+        }
+
+        [Fact]
+        public void As_long_as_nothing_changes_it_is_not_put_into_words_again()
+        {
+            Part audry = Person("Audry", 1);
+            Window before = Read(true, audry);
+            audry.Left = 2;
+            Assert.Same(before, Read(false, audry));
+            Assert.False(before.TakesClick);
+            audry.Parts.Add(new Part { Name = "AdvisorTip" });
+            Assert.NotSame(before, Read(false, audry));
+        }
+
+        // The one who was called stands to the right of the others then, and another one walks in on the left.
+        [Fact]
+        public void Who_speaks_keeps_the_number_of_the_list_as_long_as_the_talk_goes_on_and_no_two_have_the_same()
+        {
+            Part first = Person("Peasant", -1), second = Person("Peasant", -2), third = Person("Peasant", -2.5f);
+            Read(true, first, second);
+            Assert.Equal("Peasant 1", room.NameOf(second.Thing));
+            second.Left = 1;
+            Read(false, first, second, third);
+            Assert.Equal(new[] { "Peasant 1", "Peasant 2", "Peasant 3" }, new[] { second, first, third }.Select(peasant => room.NameOf(peasant.Thing)));
+            Read(true, first, second, third);
+            Assert.Equal("Peasant 3", room.NameOf(second.Thing));
+        }
+
+        [Fact]
+        public void Who_comes_in_one_after_another_during_a_talk_is_counted_on()
+        {
+            Part first = Person("Peasant", 1), second = Person("Peasant", -1);
+            Read(true, first);
+            Assert.Equal("Peasant", room.NameOf(first.Thing));
+            Read(false, first, second);
+            Assert.Equal("Peasant 2", room.NameOf(second.Thing));
+            Assert.Equal("Peasant 1", room.NameOf(first.Thing));
+        }
+
+        // As in the script AngryPeasants: all of them come with the scene, and nobody walked through a list with them in it.
+        [Fact]
+        public void Who_comes_with_a_scene_is_counted_as_they_stand_when_the_first_of_them_speaks()
+        {
+            Part[] angry = new[] { -2, -1, 1, 2, 2.5f }.Select(left => Person("Peasant", left)).ToArray();
+            Read(true, Person("Audry", 0));
+            Read(false, angry);
+            Assert.Equal("Peasant 4", room.NameOf(angry[3].Thing));
+            angry[0].Left = 3;
+            Read(false, angry);
+            Assert.Equal(new[] { "Peasant 1", "Peasant 2", "Peasant 3", "Peasant 4", "Peasant 5" }, angry.Select(peasant => room.NameOf(peasant.Thing)));
+        }
+
+        // Without a throne the list says by itself how the king stands, and that is not what he is called.
+        [Fact]
+        public void Who_is_not_in_the_picture_has_no_name_from_the_list_and_neither_has_the_king()
+        {
+            Assert.Null(room.NameOf(new object()));
+            Assert.Equal(new[] { "Audry", "you are standing" }, Read(Person("Audry", 0)));
+            Assert.Null(room.NameOf(new object()));
+            Assert.Null(room.NameOf(room));
+        }
+
+        // One from inside the game has a number in it, or a capital in the middle of a word.
+        [Fact]
+        public void Everybody_and_everything_in_every_room_has_a_name_that_can_be_said()
+        {
+            Assert.DoesNotContain(GameWindow.Rooms.SelectMany(room => Whole(room).Items.Select(item => room.Title + ": " + item.Text)), said => Regex.IsMatch(said, @": (\W|$|.*([^ \d]\d|\p{Ll}\p{Lu}))"));
+        }
+
+        [Fact]
+        public void The_ways_out_are_the_doors_and_the_places_without_a_name_and_come_last()
+        {
+            foreach (GameWindow room in GameWindow.Rooms)
+            {
+                bool[] isWay = Whole(room).Items.Where(item => item.Part.IsControl).Select(item => item.Part.Text is "" or "Door").ToArray();
+                Assert.Equal(isWay.OrderBy(way => way), isWay);
+            }
+
+            Assert.Equal(15 + 8, GameWindow.Rooms.Sum(room => Whole(room).Items.Count(item => item.Text.StartsWith("way out", StringComparison.Ordinal) || item.Part.Text == "Door")));
+        }
+
+        [Fact]
+        public void The_rooms_of_the_castle_have_the_name_the_game_gives_them()
+        {
+            Assert.Equal(new[] { "ThroneRoom Throne Room", "CastleWallSiege Castle Wall", "Gardens Gardens", "Dungeon Dungeon", "BedChamber Bed Chamber", "CastleWallDay Castle Wall", "CouncilChamber Council Chamber", "CastleWallIntro Castle Wall" },
+                GameWindow.Rooms.Where(room => Whole(room).Title.Length > 0).Select(room => room.Title + " " + Whole(room).Title));
+        }
+
+        private string[] Read(params Part[] found)
+        {
+            return Read(true, found).Items.Select(item => item.Text).ToArray();
+        }
+
+        // As the game does it, with new parts each time: who reads them changes them.
+        private Window Read(bool isFree, params Part[] found)
+        {
+            return room.Read(found.Select(Copy), new Part { Thing = room, Name = "King Eryk", Picture = stands }, isFree);
+        }
+
+        private static Part Copy(Part part)
+        {
+            var copy = new Part { Thing = part.Thing, Name = part.Name, Text = part.Text, Left = part.Left, Role = part.Role };
+            copy.Words.AddRange(part.Words);
+            copy.Parts.AddRange(part.Parts.Select(Copy));
+            return copy;
+        }
+
+        // Everything at once, as it never is in play, and turned about: the ways out come last in the file.
+        private static Window Whole(GameWindow scene)
+        {
+            Part root = scene.Root;
+            root.Parts.ForEach(part => part.Left = -root.Parts.IndexOf(part));
+            var talk = new Talk(new Meanings(GameWindow.Lines(Meanings.File), nameof(Talk)), GameWindow.Words);
+            foreach (Part person in root.Parts.Where(part => part.Role == Role.Person)) person.Text = talk.Called(person.Name, () => person.Text);
+            return Of(scene.Title).Read(root.Parts.Where(part => part.IsControl), root.Parts.Last(), true);
+        }
+
+        private static Room Of(string scene)
+        {
+            return new Room(GameWindow.Rooms.Single(room => room.Title == scene).Meanings, GameWindow.Words, -1);
+        }
+
+        private static Part Person(string name, float left)
+        {
+            return new Part { Name = name, Text = name, Left = left, Role = Role.Person };
+        }
+
+        private static Part Thing(string name, float left, string? shown = null)
+        {
+            return new Part { Name = name, Text = shown ?? name, Left = left, Role = Role.Thing };
+        }
+    }
+}

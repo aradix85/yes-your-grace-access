@@ -147,15 +147,16 @@ class Files:
         """The class of the script when the part is one, or else the kind of part."""
         return self._script(found)[1] if found.type.name == "MonoBehaviour" else str(found.type.name)
 
-    def has_above(self, place: Any, script: Fields, name: str) -> bool:
-        """Whether the object a script sits on, or one it hangs under, has a script of that class."""
+    def above(self, place: Any, script: Fields, name: str) -> Any:
+        """The script of that class on the object another one sits on, or else on the nearest it hangs under, if any."""
         held = self._deref(place, script["m_GameObject"])
         while True:
             parts = [part["component"] for part in held.read_typetree()["m_Component"]]
             loose = [self._deref(held, part) for part in parts]
-            if any(part.type.name == "MonoBehaviour" and self._script(part)[1] == name for part in loose):
-                return True
+            found = next((part for part in loose if self.script(part) == name), None)
+            if found is not None:
+                return found
             above = next(part for part in loose if part.type.name.endswith("Transform")).read_typetree()["m_Father"]
             if not above["m_PathID"]:
-                return False
+                return None
             held = self._deref(held, self._deref(held, above).read_typetree()["m_GameObject"])
