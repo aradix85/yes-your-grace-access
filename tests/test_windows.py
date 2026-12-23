@@ -1,5 +1,6 @@
 """The windows written out for the plugin's tests, against what was seen in the running game."""
 
+from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
@@ -22,6 +23,7 @@ def test_what_belongs_to_a_control_lies_under_it_in_the_order_of_the_game(
 ) -> None:
     pay = part(found["Weekly Income"], "PayToggle")
     assert pay.attrib == {"name": "PayToggle", "control": "Toggle", "on": "1", "grouped": "0"}
+    assert [under.attrib.get("picture") for under in pay.iter("part")][-1] == "IconSmallSupplies"
     assert [under.attrib.get("text") for under in pay.iter("part")] == [None, None, None, "Pay", "5", None]
     assert part(found["Lord Panel"], "King Talys").attrib["grouped"] == "1"
 
@@ -33,12 +35,43 @@ def test_the_engine_writes_over_what_the_makers_left(found: dict[str, ElementTre
     assert part(found["Quest Log"], "PanelTitle").attrib["text"] == "ARCHIVES"
 
 
-def test_a_text_nobody_can_see_is_none(found: dict[str, ElementTree.Element]) -> None:
+def test_what_nobody_can_see_is_none(found: dict[str, ElementTree.Element]) -> None:
     assert "text" not in part(found["Map"], "FakeTextForAC").attrib
+    assert "picture" not in part(found["Text Prompt"], "PromptButton").attrib
+
+
+def test_a_window_tells_every_picture_it_can_show_and_how_full_a_bar_is(found: dict[str, ElementTree.Element]) -> None:
+    clues = {picture.attrib["name"] for picture in found["Evidence Table"].findall("picture")}
+    assert {"LockedClue", "UnlockedClue"} <= clues  # the second one a script puts there
+    assert part(found["Weekly Income"], "ArmyCurrent").attrib["share"] == "1.0"
+
+
+def test_the_rows_the_game_copies_are_there(found: dict[str, ElementTree.Element]) -> None:
+    transfer = part(found["Weekly Income"], "Transfer(Clone)")
+    assert [under.attrib["name"] for under in transfer] == [
+        "Title",
+        "GoldValue",
+        "SuppliesValue",
+        "ArmyValue",
+        "ContentValue",
+    ]
+    assert part(found["Tasks Panel"], "InputField").attrib["control"] == "InputField"
+
+
+def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: assets.Files) -> None:
+    held = {
+        ("QuestLogManager", "newQuestColor"),
+        ("LordButtonIcons", "alliedColour"),
+        ("LordButtonIcons", "notAvailableColour"),
+        ("AC.MenuDialogList", "alreadyChosenFontColour"),
+    }
+    there = {windows.hexadecimal(fields[field]) for script, field in held for _, fields in files.of_class(None, script)}
+    lines = (Path(__file__).parents[1] / "plugin" / "meanings.txt").read_text(encoding="utf-8").splitlines()
+    assert {line.split()[1] for line in lines if line.startswith("colour ")} == there
 
 
 def test_the_buttons_that_do_nothing_are_those_a_click_did_nothing_on(found: dict[str, ElementTree.Element]) -> None:
-    idle = {part.attrib["name"] for window in found.values() for part in window.iter("part") if "idle" in part.attrib}
+    idle = {part.attrib["name"] for window in found.values() for part in window[0].iter() if "idle" in part.attrib}
     assert idle == {
         "ButtonContainer",
         "NextTurnButtonInactive",

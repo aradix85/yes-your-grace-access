@@ -4,7 +4,9 @@ r"""Every window of the game as its files hold it, written out for the plugin's 
 
 A part is an object of the window, in the order the game keeps. Each counts as switched on, since the
 game may switch it on. A text is the one the running game begins with: the engine overwrites a good
-deal of them from its own list of elements, and empties what it fills while playing.
+deal of them from its own list of elements, and empties what it fills while playing. After the parts
+of a window stand all pictures it can show, those that a script puts there while playing too, and the
+rows the game makes in it while playing, as copies of an object that some script holds.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -19,8 +21,16 @@ import assets
 CONTROLS = ("Button", "Toggle", "Slider", "Dropdown", "InputField")
 FILLS_FIRST = ("MenuButton", "MenuToggle", "MenuCycle")  # an element that writes in the first text under its control
 FILLS_SLOTS = ("MenuDialogList", "MenuSavesList", "MenuProfilesList", "MenuInventoryBox")
+COPIED = [  # in which window, which script, and what it copies
+    ("Weekly Income", "WeeklyIncomePanel", "transferPrefab"),
+    ("Weekly Income", "WeeklyIncomePanel", "agentPaymentPrefab"),
+    ("Notification Panel", "NotificationPanel", "notificationPrefab"),
+    ("Tasks Panel", "TasksPanel", "taskPrefab"),
+    ("Quest Log", "QuestLogManager", "questPrefab"),
+]
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
-UNSEEN = 0.02  # how solid a text has to be to be seen
+UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
+FILLED = 3  # the kind of picture that can be shown for a part
 
 Tree = list[tuple[int, assets.Fields, dict[str, Any]]]
 
@@ -30,37 +40,59 @@ def windows(files: assets.Files) -> ElementTree.Element:
     for place, manager in files.of_class(None, "AC.MenuManager"):
         for pointer in manager["menus"]:
             where, menu = files.follow(place, pointer)
-            found.append(_window(files, where, menu))
+            elements = [(files.kind(where, part), files.follow(where, part)[1]) for part in menu["elements"]]
+            window = ElementTree.SubElement(found, "window", title=menu["title"])
+            _add(window, *_tree(files, where, menu["canvas"]), elements)
+            for title, script, field in COPIED:
+                if title == menu["title"]:
+                    holder, held = next(files.of_class(None, script))
+                    copy = ElementTree.SubElement(window, "copy")
+                    _add(copy, *_tree(files, holder, held[field]), [])
+                    copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
     return found
 
 
-def _window(files: assets.Files, where: Any, menu: assets.Fields) -> ElementTree.Element:
-    tree: Tree = [
-        (depth, held, {files.script(part).rpartition(".")[2]: files.fields(part) for part in parts if _is_script(part)})
-        for depth, held, parts in files.tree(where, menu["canvas"])
-    ]
-    elements = [(files.kind(where, part), files.follow(where, part)[1]) for part in menu["elements"]]
+def _tree(files: assets.Files, where: Any, pointer: assets.Pointer) -> tuple[Tree, set[str]]:
+    """What hangs under an object, and the pictures it can show."""
+    tree: Tree = []
+    pictures: set[str] = set()
+    for depth, held, parts in files.tree(where, pointer):
+        scripts = {}
+        for part in parts:
+            if part.type.name == "MonoBehaviour":
+                fields = files.fields(part)
+                scripts[files.script(part).rpartition(".")[2]] = fields
+                pictures.update(files.pictures(part, fields))
+                if "m_Sprite" in fields:
+                    fields["m_Sprite"] = files.name_of(part, fields["m_Sprite"])
+        tree.append((depth, held, scripts))
+    return tree, pictures
+
+
+def _add(
+    window: ElementTree.Element, tree: Tree, pictures: set[str], elements: list[tuple[str, assets.Fields]]
+) -> None:
     filled = dict(_filled(tree, elements))
     pressed = set(_pressed(elements))
-    window = ElementTree.Element("window", title=menu["title"])
     above = [window]
     for at, (depth, held, scripts) in enumerate(tree):
         part = ElementTree.SubElement(above[depth], "part", {"name": held["m_Name"], **_shown(scripts, filled.get(at))})
         if "Button" in scripts and not _calls(scripts["Button"]) and not _numbers(scripts) & pressed:
             part.set("idle", "1")
         above[depth + 1 :] = [part]
-    return window
-
-
-def _is_script(part: Any) -> bool:
-    return bool(part.type.name == "MonoBehaviour")
+    window.extend(ElementTree.Element("picture", name=name) for name in sorted(pictures))
 
 
 def _shown(scripts: dict[str, assets.Fields], filled: str | None) -> dict[str, str]:
     """What a part shows and what kind of control it is, as the attributes of its element."""
     shown = {}
-    if "Text" in scripts and scripts["Text"]["m_Color"]["a"] > UNSEEN:
+    if "Text" in scripts and _is_seen(scripts["Text"]):
         shown["text"] = scripts["Text"]["m_Text"] if filled is None else filled
+        shown["colour"] = hexadecimal(scripts["Text"]["m_Color"])
+    if "Image" in scripts and _is_seen(scripts["Image"]):
+        shown["picture"] = scripts["Image"]["m_Sprite"]
+        if scripts["Image"]["m_Type"] == FILLED:
+            shown["share"] = str(scripts["Image"]["m_FillAmount"])
     for kind in CONTROLS:
         if kind in scripts:
             shown["control"] = kind
@@ -68,6 +100,14 @@ def _shown(scripts: dict[str, assets.Fields], filled: str | None) -> dict[str, s
         shown["on"] = str(scripts["Toggle"]["m_IsOn"])
         shown["grouped"] = str(int(scripts["Toggle"]["m_Group"]["m_PathID"] != 0))
     return shown
+
+
+def hexadecimal(colour: assets.Fields) -> str:
+    return "".join(f"{round(colour[part] * 255):02X}" for part in "rgb")
+
+
+def _is_seen(drawn: assets.Fields) -> bool:
+    return bool(drawn["m_Color"]["a"] > UNSEEN)
 
 
 def _filled(tree: Tree, elements: list[tuple[str, assets.Fields]]) -> Iterator[tuple[int, str]]:

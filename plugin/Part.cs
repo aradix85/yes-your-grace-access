@@ -1,26 +1,62 @@
 // One object of a window as far as the reading asks something of it. Nothing of the engine is in it, so
 // that the reading can be tried without the game.
 using System.Collections.Generic;
+using System.Linq;
 
 namespace YesYourGraceAccess
 {
-    // A switch is on or off by itself; of a choice one at a time is on, and the others say nothing.
-    internal enum Control
+    // What an object is to who reads. Loose is all that is not one of the others. A row and a bar say all
+    // that is in them at once and cannot be pressed, the rest are controls. A switch is on or off by itself;
+    // of a choice one at a time is on, and the others say nothing.
+    internal enum Role
     {
-        None, Button, Switch, Choice, Slider,
+        Loose, Row, Bar, Button, Switch, Choice, Slider,
     }
 
     internal sealed class Part
     {
+        public string Name { get; set; } = string.Empty;
+
         public string Text { get; set; } = string.Empty;
 
-        public Control Control { get; set; }
+        // The colour of the text, as six hexadecimal digits.
+        public string Colour { get; set; } = string.Empty;
+
+        public string Picture { get; set; } = string.Empty;
+
+        public Role Role { get; set; }
+
+        public bool IsControl => Role > Role.Bar;
 
         public bool IsOn { get; set; }
 
-        // How far a slider is, from 0 to 1.
+        // How far a slider is or how full a picture, from 0 to 1.
         public float Share { get; set; }
 
         public List<Part> Parts { get; } = new();
+
+        // From here on what Meanings adds. The words are the names of lines in words.txt: for the object, for
+        // its picture or colour, and for how a switch stands when that is not simply on and off.
+        public bool IsTitle { get; set; }
+
+        public List<string> Words { get; } = new();
+
+        public List<string> Marks { get; } = new();
+
+        // What the control around this one is called, when it has to be said whose this one is.
+        public string Whose { get; set; } = string.Empty;
+
+        public string[] States { get; set; } = { nameof(Word.On), nameof(Word.Off) };
+
+        // This part and all that lies in it, in the order of the game.
+        public IEnumerable<Part> All()
+        {
+            return new[] { this }.Concat(Parts.SelectMany(under => under.All()));
+        }
+
+        public Part Named(string name)
+        {
+            return All().First(part => part.Name == name);
+        }
     }
 }

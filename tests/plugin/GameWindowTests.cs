@@ -1,0 +1,334 @@
+// All 36 windows of the game read with the plugin's own files. Four of them the game does not use.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace YesYourGraceAccess.Tests
+{
+    public class GameWindowTests
+    {
+        // What the makers left standing where the game writes something else while it is played.
+        private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
+        private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
+        private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")));
+
+        [Fact]
+        public void Without_our_files_every_control_is_one_item_and_no_text_is_lost_or_said_twice()
+        {
+            Assert.Equal(36, GameWindow.All.Count);
+            foreach (GameWindow window in GameWindow.All)
+            {
+                Part root = window.Root;
+                List<Item> items = new Window(root, new Meanings(Array.Empty<string>(), window.Title), silent).Items;
+                Assert.Equal(root.All().Where(part => part.IsControl), items.Where(item => item.Part.IsControl).Select(item => item.Part));
+                Assert.Equal(Letters(root.All().Select(part => part.Text)), Letters(items.Select(item => item.Text)));
+            }
+        }
+
+        // Of 417 controls that do something, in all windows.
+        [Fact]
+        public void Without_our_files_180_controls_have_a_name()
+        {
+            List<Item> controls = GameWindow.All.SelectMany(window =>
+                new Window(window.Root, new Meanings(Array.Empty<string>(), window.Title), silent).Items.Where(item => item.Part.IsControl && !window.Idle.Contains(item.Part.Name))).ToList();
+            Assert.Equal((417, 180), (controls.Count, controls.Count(IsNamed)));
+        }
+
+        // Those without a name get it while the game is played: saved games, answers, the list of resolutions
+        // and what is carried.
+        [Fact]
+        public void Every_control_has_a_name_or_gets_it_while_playing()
+        {
+            var filled = new Dictionary<string, int> { ["Game Options"] = 1, ["Save"] = 8, ["Load"] = 54, ["Conversation"] = 5, ["Resource Panel"] = 8 };
+            Assert.Equal(filled, Used().ToDictionary(window => window.Title, window => Read(window).Items.Count(item => item.Part.IsControl && !IsNamed(item))).Where(window => window.Value > 0).ToDictionary(window => window.Key, window => window.Value));
+        }
+
+        [Fact]
+        public void Eight_windows_show_their_title_and_three_get_one_from_our_file()
+        {
+            var titles = new Dictionary<string, string>
+            {
+                ["Game Options"] = "OPTIONS", ["Save"] = "SAVE GAME", ["Load"] = "LOAD GAME", ["Map"] = "MAP", ["Quest Log"] = "ARCHIVES", ["Lord Panel"] = "ALLIES", ["Weekly Income"] = "OVERVIEW, WEEK: [var:0]",
+                ["Evidence Table"] = "EVIDENCE", ["Castle Map"] = "Castle map", ["Main Menu"] = "Main menu", ["Preferences"] = "Menu",
+            };
+            Assert.Equal(titles, GameWindow.All.Where(window => Read(window).Title.Length > 0).ToDictionary(window => window.Title, window => Read(window).Title));
+        }
+
+        // The slider in the window of the answers is a clock that runs out.
+        [Fact]
+        public void The_controls_that_do_nothing_are_those_in_the_files()
+        {
+            IEnumerable<string> ours = GameWindow.All.SelectMany(window => window.Root.All().Where(part => part.IsControl && window.Meanings.Find(Meaning.Nothing, part.Name) != null).Select(part => window.Title + " " + part.Name));
+            IEnumerable<string> idle = GameWindow.All.SelectMany(window => window.Idle.Select(name => window.Title + " " + name));
+            Assert.Equal(8, idle.Count());
+            Assert.Equal(idle.Concat(new[] { "Conversation Slider" }).OrderBy(name => name, StringComparer.Ordinal), ours.OrderBy(name => name, StringComparer.Ordinal));
+        }
+
+        [Fact]
+        public void No_number_stands_without_a_word()
+        {
+            Assert.Empty(GameWindow.All.SelectMany(window => Read(window).Items.SelectMany(item => Pieces(item)).Where(piece => piece.Any(char.IsDigit) && !piece.Any(char.IsLetter)).Select(piece => window.Title + " " + piece)));
+        }
+
+        [Fact]
+        public void Every_picture_has_a_word_or_is_known_to_mean_nothing()
+        {
+            string[] decoration = GameWindow.Lines("decoration.txt");
+            foreach (GameWindow window in GameWindow.All)
+            {
+                var nothing = new Meanings(decoration, window.Title);
+                IEnumerable<string> said = window.Pictures.Where(name => window.Meanings.Find(Meaning.Picture, name) != null), known = window.Pictures.Where(name => nothing.Find(Meaning.Picture, name) != null);
+                Assert.Equal(Array.Empty<string>(), window.Pictures.Except(said).Except(known).Select(name => window.Title + ": " + name));
+                Assert.Equal(Array.Empty<string>(), said.Intersect(known).Select(name => window.Title + ": " + name));
+            }
+        }
+
+        // A line for something that is not there is a slip of the pen, or a game that was changed.
+        [Theory]
+        [InlineData(Meanings.File)]
+        [InlineData("decoration.txt")]
+        public void Every_line_is_about_something_in_its_window(string file)
+        {
+            var absent = new List<string>();
+            string section = "";
+            foreach (string line in DataFile.Lines(GameWindow.Lines(file)))
+            {
+                if (line[0] == '[') section = line.Trim('[', ']');
+                if (line[0] == '[' || line.StartsWith("colour", StringComparison.Ordinal)) continue; // the colours are held to the files in tests\test_windows.py
+
+                string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
+                List<GameWindow> windows = GameWindow.All.FindAll(window => section == "*" || window.Title == section);
+                HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
+                IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? new[] { sides[1].Trim() } : Array.Empty<string>());
+                if (windows.Count == 0 || names.Any(name => !there.Contains(name))) absent.Add(section + ": " + line);
+            }
+
+            Assert.Empty(absent);
+        }
+
+        [Fact]
+        public void Every_word_the_meanings_name_is_in_the_file_of_words_and_none_is_there_for_nothing()
+        {
+            IEnumerable<string> named = DataFile.Lines(GameWindow.Lines(Meanings.File)).Where(line => line[0] != '[' && line.Contains("=") && !NamesObjects(line))
+                .SelectMany(line => line.Split('=')[1].Split(',')).Select(word => word.Trim()).Concat(Enum.GetNames(typeof(Word))).Distinct();
+            IEnumerable<string> there = DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0].Trim());
+            Assert.Equal(named.OrderBy(name => name, StringComparer.Ordinal), there.OrderBy(name => name, StringComparer.Ordinal));
+        }
+
+        [Fact]
+        public void The_button_to_close_or_to_cancel_comes_last_in_its_window_or_its_panel()
+        {
+            Assert.Equal("close", Read(Of("Castle Map")).Items.Last().Text);
+            Assert.Equal("close", Read(Of("Lord Panel")).Items.Last().Text);
+            Assert.Equal("CONTINUE", Read(Of("Letter")).Items.Last().Text);
+            List<string> map = Read(Of("Map")).Items.Select(item => item.Text).ToList();
+            Assert.Equal(new[] { "General", "Witch", "Hunter", "Cancel 2" }, map.GetRange(map.IndexOf("General"), 4));
+        }
+
+        [Fact]
+        public void The_options_are_read_as_they_look()
+        {
+            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, on", "V-Sync, on", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => Remove(root, "Template")));
+        }
+
+        [Fact]
+        public void A_mark_on_the_castle_map_is_told_with_its_room()
+        {
+            string[] rooms = { "CastleWall", "Gardens", "CouncilChamber", "ThroneRoom", "ThronreRoom", "BedChamber", "Dungeon" };
+            string[] marks = rooms.SelectMany(room => new[] { room + "Icon", room + "Opt", room + "Loc" }).Except(new[] { "GardensLoc", "GardensOpt", "ThroneRoomIcon" }).ToArray();
+            Assert.Equal(new[] { "Castle Wall", "Gardens, a talk that is up to you, you are here", "Council Chamber", "Throne Room, you are needed here", "Bedchamber", "Dungeon", "close" }, AsPlayed("Castle Map", root => Remove(root, marks)));
+        }
+
+        [Fact]
+        public void A_place_on_the_map_says_whether_it_was_explored_and_equal_ones_are_counted()
+        {
+            IEnumerable<string> read = AsPlayed("Map", root =>
+            {
+                Part map = root.Named("ScrollRect").Named("MapBackground");
+                map.Parts.RemoveAll(place => place.Name is not ("Grevno" or "Rue Location 1" or "Rue Location 2" or "Rue Location 3"));
+                Part open = map.Named("Rue Location 2");
+                map.Parts.Except(new[] { open }).ToList().ForEach(place => Remove(place, "LocationPanel"));
+                open.IsOn = true;
+                open.Picture = "LocationLabelUnExplored";
+                open.Named("CharacterName").Text = "???";
+                open.Named("CharacterAlliance").Text = "";
+                Remove(root, "InviteButton", "InviteConfirmPanel", "ExploreConfirmPanel");
+            });
+            Assert.Equal(new[]
+            {
+                "GREVNO, explored, castle", "RUE LOCATION 1, explored, rue plant", "RUE LOCATION 2, ???, not explored, rue plant, on", "explore RUE LOCATION", "RUE LOCATION 3, explored, rue plant",
+                "Select an agent type to explore location.", "turns to complete:", "General", "Witch", "Hunter", "Cancel", "close",
+            }, read);
+        }
+
+        [Fact]
+        public void A_lord_says_how_he_stands_and_his_invitation_says_whose_it_is()
+        {
+            IEnumerable<string> read = AsPlayed("Lord Panel", root =>
+            {
+                root.Named("Lords").Parts.RemoveAll(lord => lord.Name is not ("King Talys" or "Lord Etton"));
+                Remove(root, "ResourcesText", "InfoPanel", "Special", "AwayImg", "DeadImg");
+                Part talys = root.Named("King Talys"), etton = root.Named("Lord Etton");
+                Remove(talys, "InviteImg");
+                Remove(etton, "HasNewsIcon");
+                etton.Named("Name").Colour = "46AA77";
+                etton.Named("CharacterImg").Picture = "ArtLord(62x62)_8";
+                etton.IsOn = true;
+                root.Named("PigeonResource").Text = "0/1";
+                root.Named("QuestReminder").Named("Text").Text = "He waits. It is cold.";
+            });
+            Assert.Equal(new[]
+            {
+                "KING TALYS, 100 gold, 100 supplies, 100 army, not met yet, news", "INVITE KING TALYS", "ETTON, 100 gold, 100 supplies, 100 army, ally, invited, on", "INVITE ETTON",
+                "999 gold", "999 supplies", "999 army", "0/1 pigeons", "He waits.", "It is cold.", "details, close", "close",
+            }, read);
+        }
+
+        [Fact]
+        public void The_archives_say_which_section_is_open_and_which_entry_is_new()
+        {
+            IEnumerable<string> read = AsPlayed("Quest Log", (root, rows) =>
+            {
+                Part entry = Row(rows, "QuestEntry(Clone)"), fresh = Row(rows, "QuestEntry(Clone)");
+                entry.Named("Text").Text = "The well\n";
+                fresh.Named("Text").Text = "The bridge\n";
+                fresh.Named("Text").Colour = "FAD567";
+                root.Named("MainQuests").Parts.AddRange(new[] { fresh, entry });
+                root.Named("FamilyQuestsText").IsOn = root.Named("SideQuestsText").IsOn = root.Named("CompletedQuestsText").IsOn = false;
+                root.Named("QuestDescription").Text = "It is dry.\nNobody knows why.";
+            });
+            Assert.Equal(new[] { "HEARINGS", "MAIN ENTRIES, open", "The bridge, new", "The well", "PEOPLE NEEDS, closed", "FAMILY, closed", "COMPLETED ENTRIES, closed", "DETAILS", "It is dry.", "Nobody knows why.", "close" }, read);
+        }
+
+        [Fact]
+        public void The_weekly_summary_says_a_row_at_once_and_a_bar_with_its_end()
+        {
+            IEnumerable<string> read = AsPlayed("Weekly Income", (root, rows) =>
+            {
+                Part taxes = Row(rows, "Transfer(Clone)"), away = Row(rows, "AgentPayment(Clone)");
+                taxes.Named("Title").Text = "Taxes";
+                taxes.Named("GoldValue").Text = "7";
+                Remove(taxes, "ArmyValue", "ContentValue");
+                away.Named("Value").Text = "3W";
+                away.Named("Icon").Picture = "GeneralSend";
+                root.Named("TransferParent").Parts.Add(taxes);
+                root.Named("AgentParent").Parts.Add(away);
+                root.Named("UpgradeParent").Parts.RemoveAll(upgrade => upgrade.Name != "Stables");
+                root.Named("ArmyCurrent").Share = 0.45f;
+                root.Named("SuppliesCurrent").Share = 0.1f;
+                Remove(root, "TextBg", "RemaningTime");
+                Remove(root.Named("ResourceSaving"), "PayToggle");
+            });
+            Assert.Equal(new[]
+            {
+                "TREASURY", "Taxes, 7 gold, -200 supplies", "UPGRADES", "Stables, -20 gold, Unlock 7 additional locations to explore on the map, off", "AGENTS", "Stan - General, 3W, off",
+                "army, 450 of 1000", "Army Upkeep:", "Pay, 5 supplies, on", "Resources Saved, 10 percent", "more", "less", "100 supplies",
+                "Current Resources:", "-200 gold", "-200 supplies", "-200 army", "-200 contentment", "Save and Quit", "Save and Continue",
+            }, read);
+        }
+
+        [Fact]
+        public void A_battle_says_whose_each_army_is()
+        {
+            Assert.Equal(new[] { "against Atana", "1500 in the army of Davern", "1000 in the enemy army" }, AsPlayed("Battle GUI", root =>
+            {
+                Remove(root, "RadoviaSymbol");
+                root.Named("DavernArmy").Text = "1500";
+                root.Named("EnemyArmy").Text = "1000";
+            }));
+        }
+
+        [Fact]
+        public void An_answer_given_before_a_message_and_a_task_are_told_whole()
+        {
+            Assert.Equal(new[] { "Yes, given before", "No" }, AsPlayed("Conversation", root =>
+            {
+                Remove(root, "Option3", "Option4", "Option5");
+                root.Named("Option1").Named("Text").Text = "Yes";
+                root.Named("Option1").Named("Text").Colour = "6C6C6C";
+                root.Named("Option2").Named("Text").Text = "No";
+            }));
+            Assert.Equal(new[] { "-5 gold", "New Entry, also an entry updated" }, AsPlayed("Notification Panel", (root, rows) =>
+            {
+                Part gold = Row(rows, "Notification(Clone)"), entry = Row(rows, "Notification(Clone)");
+                gold.Named("Icon").Picture = "GoldIcon";
+                gold.Named("Text").Text = "-5";
+                entry.Named("Icon").Picture = "QuestNewAndUpdate";
+                entry.Named("Text").Text = "New Entry";
+                root.Parts.AddRange(new[] { gold, entry });
+            }));
+            Assert.Equal(new[] { "Tasks:", "feed the cat", "delete", "Create a task", "tasks, closed" }, AsPlayed("Tasks Panel", (root, rows) =>
+            {
+                Part task = Row(rows, "Task(Clone)");
+                Remove(task, "Placeholder");
+                task.Named("Text").Text = "feed the cat";
+                root.Named("TasksParent").Parts.Insert(1, task);
+            }));
+        }
+
+        // What a window says after the game has done its part in it.
+        private static IEnumerable<string> AsPlayed(string title, Action<Part, Func<List<Part>>> play)
+        {
+            GameWindow window = GameWindow.All.Single(one => one.Title == title);
+            Part root = window.Root;
+            play(root, () => window.Rows);
+            return new Window(root, window.Meanings, GameWindow.Words).Items.Select(item => item.Text);
+        }
+
+        private static IEnumerable<string> AsPlayed(string title, Action<Part> play)
+        {
+            return AsPlayed(title, (root, _) => play(root));
+        }
+
+        private static Part Row(Func<List<Part>> rows, string name)
+        {
+            return rows().Single(row => row.Name == name);
+        }
+
+        // As the game does by switching off.
+        private static void Remove(Part part, params string[] names)
+        {
+            part.Parts.RemoveAll(under => names.Contains(under.Name));
+            part.Parts.ForEach(under => Remove(under, names));
+        }
+
+        // Whether what stands after the equals sign is an object too, and no word.
+        private static bool NamesObjects(string line)
+        {
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of";
+        }
+
+        private static IEnumerable<GameWindow> Used()
+        {
+            return GameWindow.All.Where(window => !unused.Contains(window.Title));
+        }
+
+        private static GameWindow Of(string title)
+        {
+            return GameWindow.All.Single(window => window.Title == title);
+        }
+
+        private static Window Read(GameWindow window)
+        {
+            return new Window(window.Root, window.Meanings, GameWindow.Words);
+        }
+
+        private static bool IsNamed(Item item)
+        {
+            return Pieces(item).Select(piece => piece.TrimEnd('1', '2', ' ')).Except(placeholders).Any(piece => piece is not ("on" or "off" or "open" or "closed") && !piece.EndsWith(" percent", StringComparison.Ordinal));
+        }
+
+        private static string[] Pieces(Item item)
+        {
+            return item.Text.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        // In no order, since a control says its texts before those of a control inside it, and without the marks
+        // between the pieces of an item and the numbers behind equal ones.
+        private static string Letters(IEnumerable<string> texts)
+        {
+            return string.Concat(string.Concat(texts).Where(char.IsLetter).OrderBy(letter => letter));
+        }
+    }
+}

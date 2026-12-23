@@ -110,10 +110,10 @@ class Files:
         return name
 
     def tree(self, place: Any, pointer: Pointer, depth: int = 0) -> Iterator[tuple[int, Fields, list[Any]]]:
-        """(depth, object, its parts) for the object of the part a pointer points at and all that hangs
-        under it, in the order the game keeps."""
+        """(depth, object, its parts) for the object a pointer points at, or that of the part it points at, and
+        all that hangs under it, in the order the game keeps."""
         part = self._deref(place, pointer)
-        held = self._deref(part, part.read_typetree()["m_GameObject"])
+        held = part if part.type.name == "GameObject" else self._deref(part, part.read_typetree()["m_GameObject"])
         fields = held.read_typetree()
         parts = [self._deref(held, part["component"]) for part in fields["m_Component"]]
         yield depth, fields, parts

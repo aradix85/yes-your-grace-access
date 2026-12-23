@@ -16,6 +16,6 @@
     <Reference Include="$(Core)\BepInEx.dll" />
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll" />
     <Reference Include="System.Xml.Linq" />
-    <Content Include="..\..\CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\CHANGELOG.md;decoration.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

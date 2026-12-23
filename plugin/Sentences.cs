@@ -18,7 +18,7 @@ namespace YesYourGraceAccess
             {
                 if (at < text.Length - 1 && !IsEnd(text, at)) continue;
                 string sentence = text.Substring(start, at + 1 - start).Trim();
-                if (at < text.Length - 1 && abbreviations.Contains(sentence.Substring(sentence.LastIndexOf(' ') + 1))) continue;
+                if (at < text.Length - 1 && text[at] != '\n' && abbreviations.Contains(sentence.Substring(sentence.LastIndexOf(' ') + 1))) continue;
                 if (sentence.Length > 0) sentences.Add(sentence);
                 start = at + 1;
             }

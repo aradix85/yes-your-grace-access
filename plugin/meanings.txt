@@ -1,0 +1,267 @@
+# What the windows of the game show without words. Under the name of a window, which is the engine's own,
+# stands a line for each thing that needs one; under [*] what holds in every window. Names of objects and
+# pictures are those in the game's files; a word is the name of a line in words.txt. A line begins with:
+#   picture NAME = WORD    what this picture says; more words with a comma between them
+#   colour RRGGBB = WORD   what a text in this colour tells
+#   object NAME = WORD     what this object says of itself, beside its text
+#   title NAME             the texts under this object are the title of the window
+#   called = WORD          the window shows no title: this is it
+#   nothing NAME           looks like a control and does nothing at a click; its picture is not told
+#   last NAME              comes after all that lies beside it
+#   label NAME = OTHER     is called by the text of another object that lies beside it
+#   mark NAME = OTHER      belongs to another object, wherever the two lie
+#   of NAME = OTHER        a control inside a control: whose it is, by the text of OTHER in that control
+#   row NAME               no control, and yet all in it is said at once
+#   switch NAME = ON, OFF  how it stands, when that is something else than on and off
+#   bar NAME = OTHER       as full as the picture OTHER that lies in it; the last number in it is its end
+# A picture that means nothing has no line here; the tests keep a list of those.
+
+[*]
+picture ClosePaper = Close
+picture IconSmallGold = Gold
+picture IconSmallSupplies = Supplies
+picture IconSmallArmy = Army
+picture IconSmallContentment = Contentment
+
+[Game Options]
+title MenuLabel
+label Resolution = ResolutionLabel
+label FullScreen = FullscreenLabel
+label VSync = VsyncLabel
+label MusicSlider = MusicLabel
+label SoundSlider = SFXLabel
+label VoiceSlider = VoicesLabel
+
+[Save]
+title Label
+
+[Load]
+title Label
+
+[Conversation]
+colour 6C6C6C = GivenBefore
+nothing Slider
+
+[Subtitles]
+nothing ButtonContainer
+
+[Resource Panel]
+object GoldLabel = Gold
+object SuppliesLabel = Supplies
+object ArmyLabel = Army
+object ContentLabel = Contentment
+object GeneralsLabel = Generals
+object WitchesLabel = Witches
+object HuntersLabel = Hunters
+object PigeonsLabel = Pigeons
+picture NextTurnActive_0 = EndWeek
+object NextTurnButtonInactive = WeekGoesOn
+object ShigtLeft = ItemsBefore
+object ShigtRight = ItemsAfter
+nothing NextTurnButtonInactive
+nothing WitchImage
+nothing HunterImage
+nothing ResourceCover
+
+[Castle Map]
+called = CastleMap
+object CastleWall = CastleWall
+object Gardens = Gardens
+object CouncilChamber = CouncilChamber
+object ThroneRoom = ThroneRoom
+object BedChamber = Bedchamber
+object Dungeon = Dungeon
+picture MapIconBlue = MustGo
+picture MapIconGreen = MayGo
+picture MapIconEryk = KingIsHere
+mark CastleWallLoc = CastleWall
+mark GardensLoc = Gardens
+mark CouncilChamberLoc = CouncilChamber
+mark ThronreRoomLoc = ThroneRoom
+mark BedChamberLoc = BedChamber
+mark DungeonLoc = Dungeon
+mark CastleWallIcon = CastleWall
+mark GardensIcon = Gardens
+mark CouncilChamberIcon = CouncilChamber
+mark ThroneRoomIcon = ThroneRoom
+mark BedChamberIcon = BedChamber
+mark DungeonIcon = Dungeon
+mark CastleWallOpt = CastleWall
+mark GardensOpt = Gardens
+mark CouncilChamberOpt = CouncilChamber
+mark ThroneRoomOpt = ThroneRoom
+mark BedChamberOpt = BedChamber
+mark DungeonOpt = Dungeon
+last CloseCastleMap
+
+[Map]
+title MapBorder
+object ExploreButton = Explore
+of ExploreButton = LabelSelected
+object InviteButton = Invite
+of InviteButton = CharacterName
+last LocationPanel
+picture LocationLabelExplored = Explored
+picture HotspotBg = Explored
+picture LocationLabelUnExplored = NotExplored
+picture MapUnExploredBg = NotExplored
+picture RadovianCamp = Camp
+picture Castle = Castle
+picture Town = Town
+picture Village = Village
+picture QuestionMark = UnknownPlace
+picture RueInv = Rue
+picture LevyIcon = House
+nothing InviteConfirmPanel
+nothing ExplorePanel
+nothing ExploreConfirmPanel
+last CancelButton
+last CloseExploration
+last CloseMap
+
+[Letter]
+last CloseLetterBtn
+
+[Quest Log]
+title PanelTitle
+label QuestList = LeftPageText
+label QuestDetails = RightPageText
+colour FAD567 = New
+switch MainQuestText = Open, Closed
+switch SideQuestsText = Open, Closed
+switch FamilyQuestsText = Open, Closed
+switch CompletedQuestsText = Open, Closed
+last CloseQuestLogBtn
+
+[Lord Panel]
+title PageName
+of Invite = Name
+colour 46AA77 = Ally
+colour A32F3F = Upset
+picture MapIconGreen = News
+picture InvitedIcon = Invited
+picture AwayIcon = Away
+picture DeadIcon = Dead
+picture HoundsIcon = Hounds
+picture PigeonIcon = Pigeons
+picture TickButton = Confirm
+picture BankerCover = NotMet
+picture BeyranCover = NotMet
+picture DragonslayerCover = NotMet
+picture EttonCover = NotMet
+picture GregoCover = NotMet
+picture IlidaCover = NotMet
+picture IvoCover = NotMet
+picture JovanCover = NotMet
+picture KingVaridCover = NotMet
+picture LadyAdaCover = NotMet
+picture LenaCover = NotMet
+picture LursCover = NotMet
+picture MashaCover = NotMet
+picture SirFriderickCover = NotMet
+picture TalysCover = NotMet
+picture ViaLytCover = NotMet
+object CloseQuestReminder = Details
+last CloseQuestReminder
+last ClosePanelBtn
+
+[Text Prompt]
+object PromptButton = Continue
+
+[Main Menu]
+called = MainMenu
+picture TwitterIcon = Twitter
+picture Sequel = Sequel
+
+[Confirm New Game]
+last Cancel
+
+[Preferences]
+called = GameMenu
+
+[Battle GUI]
+object DavernArmy = ArmyOfDavern
+object EnemyArmy = EnemyArmy
+picture RadoviaSymbol = Radovia
+picture AtanaSymbol = Atana
+
+[End Slides]
+last ContinueButton
+object EndingNumber = Page
+picture ErykEndSlide = Eryk, InColour
+picture ErykEndSlideB&W = Eryk, InGrey
+picture AureleaEndSlide = Aurelea, InColour
+picture AureleaEndSlideB&W = Aurelea, InGrey
+picture AsaliaEndSlide = Asalia, InColour
+picture AsaliaEndSlideB&W = Asalia, InGrey
+picture AsMayaEndSlide = AsMaya, InColour
+picture AudryEndSlide = Audry, InColour
+picture AudryEndSlideB&W = Audry, InGrey
+picture CedaniEndSlide = Cedani, InColour
+picture CedaniEndSlideB&W = Cedani, InGrey
+picture IvoEndSlide = Ivo, InColour
+picture IvoEndSlideB&W = Ivo, InGrey
+picture LorsuliaEndSlide = Lorsulia, InColour
+picture LorsuliaEndSlideB&W = Lorsulia, InGrey
+picture MayaEndSlide = Maya, InColour
+picture MayaEndSlideB&W = Maya, InGrey
+picture TalysEndSlide = Talys, InColour
+picture TalysEndSlideB&W = Talys, InGrey
+
+[Notification Panel]
+row NotificationImage
+picture GoldIcon = Gold
+picture SupliesIcon = Supplies
+picture ArmyIcon = Army
+picture ContentIcon = Contentment
+picture QuestNewAndUpdate = AlsoUpdated
+picture QuestUpdateAndComplete = AlsoUpdated
+picture QuestNewUpdateComplete = AlsoNewAndUpdated
+
+[Tasks Panel]
+picture DeleteTask = Delete
+object TasksPanelToggle = Tasks
+switch TasksPanelToggle = Open, Closed
+
+[Splash Screens]
+picture No_More_Robots_logo = NoMoreRobots
+picture BAN Dark transparent = BraveAtNight
+picture FMODLogo = Fmod
+
+[Tutorial Controls]
+picture XboxController = Controller
+
+[Weekly Income]
+title Overview
+label TransferPanelMask = WeeklyOutgoingText
+label UpgradesPanelMask = UpgradesText
+label AgentParent = UpgradesText
+object ArmyBar = ArmyBar
+bar ArmyBar = ArmyCurrent
+row Transfer(Clone)
+label SuppliesBar = ArmyUpkeepText
+bar SuppliesBar = SuppliesCurrent
+picture AddBtn = More
+picture MinusBtn = Less
+
+[Credits]
+picture CreditBAN = BraveAtNight
+picture CreditNMR = NoMoreRobots
+picture CreditFMOD = Fmod
+
+[Evidence Table]
+title ScreenTitle
+picture PhialTable = Phial
+picture ToothTable = Tooth
+picture RecipeTable = Letter
+object PhialAgent = PhialExpert
+object PhialClue = PhialSuspects
+object ToothAgent = ToothExpert
+object ToothClue = ToothSuspects
+object LetterAgent = LetterExpert
+object LetterClue = LetterSuspects
+picture LockedClue = Locked
+picture UnlockedClue = Unlocked
+
+[Intro Message]
+last Back

@@ -9,6 +9,7 @@ namespace YesYourGraceAccess.Tests
         [InlineData("No full stop", "The well is dry", "The well is dry")]
         [InlineData("A space at the end", "The well is dry. ", "The well is dry.")]
         [InlineData("An abbreviation", "Ask Mr. Miller. He knows Mr.", "Ask Mr. Miller.|He knows Mr.")]
+        [InlineData("An abbreviation at the end of a line", "Ask Mr.\nHe knows.", "Ask Mr.|He knows.")]
         [InlineData("A hesitation", "I... I do not know… Perhaps. No.", "I... I do not know… Perhaps.|No.")]
         [InlineData("A question that trails off", "The well...? Dry.", "The well...?|Dry.")]
         [InlineData("Several marks", "What?! Dry!! No.", "What?!|Dry!!|No.")]

@@ -1,13 +1,138 @@
 # What the mod says of its own; all other words come from the game itself.
-# To translate: change what stands after the equals sign, never what stands before it. Whatever {0}
-# stands for is put in its place. A line that begins with # is not read.
+# To translate: change what stands after the equals sign, never what stands before it. {0} is a number,
+# and {1} a second one: they are put there. A line that begins with # is not read.
 
-# A thing that can be switched on and off, and how it stands.
+# How a thing stands that can be switched on and off, and how a part of a list that can be folded.
 On = on
 Off = off
+Open = open
+Closed = closed
 
-# How far a slider is.
+# How far a slider or a bar is.
 Percent = {0} percent
+Of = {0} of {1}
+
+# What there is so many of.
+Gold = {0} gold
+Supplies = {0} supplies
+Army = {0} army
+Contentment = {0} contentment
+Generals = {0} generals
+Witches = {0} witches
+Hunters = {0} hunters
+Pigeons = {0} pigeons
+Page = page {0}
+
+# Windows without a title.
+MainMenu = Main menu
+CastleMap = Castle map
+GameMenu = Menu
+
+# Buttons with only a picture.
+Close = close
+Confirm = confirm
+Continue = continue
+EndWeek = end the week
+Explore = explore
+Invite = invite
+ItemsBefore = items before these
+ItemsAfter = items after these
+More = more
+Less = less
+Tasks = tasks
+
+# The main menu: what stands in two pictures.
+Twitter = Twitter
+Sequel = Yes, Your Grace: Snowfall, add to wishlist
+
+# The flower that ends the week, when it is closed.
+WeekGoesOn = the week cannot end yet
+
+# The rooms on the castle map, which have no name there, and what is marked on it.
+CastleWall = Castle Wall
+Gardens = Gardens
+CouncilChamber = Council Chamber
+ThroneRoom = Throne Room
+Bedchamber = Bedchamber
+Dungeon = Dungeon
+MustGo = you are needed here
+MayGo = a talk that is up to you
+KingIsHere = you are here
+
+# A place on the map: whether somebody was sent there, and what it is drawn as.
+Explored = explored
+NotExplored = not explored
+Camp = camp
+Castle = castle
+Town = town
+Village = village
+UnknownPlace = question mark
+Rue = rue plant
+House = house
+
+# The allies.
+NotMet = not met yet
+News = news
+Invited = invited
+Away = away
+Dead = dead
+Hounds = hounds
+Ally = ally
+Upset = upset
+Details = details
+ArmyBar = army
+
+# The evidence.
+Phial = phial
+Tooth = tooth
+Letter = letter
+PhialExpert = first clue of the phial
+PhialSuspects = second clue of the phial
+ToothExpert = first clue of the tooth
+ToothSuspects = second clue of the tooth
+LetterExpert = first clue of the letter
+LetterSuspects = second clue of the letter
+Locked = locked
+Unlocked = found
+
+# An answer that was given before, and an entry of the archives that was not read.
+GivenBefore = given before
+New = new
+
+# A task the player wrote down.
+Delete = delete
+
+# A battle.
+ArmyOfDavern = {0} in the army of Davern
+EnemyArmy = {0} in the enemy army
+Radovia = against Radovia
+Atana = against Atana
+
+# Messages at the side of the screen, when the picture tells more than the text.
+AlsoUpdated = also an entry updated
+AlsoNewAndUpdated = also a new entry and one updated
+
+# The pictures at the end: who, and whether they are in colour or in grey.
+InColour = in colour
+InGrey = in grey
+Eryk = Eryk
+Aurelea = Aurelea
+Asalia = Asalia
+AsMaya = Asalia and Maya
+Audry = Audry
+Cedani = Cedani
+Ivo = Ivo
+Lorsulia = Lorsulia
+Maya = Maya
+Talys = Talys
+
+# Who made the game, shown as pictures.
+NoMoreRobots = No More Robots
+BraveAtNight = Brave At Night
+Fmod = FMOD
+
+# The picture that explains a controller.
+Controller = Controller: the left stick moves the cursor, the left shoulder button makes it fast and the right one slow, A selects, B goes back or cancels
 
 # Not said. After these a sentence goes on, though they end in a full stop: those that the game's texts
 # use, in all its languages together. A space between each.

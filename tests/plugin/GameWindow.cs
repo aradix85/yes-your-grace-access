@@ -1,0 +1,70 @@
+// A window of the game, as tools\windows.py takes it out of the game's files.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+
+namespace YesYourGraceAccess.Tests
+{
+    internal sealed class GameWindow
+    {
+        private static readonly string[] meanings = Lines(Meanings.File);
+        private readonly XElement window;
+
+        private GameWindow(XElement window)
+        {
+            this.window = window;
+        }
+
+        public static List<GameWindow> All { get; } = XDocument.Load(Beside("windows.xml")).Root.Elements().Select(window => new GameWindow(window)).ToList();
+
+        public static Words Words { get; } = new(Lines(Words.File));
+
+        public string Title => window.Attribute("title").Value;
+
+        // Every picture it can show, the rows included.
+        public IEnumerable<string> Pictures => window.Descendants("picture").Select(picture => picture.Attribute("name").Value);
+
+        // The controls on which a click does nothing at all.
+        public IEnumerable<string> Idle => window.Element("part").Descendants().Where(part => part.Attribute("idle") != null).Select(part => part.Attribute("name").Value);
+
+        // Everything in it, new each time: who reads a window changes it.
+        public Part Root => PartOf(window.Element("part"));
+
+        // The rows the game makes in it while playing, new each time too.
+        public List<Part> Rows => window.Elements("copy").Select(copy => PartOf(copy.Element("part"))).ToList();
+
+        public Meanings Meanings => new(meanings, Title);
+
+        public static string[] Lines(string file)
+        {
+            return File.ReadAllLines(Beside(file));
+        }
+
+        private static string Beside(string file)
+        {
+            return Path.Combine(AppContext.BaseDirectory, file);
+        }
+
+        private static Part PartOf(XElement element)
+        {
+            string Said(string name) => element.Attribute(name)?.Value ?? "";
+            Role role = Said("control") switch
+            {
+                "" => Role.Loose,
+                "Toggle" => Said("grouped") == "1" ? Role.Choice : Role.Switch,
+                "Slider" => Role.Slider,
+                _ => Role.Button,
+            };
+            var part = new Part
+            {
+                Name = Said("name"), Text = Said("text"), Colour = Said("colour"), Picture = Said("picture"), Role = role, IsOn = Said("on") == "1",
+                Share = Said("share").Length == 0 ? 0 : float.Parse(Said("share"), CultureInfo.InvariantCulture),
+            };
+            part.Parts.AddRange(element.Elements().Select(PartOf));
+            return part;
+        }
+    }
+}
