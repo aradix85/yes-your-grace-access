@@ -306,7 +306,7 @@ namespace YesYourGraceAccess.Tests
         // Whether what stands after the equals sign is an object too, and no word.
         private static bool NamesObjects(string line)
         {
-            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "hides";
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides";
         }
 
         private static IEnumerable<GameWindow> Used()
@@ -324,11 +324,11 @@ namespace YesYourGraceAccess.Tests
             return ReadWithRows(window, 0);
         }
 
-        // Without the cover, or nothing of what lies under it would be tried.
+        // Without the two covers, or nothing of what lies under them would be tried.
         private static Window ReadWithRows(GameWindow window, int rows = int.MaxValue)
         {
             Part root = window.Root;
-            GameWindow.Remove(root, "ResourceCover");
+            GameWindow.Remove(root, "ResourceCover", "InfoPanel");
             root.Parts.AddRange(window.Rows.Take(rows));
             return new Window(root, window.Meanings, GameWindow.Words);
         }

@@ -24,7 +24,7 @@ namespace YesYourGraceBridge
 
         public static readonly Handlers Actions = new()
         {
-            ["press"] = Keys.Press, ["mouse"] = Trial.Mouse, ["run"] = Run, ["quit"] = Quit,
+            ["press"] = Keys.Press, ["mouse"] = Trial.Mouse, ["speaks"] = Layer.Speaks, ["run"] = Run, ["quit"] = Quit,
         };
 
         // What gets a line in the log whenever it changes.

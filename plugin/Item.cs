@@ -8,6 +8,7 @@ namespace YesYourGraceAccess
     internal sealed class Item
     {
         private readonly string[] pieces;
+        private int number;  // behind its name, when others are called the same
 
         public Item(Part part, params string[] pieces)
         {
@@ -20,7 +21,10 @@ namespace YesYourGraceAccess
         // Which of the items of that part it is: a text has one per sentence.
         public int Nth { get; set; }
 
-        public string Text => string.Join(", ", pieces);
+        // How it stands, of what can be switched on and off, also when its text leaves that out.
+        public string State { get; set; } = string.Empty;
+
+        public string Text => Join(pieces.Select((piece, at) => at == 0 && number > 0 ? piece + " " + number : piece));
 
         public override bool Equals(object? obj)
         {
@@ -38,8 +42,31 @@ namespace YesYourGraceAccess
             foreach (IGrouping<string, Item> same in items.Where(item => item.pieces.Length > 0).GroupBy(item => item.pieces[0]).Where(same => same.Skip(1).Any()))
             {
                 int number = 0;
-                foreach (Item item in same) item.pieces[0] += " " + ++number;
+                foreach (Item item in same) item.number = ++number;
             }
+        }
+
+        // Whether it says something it did not say then. That it says less is no news: another took its place.
+        public bool SaysMoreThan(Item before)
+        {
+            return pieces.Except(before.pieces).Any();
+        }
+
+        // Its name and what it did not say then.
+        public Item Since(Item before)
+        {
+            return new Item(Part, pieces.Take(1).Union(pieces.Except(before.pieces)).ToArray()) { Nth = Nth, number = number };
+        }
+
+        // Of the one that was pressed, whose name was just heard: what it did not say then, and how it stands now.
+        public string Answer(Item before)
+        {
+            return Join(pieces.Except(before.pieces).Union(new[] { State }).Where(piece => piece.Length > 0));
+        }
+
+        private static string Join(IEnumerable<string> pieces)
+        {
+            return string.Join(", ", pieces.ToArray());
         }
     }
 }

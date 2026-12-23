@@ -14,6 +14,7 @@ namespace YesYourGraceAccess.Tests
         private readonly Attention attention = new();
         private readonly List<string> opened = new() { "", "Throne Room" };  // by the number of its opening
         private readonly Dictionary<string, Action<Part>> played = new();
+        private bool isExplored;
         private string[] room = { "Audry", "Soldier", "Throne" };
 
         // The title of the list in front.
@@ -183,60 +184,60 @@ namespace YesYourGraceAccess.Tests
             Assert.Null(attention.Front!.Press());
         }
 
-        // As the game's scripts do it (ShowExplorePanel, ExploreGeneral, ExploreButton): each panel opens in a scene
-        // of its own, the button to explore goes as it is pressed, and at the end both panels go at once.
+        // As the game does it: each panel opens in a scene of its own, the place stays open, and at the end both panels go
+        // at once.
         [Fact]
-        public void Sending_somebody_from_the_map_goes_through_the_panels_and_back_to_the_place()
+        public void Sending_somebody_from_the_map_goes_through_the_panels_and_back_to_the_button_of_the_place()
         {
             Open(Beside + "Map");
             MapWith();
             Look();
+            Told();
             Item place = attention.Front!.Window.Items.Single(item => item.Part.Name == "Beltoise");
             attention.Front.To(attention.Front.Window.Items.IndexOf(place));
             Assert.Equal("Beltoise", attention.Front.Press()?.Part.Name);
 
             MapWith("LocationPanel");
             Look();
-            Assert.StartsWith("BELTOISE", Here().Single(), StringComparison.Ordinal);
+            Told();
+            Assert.Empty(Here());
             Assert.Equal("ExploreButton", attention.Front.Move(1)?.Part.Name);
             attention.Front.Press();
 
-            MapWith();
             Look(true);
-            MapWith("ExplorePanel");
+            MapWith("LocationPanel", "ExplorePanel");
             Look(true);
             Look();
-            Assert.Equal(new[] { "General" }, Here());
+            Assert.Equal("Select an agent type to explore location. turns to complete: General", Told());
             attention.Front.Press();
 
             Look(true);
-            MapWith("ExplorePanel", "ExploreConfirmPanel");
+            MapWith("LocationPanel", "ExplorePanel", "ExploreConfirmPanel");
             Look();
-            Assert.Equal(new[] { "Confirm" }, Here());
+            Assert.EndsWith("Confirm", Told(), StringComparison.Ordinal);
             attention.Front.Press();
 
             Open("Text Prompt");
             Look(true);
-            Here();
+            Told();
             attention.Front.Press();
             Close("Text Prompt");
             Look(true);
-            MapWith();
+            MapWith("LocationPanel");
+            isExplored = true;
             Look();
-            Assert.Equal(new[] { place.Text }, Here());
+            Assert.Equal("BELTOISE, explored", Told());
+            Assert.Equal("ExploreButton", attention.Front.Move(1)?.Part.Name);
         }
 
         [Fact]
         public void A_refused_invitation_is_the_whole_list_and_leads_back_to_that_lord()
         {
-            void Refused(bool isRefused) => played["Lord Panel"] = root =>
-            {
-                GameWindow.Remove(root, "QuestReminder", isRefused ? "Text" : "InfoPanel");
-                if (isRefused) root.Parts.RemoveAll(part => part.Name != "InfoPanel");
-            };
+            void Refused(bool isRefused) => played["Lord Panel"] = root => GameWindow.Remove(root, "QuestReminder", isRefused ? "Text" : "InfoPanel");
             Open(Beside + "Lord Panel");
             Refused(false);
             Look();
+            Told();
             Item invite = attention.Front!.Window.Items.Where(item => item.Part.Name == "Invite").ElementAt(2);
             for (int time = 0; time < 2; time++)
             {
@@ -245,13 +246,31 @@ namespace YesYourGraceAccess.Tests
                 Refused(true);
                 Look();
                 Assert.Null(attention.Front.Press());
-                Assert.Equal(new[] { "New Text", "Confirm" }, Here());
+                Assert.Equal("New Text. Confirm", Told());
                 for (int down = 0; down < time; down++) Assert.Equal("New Text", attention.Front.Move(1)?.Text);
                 Assert.Equal("ConfirmButton", attention.Front.Press()?.Part.Name);
                 Refused(false);
                 Look();
-                Assert.Equal(new[] { invite.Text }, Here());
+                Assert.Equal(invite.Text, Told());
             }
+        }
+
+        [Fact]
+        public void An_entry_of_the_archives_says_its_text_also_when_that_stood_there_already()
+        {
+            Open("Quest Log");
+            Part entry = GameWindow.All.Single(window => window.Title == "Quest Log").Rows.Single(row => row.Name == "QuestEntry(Clone)");
+            played["Quest Log"] = root =>
+            {
+                root.Named("MainQuests").Parts.Add(entry);
+                root.Named("QuestDescription").Text = "It is dry.";
+            };
+            Look();
+            Told();
+            attention.Front!.To(attention.Front.Window.Items.FindIndex(item => item.Part.Name == entry.Name));
+            attention.Front.Press();
+            Look();
+            Assert.Equal("It is dry.", Told());
         }
 
         [Fact]
@@ -261,10 +280,12 @@ namespace YesYourGraceAccess.Tests
             played["Resource Panel"] = root => GameWindow.Remove(root, "ResourceCover", "ShigtLeft");
             Look();
             attention.Aside();
+            Told();
             attention.Front!.To(attention.Front.Window.Items.FindIndex(item => item.Part.Name == "ShigtRight"));
             attention.Front.Press();
             played["Resource Panel"] = root => GameWindow.Remove(root, "ResourceCover");
             Look();
+            Told();
             Assert.Equal("ShigtRight", attention.Front.Press()?.Part.Name);
         }
 
@@ -272,7 +293,7 @@ namespace YesYourGraceAccess.Tests
         public void What_comes_after_another_list_was_in_front_was_not_brought_by_the_button()
         {
             Look();
-            Here();
+            Told();
             attention.Front!.Press();
             Look(true);
             Open("Conversation");
@@ -281,6 +302,7 @@ namespace YesYourGraceAccess.Tests
             Look(true);
             room = new[] { "Audry", "Soldier", "Miller", "Banker", "Throne" };
             Look();
+            Told();
             Assert.Equal(new[] { "Audry" }, Here());
         }
 
@@ -321,6 +343,7 @@ namespace YesYourGraceAccess.Tests
                 Part place = root.Named("Beltoise"), its = place.Named("LocationPanel");
                 GameWindow.Remove(root, new[] { "InviteConfirmPanel", "InviteButton", "ExplorePanel", "ExploreConfirmPanel" }.Except(panels).Concat(new[] { "LocationPanel" }).ToArray());
                 if (panels.Contains("LocationPanel")) place.Parts.Add(its);
+                place.Picture = isExplored ? "LocationLabelExplored" : "LocationLabelUnExplored";
             };
         }
 
@@ -346,6 +369,13 @@ namespace YesYourGraceAccess.Tests
         private IEnumerable<Window> Windows(bool scene)
         {
             return GameWindow.All.Where(window => opened.Contains(window.Title)).Select(window => Read(window, opened.IndexOf(window.Title), scene, played.TryGetValue(window.Title, out Action<Part> play) ? play : null));
+        }
+
+        // What is said by itself once the list in front stands still.
+        private string Told()
+        {
+            attention.Front!.Tell(null);
+            return attention.Front.Tell(null);
         }
 
         private string[] Here()

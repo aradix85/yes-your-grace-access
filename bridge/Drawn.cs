@@ -43,8 +43,8 @@ namespace YesYourGraceBridge
 
         private static bool Visible(Graphic graphic)
         {
-            return graphic.enabled && graphic.color.a > 0.02f
-                && graphic.GetComponentsInParent<CanvasGroup>().All(group => group.alpha > 0.02f)
+            return graphic.enabled && graphic.color.a > 0
+                && graphic.GetComponentsInParent<CanvasGroup>().All(group => group.alpha > 0)
                 && graphic.GetComponentsInParent<Canvas>().All(canvas => canvas.enabled);
         }
 

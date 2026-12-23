@@ -32,6 +32,22 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Spring came. They were hungry.", Heard(Of(Text("one", "Spring came. They were hungry."), Text("two", "Gold"))));
         }
 
+        // As a row of the messages at the side, that gets a mark later.
+        [Fact]
+        public void Of_what_says_more_than_before_the_name_is_said_and_what_is_new()
+        {
+            Part Row(params Part[] marks)
+            {
+                var row = new Part { Thing = "row", Text = "New Entry", Role = Role.Row };
+                row.Parts.AddRange(marks);
+                return row;
+            }
+
+            Assert.Equal("New Entry, week 5", Heard(Of(Row(Text("week", "week 5")))));
+            Assert.Equal("New Entry, updated", Heard(Of(Row(Text("week", "week 5"), Text("mark", "updated")))));
+            Assert.Equal("", Heard(Of(Row(Text("week", "week 5")))));
+        }
+
         [Fact]
         public void What_lies_beside_the_room_or_lets_the_click_through_is_no_news()
         {
@@ -58,25 +74,15 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Gold", Heard(Of(Text("one", "Gold"))));
         }
 
-        // As the credits do, that roll by for two minutes before there is anything to press.
         [Fact]
-        public void Of_a_window_that_gets_its_button_later_only_the_button_is_said_then()
+        public void A_window_with_something_to_press_is_no_news_but_it_is_known_what_was_told_of_it_before()
         {
-            Window rolled = Of(Text("one", "Developed by"), Text("two", "Published by"), Button("Continue"));
-            Assert.False(news.Covers(rolled));
-            Assert.Equal("Developed by. Published by", Heard(Of(Text("one", "Developed by"), Text("two", "Published by"))));
-            Assert.Equal("Continue", Heard(rolled));
-            Assert.True(news.Covers(rolled));
-        }
-
-        [Fact]
-        public void A_window_with_something_to_press_is_no_news_nor_one_that_gets_something_to_choose()
-        {
-            Assert.Equal("", Heard(Of(Text("one", "Dear king"), Button("Continue"))));
-            Assert.Equal("Dear king", Heard(Of(Text("one", "Dear king"))));
-            Window choice = Of(Text("one", "Dear king"), Button("Yes"), Button("No"));
-            Assert.Equal("", Heard(choice));
-            Assert.False(news.Covers(choice));
+            Window letter = Of(Text("one", "Dear king")), answered = Of(Text("one", "Dear king"), Button("Continue"));
+            Assert.Equal("", Heard(answered));
+            Assert.Null(news.Told(answered));
+            Assert.Equal("Dear king", Heard(letter));
+            Assert.Equal("", Heard(answered));
+            Assert.Same(letter, news.Told(answered));
         }
 
         [Fact]

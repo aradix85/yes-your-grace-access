@@ -1,5 +1,6 @@
 // What an object of the running game shows now, with all that lies in it: only what is switched on and can
-// be seen. What is scrolled away counts as seen, since the wheel of the mouse brings it back.
+// be seen. What is scrolled away counts as seen, since the wheel of the mouse brings it back, and so does what
+// is still fading in, or a window would seem to stand still before that is there.
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,8 +8,6 @@ namespace YesYourGraceAccess
 {
     internal static class Shown
     {
-        private const float Unseen = 0.02f;
-
         // Null when it is not there to be seen.
         public static Part? Read(Transform thing)
         {
@@ -16,9 +15,9 @@ namespace YesYourGraceAccess
             var part = new Part { Thing = thing.gameObject, Name = thing.name };
             foreach (Component component in thing.GetComponents<Component>())
             {
-                if (component is Canvas { enabled: false } || (component is CanvasGroup group && group.alpha <= Unseen)) return null;
+                if (component is Canvas { enabled: false } || (component is CanvasGroup group && group.alpha <= 0)) return null;
                 if (component is Selectable control) Add(part, control);
-                if (component is Graphic { enabled: true } graphic && graphic.color.a > Unseen) Add(part, graphic);
+                if (component is Graphic { enabled: true } graphic && graphic.color.a > 0) Add(part, graphic);
             }
 
             foreach (Transform under in thing)

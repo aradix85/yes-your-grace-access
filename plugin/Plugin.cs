@@ -1,6 +1,5 @@
 // Where the loader and the engine come in.
 using System;
-using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using UnityEngine;
@@ -11,9 +10,9 @@ namespace YesYourGraceAccess
     [BepInPlugin("aradix85.yesyourgraceaccess", "Yes, Your Grace Access", "0.1.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
-        private readonly Attention attention = new();
-        private readonly News news = new();
-        private readonly Nvda nvda = new(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel);
+        private const int Patience = 30;  // frames: half a second as the game usually runs
+        private Nvda nvda = null!;
+        private Layer layer = null!;
         private Windows windows = null!;
         private Keys keys = null!;
 
@@ -22,6 +21,8 @@ namespace YesYourGraceAccess
             if (NativeMethods.LoadLibrary(Beside(NativeMethods.Client)) == IntPtr.Zero) throw new FileNotFoundException(null, NativeMethods.Client);
             windows = new Windows(File.ReadAllLines(Beside(Meanings.File)), new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get));
             keys = new Keys(Config);
+            nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
+            layer = new Layer(nvda, Pointer.Click);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
         }
 
@@ -31,11 +32,7 @@ namespace YesYourGraceAccess
         {
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             if (Input.anyKeyDown) nvda.KeyPressed();
-            List<Window> open = windows.Read();
-            attention.Look(null, open);
-            if (attention.Front is Place { IsNew: false } place && keys.Walk(place) is Item item) nvda.Replace(item.Text);
-            if (news.Look(open) is { Length: > 0 } text) nvda.Queue(text);
-            if (attention.Front is Place { IsNew: true } front && front.Opening() is string opening && !news.Covers(front.Window)) nvda.Queue(opening);
+            layer.Frame(windows.Read(), keys.Pressed());
         }
 
         private string Beside(string file)

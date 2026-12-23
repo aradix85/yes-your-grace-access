@@ -20,26 +20,23 @@ namespace YesYourGraceAccess
             return Sentences.Join(still.SelectMany(New).ToArray());
         }
 
-        // A window that got its one button after its texts were said, as the credits do once they have rolled by: the
-        // button is news too, and nothing is left to say when the window comes in front.
-        public bool Covers(Window window)
+        // What was last told of a window, if anything: one can get its button later, as the credits do once they have
+        // rolled by.
+        public Window? Told(Window window)
         {
-            return window.IsMessage && told.ContainsKey(window.Opened);
+            return told.TryGetValue(window.Opened, out Window last) ? last : null;
         }
 
-        private bool IsWatched(Window window)
+        private static bool IsWatched(Window window)
         {
-            return !window.IsBeside && !window.PassesClick && (!window.HasControl || Covers(window));
+            return !window.IsBeside && !window.PassesClick && !window.HasControl;
         }
 
         private IEnumerable<string> New(Window window)
         {
-            told.TryGetValue(window.Opened, out Window? last);
-            if (window == last) return new string[0];
+            Window? last = Told(window);
             told[window.Opened] = window;
-            Dictionary<Item, string> known = (last?.Items ?? new List<Item>()).ToDictionary(item => item, item => item.Text);
-            var other = new HashSet<object>(window.Items.Where(item => !known.TryGetValue(item, out string text) || text != item.Text).Select(item => item.Part.Thing));
-            return window.Items.Where(item => other.Contains(item.Part.Thing)).Select(item => item.Text);
+            return window == last ? new string[0] : window.Since(last).Select(item => item.Text);
         }
     }
 }

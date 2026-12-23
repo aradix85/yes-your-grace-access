@@ -9,7 +9,7 @@ namespace YesYourGraceAccess
     // The first word of a line; what each does stands at the top of the file.
     internal enum Meaning
     {
-        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar, Beside,
+        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar, Tells, Beside,
     }
 
     internal sealed class Meanings
@@ -69,6 +69,7 @@ namespace YesYourGraceAccess
                 part.Words.AddRange(meant);
             }
 
+            part.Tells = Find(Meaning.Tells, part.Name)?[0];
             part.States = Find(Meaning.Switch, part.Name) ?? part.States;
             if (Find(Meaning.Of, part.Name) is string[] whose) part.Whose = control.Named(whose[0]).All().Select(one => one.Text).FirstOrDefault(text => text.Length > 0) ?? string.Empty;
             if (Find(Meaning.Row, part.Name) != null) part.Role = Role.Row;

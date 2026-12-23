@@ -15,15 +15,17 @@ namespace YesYourGraceBridge
     internal static class Layer
     {
         private static Traverse? windows, attention;
+        private static bool speaks;
 
         public static void Listen(Harmony harmony)
         {
             if (!Chainloader.PluginInfos.TryGetValue("aradix85.yesyourgraceaccess", out PluginInfo layer)) return;
             windows = Traverse.Create(layer.Instance).Field("windows");
-            attention = Traverse.Create(layer.Instance).Field("attention");
+            attention = Traverse.Create(layer.Instance).Field("layer").Field("attention");
             Type nvda = AccessTools.TypeByName("YesYourGraceAccess.Nvda");
             harmony.Patch(AccessTools.Method(nvda, "Queue"), new HarmonyMethod(typeof(Layer), nameof(Said)));
             harmony.Patch(AccessTools.Method(nvda, "Stop"), new HarmonyMethod(typeof(Layer), nameof(Stopped)));
+            if (Trial.Silent) Traverse.Create(layer.Instance).Field("nvda").Field("isSpeaking").SetValue((Func<bool>)(() => speaks));
         }
 
         // Every open window as the layer reads it, by the name it has in the game. The one in front is marked, and
@@ -58,6 +60,14 @@ namespace YesYourGraceBridge
         {
             object words = windows!.Field("words").GetValue();
             return Traverse.Create(words).Field("words").GetValue<Dictionary<string, string>>().Keys.Select(name => AccessTools.Method(words.GetType(), "get_Item", new[] { typeof(string) }).Invoke(words, new object[] { name })).ToList();
+        }
+
+        // "1" lets a trial go on as if NVDA were still speaking, "0" ends that. In a trial NVDA is not asked, since what it
+        // says is not about the game; nothing given to it begins, so what waits for quiet comes once the patience runs out.
+        public static object Speaks(string yes)
+        {
+            speaks = yes == "1";
+            return speaks;
         }
 
         private static bool Said(string text)

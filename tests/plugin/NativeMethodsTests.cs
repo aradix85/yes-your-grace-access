@@ -17,7 +17,7 @@ namespace YesYourGraceAccess.Tests
             string library = Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, NativeMethods.Client)));
             Func<string, int>[] texts = { NativeMethods.Speak, NativeMethods.Braille };
             Func<int> cancel = NativeMethods.Cancel;
-            foreach (MethodInfo call in texts.Select(text => text.Method).Append(cancel.Method))
+            foreach (MethodInfo call in texts.Select(text => text.Method).Append(cancel.Method).Append(typeof(NativeMethods).GetMethod(nameof(NativeMethods.IsSpeaking))))
                 Assert.Contains("\0" + call.GetCustomAttribute<DllImportAttribute>().EntryPoint + "\0", library, StringComparison.Ordinal);
         }
     }

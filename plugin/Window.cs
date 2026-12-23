@@ -21,6 +21,7 @@ namespace YesYourGraceAccess
             Title = string.Join(Between, root.All().Where(part => part.IsTitle).SelectMany(Whole).ToArray());
             Items = Read(root).Where(item => item.Text.Length > 0 || item.Part.IsControl).ToList();
             Item.Number(Items.Where(item => item.Part.IsControl));
+            AllText = string.Join("\n", new[] { Title }.Concat(Items.Select(item => item.Text)).ToArray());
             IsBeside = meanings.Find(Meaning.Beside, string.Empty) != null;
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
@@ -32,6 +33,9 @@ namespace YesYourGraceAccess
         public string Title { get; }
 
         public List<Item> Items { get; }
+
+        // Two readings with the same text say the same.
+        public string AllText { get; }
 
         // What of the list is said as the window opens: all of it when there is nothing to choose, and else the text
         // that stands on top, or without one the first item.
@@ -57,10 +61,19 @@ namespace YesYourGraceAccess
         // Never takes a click, but lets it through to what lies behind: the subtitles and the name under the pointer.
         public bool PassesClick { get; set; }
 
+        // What it says that it did not say at that reading: of an item that was there its name and what is new. Of a text
+        // of which one sentence is another all sentences.
+        public List<Item> Since(Window? before)
+        {
+            Dictionary<Item, Item> known = (before?.Items ?? new List<Item>()).ToDictionary(item => item);
+            var other = new HashSet<object>(Items.Where(item => !known.TryGetValue(item, out Item last) || item.SaysMoreThan(last)).Select(item => item.Part.Thing));
+            return Items.Where(item => other.Contains(item.Part.Thing)).Select(item => known.TryGetValue(item, out Item last) ? item.Since(last) : item).ToList();
+        }
+
         private IEnumerable<Item> Read(Part part)
         {
             if (part.IsTitle) return new Item[0];
-            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) }.Concat(Inside(part).SelectMany(Read));
+            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) { State = part.Role is Role.Switch or Role.Choice ? Stands(part) : string.Empty } }.Concat(Inside(part).SelectMany(Read));
             return new[] { new Item(part, Join(Counting(part).Concat(Marks(part)))) }.Concat(Sentences.Cut(part.Text, words.Abbreviations).Select((text, at) => new Item(part, text) { Nth = at + 1 })).Concat(part.Parts.SelectMany(Read));
         }
 
@@ -74,12 +87,17 @@ namespace YesYourGraceAccess
         {
             return part.Role switch
             {
-                Role.Switch => words[part.States[part.IsOn ? 0 : 1]],
-                Role.Choice when part.IsOn => words[part.States[0]],
+                Role.Switch => Stands(part),
+                Role.Choice when part.IsOn => Stands(part),
                 Role.Slider => Said(Word.Percent, Math.Round(part.Share * 100)),
                 Role.Bar => Full(part.Share, part.End > 0 ? part.End : int.Parse(Texts(part).Last(IsNumber), CultureInfo.InvariantCulture)),
                 _ => string.Empty,
             };
+        }
+
+        private string Stands(Part part)
+        {
+            return words[part.States[part.IsOn ? 0 : 1]];
         }
 
         private string Full(float share, int end)

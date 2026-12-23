@@ -52,6 +52,9 @@ namespace YesYourGraceAccess
         // What the control around this one is called, when it has to be said whose this one is.
         public string Whose { get; set; } = string.Empty;
 
+        // The object whose text answers a press on this one, also when it stood there already.
+        public string? Tells { get; set; }
+
         public string[] States { get; set; } = { nameof(Word.On), nameof(Word.Off) };
 
         // One number for all that is read of it and of what lies in it: it is another as soon as anything is. Asked

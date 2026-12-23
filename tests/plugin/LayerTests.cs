@@ -1,0 +1,204 @@
+// Whole sequences of frames and keys, with an NVDA that begins some frames after it was given a text and goes on until
+// it is told that it is done, or is cut off.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace YesYourGraceAccess.Tests
+{
+    public class LayerTests
+    {
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Abbreviations = Mr." }, number => "");
+        private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
+        private readonly Layer layer;
+        private bool speaks;
+        private int begins;  // in so many frames
+
+        public LayerTests()
+        {
+            var nvda = new Nvda(Speak, _ => 0, Cut, () => speaks, 10);
+            layer = new Layer(nvda, part => heard.Add("press " + part.Text));
+        }
+
+        [Fact]
+        public void A_window_tells_itself_and_Enter_presses_what_was_heard()
+        {
+            Frames(2, Of(1, Button("New Game"), Button("Options")));
+            Frames(1, Of(1, Button("New Game"), Button("Options")), Key.Press);
+            Assert.Equal(new[] { "New Game", "cut", "press New Game" }, heard);
+        }
+
+        [Fact]
+        public void A_message_that_comes_while_NVDA_speaks_waits_and_Enter_does_not_answer_it_unheard()
+        {
+            Window news = Of(1, Text("Gold minus 5")), letter = Of(2, Text("Dear king"), Button("Continue"));
+            Frames(5, news);
+            Frames(100, letter);
+            Assert.Equal(new[] { "Gold minus 5" }, heard);
+            Frames(1, letter, Key.Press);
+            Assert.Equal(new[] { "Gold minus 5", "cut" }, heard);
+            Frames(3, letter);
+            Assert.Equal("Dear king. Continue", heard.Last());
+            Frames(1, letter, Key.Press);
+            Assert.Equal("press Continue", heard.Last());
+        }
+
+        [Fact]
+        public void A_message_waits_too_as_long_as_NVDA_has_not_begun_with_what_came_before_it()
+        {
+            var both = new List<Window> { Of(1, Text("Gold minus 5")), Of(2, Text("Dear king"), Button("Continue")) };
+            Frame(both);
+            Frame(both);
+            Assert.Equal(new[] { "Dear king. Continue", "Gold minus 5" }, heard);
+
+            both.Add(Of(3, Text("Another"), Button("Continue")));
+            both[0] = Of(1, Text("Gold minus 6"));
+            Frame(both);
+            Frame(both);
+            for (int time = 0; time < 100; time++) Frame(both);
+            Assert.Equal(new[] { "Dear king. Continue", "Gold minus 5", "Gold minus 6" }, heard);
+            Done();
+            Frame(both);
+            Frame(both);
+            Assert.Equal("Another. Continue", heard.Last());
+        }
+
+        [Fact]
+        public void A_key_in_the_frame_in_which_a_window_tells_itself_presses_nothing()
+        {
+            Window letter = Of(1, Text("Dear king"), Button("Continue"));
+            Frames(1, letter);
+            Frames(1, letter, Key.Press);
+            Assert.Equal(new[] { "Dear king. Continue" }, heard);
+        }
+
+        [Fact]
+        public void An_arrow_that_comes_before_a_window_was_told_is_not_carried_out()
+        {
+            Window list = Of(1, Button("New Game"), Button("Options"));
+            Frames(1, list, Key.Down);
+            Frames(2, list);
+            Assert.Equal(new[] { "cut", "New Game" }, heard);
+        }
+
+        // As the credits, of which NVDA is still reading when the button comes.
+        [Fact]
+        public void The_button_that_comes_after_the_news_of_its_window_is_said_alone_and_never_pressed_unheard()
+        {
+            Window rolls = Of(1, Text("Developed by")), rolled = Of(1, Text("Developed by"), Text("Thanks"), Button("Continue"));
+            Frames(5, rolls);
+            Frames(50, rolled);
+            Assert.Equal(new[] { "Developed by" }, heard);
+            Frames(1, rolled, Key.Press);
+            Frames(3, rolled);
+            Assert.Equal(new[] { "Developed by", "cut", "Thanks. Continue" }, heard);
+            Frames(1, rolled, Key.Press);
+            Assert.Equal("press Continue", heard.Last());
+        }
+
+        // The reading in the frame of the key is from before it was pressed.
+        [Fact]
+        public void What_a_key_brings_a_frame_later_is_waited_for()
+        {
+            Window before = Of(1, Button("Send"), Button("Close")), after = Of(1, Button("Send"), Button("Close"), Text("Whom?"), Button("General"), Button("Witch"));
+            Frames(2, before);
+            Done();
+            Frames(1, before);
+            Frames(1, before, Key.Press);
+            Frames(1, before);
+            Frames(2, after);
+            Assert.Equal(new[] { "Send", "cut", "press Send", "Whom? General" }, heard);
+        }
+
+        [Fact]
+        public void The_answer_to_a_key_comes_before_the_news_it_brings()
+        {
+            Window Pay(bool isOn) => Of(1, new Part { Thing = "Pay", Text = "Pay", Role = Role.Switch, IsOn = isOn }, Button("Close"));
+            Window side = Of(2, Text("Gold minus 5"));
+            Frames(2, Pay(false));
+            Frames(1, Pay(false), Key.Press);
+            var both = new List<Window> { side, Pay(true) };
+            for (int time = 0; time < 4; time++) Frame(both);
+            Assert.Equal(new[] { "Pay, off", "cut", "press Pay", "on", "Gold minus 5" }, heard);
+        }
+
+        [Fact]
+        public void A_window_of_which_the_text_was_news_does_not_say_it_again_when_there_is_something_to_choose()
+        {
+            Frames(2, Of(1, Text("Go on?")));
+            Done();
+            Frames(20, Of(1, Text("Go on?"), Button("Yes"), Button("No")));
+            Assert.Equal(new[] { "Go on?" }, heard);
+            Frames(1, Of(1, Text("Go on?"), Button("Yes"), Button("No")), Key.Down);
+            Assert.Equal("Yes", heard.Last());
+        }
+
+        [Fact]
+        public void What_has_gone_meanwhile_is_not_pressed()
+        {
+            Frames(2, Of(1, Button("Miller"), Button("Throne")));
+            Frames(1, Of(1, Button("Throne")), Key.Press);
+            Assert.Equal(new[] { "Miller", "cut", "Throne" }, heard);
+        }
+
+        [Fact]
+        public void When_nothing_takes_a_click_no_key_does_anything()
+        {
+            Window scene = Of(1, Button("New Game"), Button("Options"));
+            Frames(2, scene);
+            scene.TakesClick = false;
+            foreach (Key key in new[] { Key.Press, Key.Down, Key.First }) Frames(1, scene, key);
+            Assert.Equal(new[] { "New Game" }, heard);
+        }
+
+        private void Frames(int times, Window window, Key? key = null)
+        {
+            for (int time = 0; time < times; time++) Frame(new List<Window> { window }, key);
+        }
+
+        private void Frame(List<Window> open, Key? key = null)
+        {
+            layer.Frame(open, key);
+            speaks |= begins == 1;
+            begins = Math.Max(begins - 1, 0);
+        }
+
+        private int Speak(string text)
+        {
+            heard.Add(text);
+            begins = 4;
+            return 0;
+        }
+
+        private int Cut()
+        {
+            heard.Add("cut");
+            Done();
+            return 0;
+        }
+
+        private void Done()
+        {
+            speaks = false;
+            begins = 0;
+        }
+
+        private static Window Of(int opened, params Part[] parts)
+        {
+            var root = new Part();
+            root.Parts.AddRange(parts);
+            return new Window(root, new Meanings(Array.Empty<string>(), ""), words) { Opened = opened, TakesClick = true };
+        }
+
+        private static Part Text(string text)
+        {
+            return new Part { Thing = text, Text = text };
+        }
+
+        private static Part Button(string text)
+        {
+            return new Part { Thing = text, Name = text, Text = text, Role = Role.Button };
+        }
+    }
+}

@@ -16,6 +16,7 @@
 #   switch NAME = ON, OFF  how it stands, when that is something else than on and off
 #   bar NAME = OTHER       as full as the picture OTHER that lies in it; the last number in it is its end
 #   bar NAME = OTHER, ALL  the same, and its end is how many things lie in ALL
+#   tells NAME = OTHER     a press on it is answered with the text of OTHER, also when that stood there already
 #   hides NAME = OTHER     lies over other objects as long as it is there; more with a comma between them
 #   beside                 the window lies beside the room and not over it
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
@@ -134,6 +135,7 @@ title PanelTitle
 label QuestList = LeftPageText
 label QuestDetails = RightPageText
 colour FAD567 = New
+tells QuestEntry(Clone) = QuestDescription
 switch MainQuestText = Open, Closed
 switch SideQuestsText = Open, Closed
 switch FamilyQuestsText = Open, Closed
@@ -171,6 +173,7 @@ picture ViaLytCover = NotMet
 object CloseQuestReminder = Details
 last CloseQuestReminder
 last ClosePanelBtn
+hides InfoPanel = CharacterMask, ResourcesText, GoldResource, SuppliesResource, ArmyResource, PigeonResource, QuestReminder, ClosePanelBtn
 
 [Text Prompt]
 object PromptButton = Continue

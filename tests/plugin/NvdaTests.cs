@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace YesYourGraceAccess.Tests
@@ -7,10 +8,11 @@ namespace YesYourGraceAccess.Tests
     {
         private readonly List<string> sent = new();
         private readonly Nvda nvda;
+        private bool speaks;
 
         public NvdaTests()
         {
-            nvda = new Nvda(text => Send("say " + text), text => Send("show " + text), () => Send("cancel"));
+            nvda = new Nvda(text => Send("say " + text), text => Send("show " + text), () => Send("cancel"), () => speaks, 5);
         }
 
         [Fact]
@@ -58,6 +60,35 @@ namespace YesYourGraceAccess.Tests
             nvda.KeyPressed();
             nvda.Queue("New Entry");
             Assert.Equal(new[] { "say New Entry", "show New Entry" }, sent);
+        }
+
+        [Fact]
+        public void It_is_quiet_once_NVDA_has_begun_with_what_it_was_given_and_is_done()
+        {
+            Assert.True(nvda.IsQuiet());
+            nvda.Queue("Gold 8");
+            Assert.False(nvda.IsQuiet());
+            speaks = true;
+            Assert.False(nvda.IsQuiet());
+            speaks = false;
+            Assert.True(nvda.IsQuiet());
+        }
+
+        // For who reads by braille alone.
+        [Fact]
+        public void When_NVDA_never_begins_it_is_quiet_after_a_moment()
+        {
+            nvda.Queue("Gold 8");
+            Assert.Equal(5, Enumerable.Range(0, 60).TakeWhile(_ => !nvda.IsQuiet()).Count());
+            Assert.True(nvda.IsQuiet());
+        }
+
+        [Fact]
+        public void After_a_key_that_cut_it_off_nothing_begins_any_more()
+        {
+            nvda.Queue("Gold 8");
+            nvda.Stop();
+            Assert.True(nvda.IsQuiet());
         }
 
         private int Send(string call)

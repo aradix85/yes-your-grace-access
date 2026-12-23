@@ -21,5 +21,9 @@ namespace YesYourGraceAccess
 
         [DllImport(Client, EntryPoint = "nvdaController_cancelSpeech")]
         public static extern int Cancel();
+
+        // Stays false when NVDA is not there.
+        [DllImport(Client, EntryPoint = "nvdaController_isSpeaking")]
+        public static extern int IsSpeaking([MarshalAs(UnmanagedType.I1)] out bool isSpeaking);
     }
 }
