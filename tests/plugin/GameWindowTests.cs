@@ -11,7 +11,7 @@ namespace YesYourGraceAccess.Tests
         // What the makers left standing where the game writes something else while it is played.
         private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
         private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
-        private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")));
+        private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")), number => "");
 
         [Fact]
         public void Without_our_files_every_control_is_one_item_and_no_text_is_lost_or_said_twice()
@@ -50,7 +50,7 @@ namespace YesYourGraceAccess.Tests
             var titles = new Dictionary<string, string>
             {
                 ["Game Options"] = "OPTIONS", ["Save"] = "SAVE GAME", ["Load"] = "LOAD GAME", ["Map"] = "MAP", ["Quest Log"] = "ARCHIVES", ["Lord Panel"] = "ALLIES", ["Weekly Income"] = "OVERVIEW, WEEK: [var:0]",
-                ["Evidence Table"] = "EVIDENCE", ["Castle Map"] = "Castle map", ["Main Menu"] = "Main menu", ["Preferences"] = "Menu",
+                ["Evidence Table"] = "EVIDENCE", ["Castle Map"] = "Castle map", ["Main Menu"] = "Main Menu", ["Preferences"] = "Menu",
             };
             Assert.Equal(titles, GameWindow.All.Where(window => Read(window).Title.Length > 0).ToDictionary(window => window.Title, window => Read(window).Title));
         }
@@ -68,7 +68,7 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void No_number_stands_without_a_word()
         {
-            Assert.Empty(GameWindow.All.SelectMany(window => Read(window).Items.SelectMany(item => Pieces(item)).Where(piece => piece.Any(char.IsDigit) && !piece.Any(char.IsLetter)).Select(piece => window.Title + " " + piece)));
+            Assert.Empty(GameWindow.All.SelectMany(window => ReadWithRows(window).Items.SelectMany(item => Pieces(item)).Where(piece => piece.Any(char.IsDigit) && !piece.Any(char.IsLetter)).Select(piece => window.Title + " " + piece)));
         }
 
         [Fact]
@@ -95,12 +95,12 @@ namespace YesYourGraceAccess.Tests
             foreach (string line in DataFile.Lines(GameWindow.Lines(file)))
             {
                 if (line[0] == '[') section = line.Trim('[', ']');
-                if (line[0] == '[' || line.StartsWith("colour", StringComparison.Ordinal)) continue; // the colours are held to the files in tests\test_windows.py
+                if (line[0] == '[' || line.StartsWith("colour", StringComparison.Ordinal) || line.StartsWith("text", StringComparison.Ordinal)) continue; // tests\test_windows.py holds the colours to the files; a text comes while playing
 
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
                 List<GameWindow> windows = GameWindow.All.FindAll(window => section == "*" || window.Title == section);
                 HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
-                IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? new[] { sides[1].Trim() } : Array.Empty<string>());
+                IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides[1].Split(',').Select(name => name.Trim()) : Array.Empty<string>());
                 if (windows.Count == 0 || names.Any(name => !there.Contains(name))) absent.Add(section + ": " + line);
             }
 
@@ -129,7 +129,7 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void The_options_are_read_as_they_look()
         {
-            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, on", "V-Sync, on", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => Remove(root, "Template")));
+            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, On", "V-Sync, On", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => Remove(root, "Template")));
         }
 
         [Fact]
@@ -137,7 +137,7 @@ namespace YesYourGraceAccess.Tests
         {
             string[] rooms = { "CastleWall", "Gardens", "CouncilChamber", "ThroneRoom", "ThronreRoom", "BedChamber", "Dungeon" };
             string[] marks = rooms.SelectMany(room => new[] { room + "Icon", room + "Opt", room + "Loc" }).Except(new[] { "GardensLoc", "GardensOpt", "ThroneRoomIcon" }).ToArray();
-            Assert.Equal(new[] { "Castle Wall", "Gardens, a talk that is up to you, you are here", "Council Chamber", "Throne Room, you are needed here", "Bedchamber", "Dungeon", "close" }, AsPlayed("Castle Map", root => Remove(root, marks)));
+            Assert.Equal(new[] { "Castle Wall", "Gardens, a talk that is up to you, you are here", "Council Chamber", "Throne Room, you are needed here", "Bed Chamber", "Dungeon", "close" }, AsPlayed("Castle Map", root => Remove(root, marks)));
         }
 
         [Fact]
@@ -157,7 +157,7 @@ namespace YesYourGraceAccess.Tests
             });
             Assert.Equal(new[]
             {
-                "GREVNO, explored, castle", "RUE LOCATION 1, explored, rue plant", "RUE LOCATION 2, ???, not explored, rue plant, on", "explore RUE LOCATION", "RUE LOCATION 3, explored, rue plant",
+                "GREVNO, explored, castle", "RUE LOCATION 1, explored, Rue Herb", "RUE LOCATION 2, unknown, not explored, Rue Herb, On", "Explore RUE LOCATION", "RUE LOCATION 3, explored, Rue Herb",
                 "Select an agent type to explore location.", "turns to complete:", "General", "Witch", "Hunter", "Cancel", "close",
             }, read);
         }
@@ -180,8 +180,8 @@ namespace YesYourGraceAccess.Tests
             });
             Assert.Equal(new[]
             {
-                "KING TALYS, 100 gold, 100 supplies, 100 army, not met yet, news", "INVITE KING TALYS", "ETTON, 100 gold, 100 supplies, 100 army, ally, invited, on", "INVITE ETTON",
-                "999 gold", "999 supplies", "999 army", "0/1 pigeons", "He waits.", "It is cold.", "details, close", "close",
+                "KING TALYS, 100 gold, 100 supplies, 100 army, not met yet, news", "INVITE KING TALYS", "ETTON, 100 gold, 100 supplies, 100 army, ally, invited, On", "INVITE ETTON",
+                "999 gold", "999 supplies", "999 army", "0/1 pigeons", "He waits.", "It is cold.", "DETAILS, close", "close",
             }, read);
         }
 
@@ -216,14 +216,14 @@ namespace YesYourGraceAccess.Tests
                 root.Named("AgentParent").Parts.Add(away);
                 root.Named("UpgradeParent").Parts.RemoveAll(upgrade => upgrade.Name != "Stables");
                 root.Named("ArmyCurrent").Share = 0.45f;
-                root.Named("SuppliesCurrent").Share = 0.1f;
+                root.Named("SuppliesCurrent").Share = 0.13f;
                 Remove(root, "TextBg", "RemaningTime");
                 Remove(root.Named("ResourceSaving"), "PayToggle");
             });
             Assert.Equal(new[]
             {
-                "TREASURY", "Taxes, 7 gold, -200 supplies", "UPGRADES", "Stables, -20 gold, Unlock 7 additional locations to explore on the map, off", "AGENTS", "Stan - General, 3W, off",
-                "army, 450 of 1000", "Army Upkeep:", "Pay, 5 supplies, on", "Resources Saved, 10 percent", "more", "less", "100 supplies",
+                "TREASURY", "Taxes, 7 gold, -200 supplies", "UPGRADES", "Stables, -20 gold, Unlock 7 additional locations to explore on the map, Off", "AGENTS", "Stan - General, 3W, away, Off",
+                "ARMY, 450 of 1000", "Army Upkeep:", "Pay, 5 supplies, On", "Resources Saved, crates, 1.3 of 10", "more", "less", "100 supplies",
                 "Current Resources:", "-200 gold", "-200 supplies", "-200 army", "-200 contentment", "Save and Quit", "Save and Continue",
             }, read);
         }
@@ -240,15 +240,14 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void An_answer_given_before_a_message_and_a_task_are_told_whole()
+        public void In_the_prologue_the_covered_part_of_the_panel_is_not_told()
         {
-            Assert.Equal(new[] { "Yes, given before", "No" }, AsPlayed("Conversation", root =>
-            {
-                Remove(root, "Option3", "Option4", "Option5");
-                root.Named("Option1").Named("Text").Text = "Yes";
-                root.Named("Option1").Named("Text").Colour = "6C6C6C";
-                root.Named("Option2").Named("Text").Text = "No";
-            }));
+            Assert.Equal(new[] { "ARCHIVES", "MAP", "ALLIES", "OPTIONS" }, AsPlayed("Resource Panel", root => Remove(root, "Inventory", "ShigtLeft", "ShigtRight", "AgentsButton")));
+        }
+
+        [Fact]
+        public void A_message_and_a_task_are_told_whole()
+        {
             Assert.Equal(new[] { "-5 gold", "New Entry, also an entry updated" }, AsPlayed("Notification Panel", (root, rows) =>
             {
                 Part gold = Row(rows, "Notification(Clone)"), entry = Row(rows, "Notification(Clone)");
@@ -296,7 +295,7 @@ namespace YesYourGraceAccess.Tests
         // Whether what stands after the equals sign is an object too, and no word.
         private static bool NamesObjects(string line)
         {
-            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of";
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "hides";
         }
 
         private static IEnumerable<GameWindow> Used()
@@ -311,12 +310,21 @@ namespace YesYourGraceAccess.Tests
 
         private static Window Read(GameWindow window)
         {
-            return new Window(window.Root, window.Meanings, GameWindow.Words);
+            return ReadWithRows(window, 0);
+        }
+
+        // Without the cover, or nothing of what lies under it would be tried.
+        private static Window ReadWithRows(GameWindow window, int rows = int.MaxValue)
+        {
+            Part root = window.Root;
+            Remove(root, "ResourceCover");
+            root.Parts.AddRange(window.Rows.Take(rows));
+            return new Window(root, window.Meanings, GameWindow.Words);
         }
 
         private static bool IsNamed(Item item)
         {
-            return Pieces(item).Select(piece => piece.TrimEnd('1', '2', ' ')).Except(placeholders).Any(piece => piece is not ("on" or "off" or "open" or "closed") && !piece.EndsWith(" percent", StringComparison.Ordinal));
+            return Pieces(item).Select(piece => placeholders.Aggregate(piece.TrimEnd('1', '2', ' '), (left, placeholder) => left.Replace(placeholder, ""))).Any(piece => piece is not ("" or "On" or "Off" or "open" or "closed") && !piece.EndsWith(" percent", StringComparison.Ordinal));
         }
 
         private static string[] Pieces(Item item)

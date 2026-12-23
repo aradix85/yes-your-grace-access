@@ -8,12 +8,12 @@ namespace YesYourGraceAccess.Tests
 {
     public class WindowTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Of = {0} of {1}", "Gold = {0} gold", "News = news", "Open = open", "Closed = closed", "Map = Map", "Abbreviations = Mr." });
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Of = {0} of {1}", "Gold = {0} gold", "News = news", "Open = open", "Closed = closed", "Map = Map", "Abbreviations = Mr.", "Deep = 7" }, number => "text " + number);
 
         [Fact]
         public void A_control_gathers_the_texts_under_it_in_their_order_and_says_how_it_stands()
         {
-            Part pay = Of(Role.Switch, "", Text("Pay:"), Text("", Text("45"), Text(" supplies\n")), Text("45"), Text(" "));
+            Part pay = Of(Role.Switch, "", Text("Pay\u00a0:"), Text("", Text("45"), Text(" supplies\n")), Text("45"), Text(" "));
             pay.IsOn = true;
             Assert.Equal(new[] { "Pay, 45, supplies, 45, on" }, Read(pay));
         }
@@ -143,6 +143,9 @@ namespace YesYourGraceAccess.Tests
             string[] lines = { "[Map]", "mark HallIcon = Hall", "mark Absent = Hall", "picture Gem = News", "[Other]", "colour 46AA77 = News" };
             Assert.Equal(new[] { "Garden", "Hall, news" }, Read(Rooms(), lines));
             Assert.Equal(new[] { "Garden", "Hall, news" }, Read(Rooms(), lines, "Other"));
+            Part halls = Rooms();
+            halls.Parts.RemoveAt(1);
+            Assert.Equal(new[] { "Garden", "news" }, Read(halls, lines));
         }
 
         [Fact]
@@ -150,6 +153,23 @@ namespace YesYourGraceAccess.Tests
         {
             Part lord = Of(Role.Choice, "", new Part { Name = "Name", Parts = { Text("Talys") } }, new Part { Name = "Invite", Text = "INVITE", Role = Role.Button });
             Assert.Equal(new[] { "Talys", "INVITE Talys" }, Read(lord, new[] { "[Map]", "of Invite = Name" }));
+            Assert.Equal(new[] { "", "INVITE" }, Read(Of(Role.Choice, "", new Part { Name = "Name" }, new Part { Name = "Invite", Text = "INVITE", Role = Role.Button }), new[] { "[Map]", "of Invite = Name" }));
+        }
+
+        [Fact]
+        public void What_lies_under_a_cover_is_not_told_while_the_cover_is_there()
+        {
+            Part Panel(string cover) => Text("", new Part { Name = "Labels", Parts = { Text("99") } }, new Part { Name = "Flower", Text = "End", Role = Role.Button }, Text("Map"), new Part { Name = cover });
+            string[] lines = { "[Map]", "hides Cover = Labels, Flower" };
+            Assert.Equal(new[] { "Map" }, Read(Panel("Cover"), lines));
+            Assert.Equal(new[] { "99", "End", "Map" }, Read(Panel(""), lines));
+        }
+
+        [Fact]
+        public void A_text_that_cannot_be_said_gets_a_word_and_a_word_can_be_a_text_of_the_game()
+        {
+            Assert.Equal(new[] { "news, Hill" }, Read(Of(Role.Button, "???", Text("Hill")), new[] { "[*]", "text ??? = News" }));
+            Assert.Equal(new[] { "Hill, text 7" }, Read(new Part { Name = "Place", Text = "Hill", Role = Role.Button }, new[] { "[*]", "object Place = Deep" }));
         }
 
         [Fact]
@@ -162,12 +182,12 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void A_bar_says_how_full_it_is_out_of_its_end_when_it_has_one()
+        public void A_bar_says_how_full_it_is_out_of_the_number_at_its_end_or_of_the_things_along_it()
         {
             Part Bar(params Part[] under) => new() { Name = "Bar", Parts = { new Part { Name = "Lost", Share = 1 }, new Part { Name = "Fill", Share = 0.45f }, Text("", under) } };
-            string[] lines = { "[Map]", "bar Bar = Fill", "object Bar = News" };
-            Assert.Equal(new[] { "news, 450 of 1000" }, Read(Bar(Text("0"), Text("1000")), lines));
-            Assert.Equal(new[] { "news, 45 percent", "More" }, Read(Bar(Of(Role.Button, "More")), lines));
+            Assert.Equal(new[] { "news, 450 of 1000" }, Read(Bar(Text("0"), Text("1000")), new[] { "[Map]", "bar Bar = Fill", "object Bar = News" }));
+            var crates = new Part { Name = "Crates", Parts = { Text(""), Text(""), Text(""), Text("") } };
+            Assert.Equal(new[] { "1.8 of 4", "More" }, Read(Bar(crates, Of(Role.Button, "More")), new[] { "[Map]", "bar Bar = Fill, Crates" }));
         }
 
         private static List<string> Read(Part part, string[]? lines = null, string window = "Map")

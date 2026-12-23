@@ -33,6 +33,9 @@ namespace YesYourGraceAccess
         // How far a slider is or how full a picture, from 0 to 1.
         public float Share { get; set; }
 
+        // What a full bar stands for, where no number says it.
+        public int End { get; set; }
+
         public List<Part> Parts { get; } = new();
 
         // From here on what Meanings adds. The words are the names of lines in words.txt: for the object, for

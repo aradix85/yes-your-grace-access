@@ -9,7 +9,7 @@ namespace YesYourGraceAccess
     // The first word of a line; what each does stands at the top of the file.
     internal enum Meaning
     {
-        Picture, Colour, Object, Called, Title, Nothing, Last, Label, Mark, Of, Row, Switch, Bar,
+        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar,
     }
 
     internal sealed class Meanings
@@ -31,13 +31,9 @@ namespace YesYourGraceAccess
         public void Apply(Part window)
         {
             if (Find(Meaning.Called, string.Empty) is string[] name) window.Parts.Insert(0, new Part { IsTitle = true, Words = { name[0] } });
-            foreach (Part part in window.All().ToArray())
-            {
-                if (Find(Meaning.Mark, part.Name) is not string[] owner) continue;
-                window.All().First(around => around.Parts.Contains(part)).Parts.Remove(part);
-                window.Named(owner[0]).Parts.Add(part);
-            }
-
+            string[] hidden = window.All().SelectMany(part => Find(Meaning.Hides, part.Name) ?? new string[0]).ToArray();
+            foreach (Part part in window.All().ToArray()) part.Parts.RemoveAll(under => hidden.Contains(under.Name));
+            foreach (Part part in window.All().ToArray()) GiveToOwner(part, window);
             Add(window, window);
         }
 
@@ -53,13 +49,28 @@ namespace YesYourGraceAccess
             found[(int)Enum.Parse(typeof(Meaning), thing[0], true)][thing.Length > 1 ? thing[1] : string.Empty] = sides.Skip(1).SelectMany(side => side.Split(',')).Select(word => word.Trim()).ToArray();
         }
 
+        // A mark whose owner is switched off stays where it lies, as the screen shows it.
+        private void GiveToOwner(Part mark, Part window)
+        {
+            string[]? name = Find(Meaning.Mark, mark.Name);
+            if (name == null || window.All().FirstOrDefault(part => part.Name == name[0]) is not Part owner) return;
+            window.All().First(part => part.Parts.Contains(mark)).Parts.Remove(mark);
+            owner.Parts.Add(mark);
+        }
+
         // The control is the one the part lies in, if any.
         private void Add(Part part, Part control)
         {
             part.IsTitle |= Find(Meaning.Title, part.Name) != null;
             part.Words.AddRange(Find(Meaning.Object, part.Name) ?? new string[0]);
+            if (Find(Meaning.Text, part.Text) is string[] meant)
+            {
+                part.Text = string.Empty;
+                part.Words.AddRange(meant);
+            }
+
             part.States = Find(Meaning.Switch, part.Name) ?? part.States;
-            if (Find(Meaning.Of, part.Name) is string[] whose) part.Whose = control.Named(whose[0]).All().First(one => one.Text.Length > 0).Text;
+            if (Find(Meaning.Of, part.Name) is string[] whose) part.Whose = control.Named(whose[0]).All().Select(one => one.Text).FirstOrDefault(text => text.Length > 0) ?? string.Empty;
             if (Find(Meaning.Row, part.Name) != null) part.Role = Role.Row;
             if (Find(Meaning.Nothing, part.Name) != null) part.Role = Role.Loose;
             else part.Marks.AddRange((Find(Meaning.Picture, part.Picture) ?? new string[0]).Concat(Find(Meaning.Colour, part.Colour) ?? new string[0]));
@@ -67,6 +78,7 @@ namespace YesYourGraceAccess
             {
                 part.Role = Role.Bar;
                 part.Share = part.Named(full[0]).Share;
+                if (full.Length > 1) part.End = part.Named(full[1]).Parts.Count;
             }
 
             foreach (Part under in part.Parts.ToArray())

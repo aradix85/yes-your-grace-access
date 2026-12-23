@@ -37,8 +37,7 @@ namespace YesYourGraceAccess
         private string[] Whole(Part part)
         {
             string[] pieces = Join(Texts(part).Where(text => part.Role != Role.Bar || !IsNumber(text)).Concat(Loose(part).SelectMany(Marks)).Concat(new[] { State(part) }));
-            if (part.Whose.Length > 0) pieces[0] += " " + part.Whose;
-            return pieces;
+            return part.Whose.Length == 0 ? pieces : new[] { string.Join(" ", pieces.Take(1).Concat(new[] { part.Whose }).ToArray()) }.Concat(pieces.Skip(1)).ToArray();
         }
 
         private string State(Part part)
@@ -47,19 +46,20 @@ namespace YesYourGraceAccess
             {
                 Role.Switch => words[part.States[part.IsOn ? 0 : 1]],
                 Role.Choice when part.IsOn => words[part.States[0]],
-                Role.Slider => Filled(part, null),
-                Role.Bar => Filled(part, Texts(part).LastOrDefault(IsNumber)),
+                Role.Slider => Said(Word.Percent, Math.Round(part.Share * 100)),
+                Role.Bar => Full(part.Share, part.End > 0 ? part.End : int.Parse(Texts(part).Last(IsNumber), CultureInfo.InvariantCulture)),
                 _ => string.Empty,
             };
         }
 
-        // How full, out of the number at the end when there is one.
-        private string Filled(Part part, string? end)
+        private string Full(float share, int end)
         {
-            CultureInfo culture = CultureInfo.InvariantCulture;
-            return end == null
-                ? string.Format(culture, words[Word.Percent], Math.Round(part.Share * 100))
-                : string.Format(culture, words[Word.Of], Math.Round(part.Share * int.Parse(end, culture)), end);
+            return Said(Word.Of, Math.Round(share * end, 1), end);
+        }
+
+        private string Said(Word word, params object[] numbers)
+        {
+            return string.Format(CultureInfo.InvariantCulture, words[word], numbers);
         }
 
         private IEnumerable<string> Texts(Part part)
@@ -93,7 +93,7 @@ namespace YesYourGraceAccess
         // A word that counts takes the number before it, or else the one after it; without a number it says nothing.
         private static string[] Join(IEnumerable<string> all)
         {
-            List<string> pieces = all.Select(piece => piece.Trim().TrimEnd(':', '：', ' ')).Where(piece => piece.Length > 0).ToList();
+            List<string> pieces = all.Select(piece => piece.Trim().TrimEnd(':', '：').TrimEnd()).Where(piece => piece.Length > 0).ToList();
             for (int at = 0; at < pieces.Count; at++)
             {
                 if (!pieces[at].Contains(Number)) continue;

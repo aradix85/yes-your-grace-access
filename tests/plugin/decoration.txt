@@ -62,7 +62,6 @@ picture GardensHover
 picture GeneralFire
 picture GeneralHire
 picture GeneralReturn
-picture GeneralSend
 picture GradientSplash
 picture Header
 picture HelpPanel
@@ -70,7 +69,6 @@ picture HunterFire
 picture HunterHire
 picture HunterIcon
 picture HunterReturn
-picture HunterSend
 picture IconSmallSupplyCrate
 picture Ilida_0
 picture InputFieldBackground
@@ -90,7 +88,7 @@ picture ItemButtonRight
 picture Jovan(62x62)_0
 picture Knob
 picture LadyAda_8
-picture LetterBackgroundExtended
+picture LetterBackgroundExtended_0
 picture LetterBG
 picture LetterScrollBg
 picture LetterScrollHandle
@@ -159,7 +157,6 @@ picture WitchFire
 picture WitchHire
 picture WitchIcon
 picture WitchReturn
-picture WitchSend
 picture WPSideButton
 picture WPSideButtonRight
 picture Yes, Your Grace Logo Light
@@ -167,3 +164,8 @@ picture Yes, Your Grace Logo No Flowers Small
 
 [Hotspot]
 picture HotspotBg
+
+[Notification Panel]
+picture GeneralSend
+picture HunterSend
+picture WitchSend

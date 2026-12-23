@@ -1,5 +1,8 @@
-// What the mod says of its own, from words.txt, which whoever translates it changes.
+// What the mod says besides what stands on the screen, from words.txt, which whoever translates it changes.
+// Where the game has the text itself, the file gives its number.
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace YesYourGraceAccess
@@ -14,15 +17,17 @@ namespace YesYourGraceAccess
     {
         public const string File = "words.txt";
         private readonly Dictionary<string, string> words;
+        private readonly Func<int, string> ofTheGame;
 
-        public Words(IEnumerable<string> lines)
+        public Words(IEnumerable<string> lines, Func<int, string> ofTheGame)
         {
+            this.ofTheGame = ofTheGame;
             words = DataFile.Lines(lines).Select(line => line.Split(new[] { '=' }, 2)).ToDictionary(line => line[0].Trim(), line => line[1].Trim());
         }
 
-        public string this[string name] => words[name];
+        public string this[string name] => int.TryParse(words[name], NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? ofTheGame(number) : words[name];
 
-        public string this[Word word] => words[word.ToString()];
+        public string this[Word word] => this[word.ToString()];
 
         public string[] Abbreviations => this[Word.Abbreviations].Split(' ');
     }

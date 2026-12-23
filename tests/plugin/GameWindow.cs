@@ -10,6 +10,8 @@ namespace YesYourGraceAccess.Tests
 {
     internal sealed class GameWindow
     {
+        private static readonly XElement game = XDocument.Load(Beside("windows.xml")).Root;
+        private static readonly Dictionary<int, string> texts = game.Elements("text").ToDictionary(text => int.Parse(text.Attribute("number").Value, CultureInfo.InvariantCulture), text => text.Value);
         private static readonly string[] meanings = Lines(Meanings.File);
         private readonly XElement window;
 
@@ -18,9 +20,9 @@ namespace YesYourGraceAccess.Tests
             this.window = window;
         }
 
-        public static List<GameWindow> All { get; } = XDocument.Load(Beside("windows.xml")).Root.Elements().Select(window => new GameWindow(window)).ToList();
+        public static List<GameWindow> All { get; } = game.Elements("window").Select(window => new GameWindow(window)).ToList();
 
-        public static Words Words { get; } = new(Lines(Words.File));
+        public static Words Words { get; } = new(Lines(Words.File), number => texts[number]);
 
         public string Title => window.Attribute("title").Value;
 
@@ -30,7 +32,7 @@ namespace YesYourGraceAccess.Tests
         // The controls on which a click does nothing at all.
         public IEnumerable<string> Idle => window.Element("part").Descendants().Where(part => part.Attribute("idle") != null).Select(part => part.Attribute("name").Value);
 
-        // Everything in it, new each time: who reads a window changes it.
+        // Everything in it at once, as it never is in play. New each time: who reads a window changes it.
         public Part Root => PartOf(window.Element("part"));
 
         // The rows the game makes in it while playing, new each time too.

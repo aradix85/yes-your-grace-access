@@ -4,9 +4,11 @@ r"""Every window of the game as its files hold it, written out for the plugin's 
 
 A part is an object of the window, in the order the game keeps. Each counts as switched on, since the
 game may switch it on. A text is the one the running game begins with: the engine overwrites a good
-deal of them from its own list of elements, and empties what it fills while playing. After the parts
+deal of them from its own list of elements, and empties what it fills while playing. It puts pictures
+of its own in as well, under another name than the file has. After the parts
 of a window stand all pictures it can show, those that a script puts there while playing too, and the
-rows the game makes in it while playing, as copies of an object that some script holds.
+rows the game makes in it while playing, as copies of an object that some script holds. After the
+windows stand the texts of the game with their numbers, but for what people say and answer.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -29,6 +31,7 @@ COPIED = [  # in which window, which script, and what it copies
     ("Quest Log", "QuestLogManager", "questPrefab"),
 ]
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
+SPOKEN = (0, 2)  # the kinds of text that are a line of dialogue or an answer
 UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
 FILLED = 3  # the kind of picture that can be shown for a part
 
@@ -40,7 +43,7 @@ def windows(files: assets.Files) -> ElementTree.Element:
     for place, manager in files.of_class(None, "AC.MenuManager"):
         for pointer in manager["menus"]:
             where, menu = files.follow(place, pointer)
-            elements = [(files.kind(where, part), files.follow(where, part)[1]) for part in menu["elements"]]
+            elements = [_element(files, where, part) for part in menu["elements"]]
             window = ElementTree.SubElement(found, "window", title=menu["title"])
             _add(window, *_tree(files, where, menu["canvas"]), elements)
             for title, script, field in COPIED:
@@ -49,7 +52,20 @@ def windows(files: assets.Files) -> ElementTree.Element:
                     copy = ElementTree.SubElement(window, "copy")
                     _add(copy, *_tree(files, holder, held[field]), [])
                     copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
+    _, speech = next(files.of_class(None, "AC.SpeechManager"))
+    for line in speech["lines"]:
+        if line["textType"] not in SPOKEN:
+            ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
+
+
+def _element(files: assets.Files, where: Any, pointer: assets.Pointer) -> tuple[str, assets.Fields]:
+    """The kind of an element of the engine and its fields, with the name its picture has in the running game."""
+    at, element = files.follow(where, pointer)
+    kind = files.kind(where, pointer)
+    if kind == "MenuGraphic":
+        element["drawn"] = files.name_of(at, element["graphic"]["texture"]) + "_0"
+    return kind, element
 
 
 def _tree(files: assets.Files, where: Any, pointer: assets.Pointer) -> tuple[Tree, set[str]]:
@@ -72,6 +88,11 @@ def _tree(files: assets.Files, where: Any, pointer: assets.Pointer) -> tuple[Tre
 def _add(
     window: ElementTree.Element, tree: Tree, pictures: set[str], elements: list[tuple[str, assets.Fields]]
 ) -> None:
+    for number, name in ((element["linkedUiID"], element["drawn"]) for _, element in elements if "drawn" in element):
+        image = next(scripts["Image"] for _, _, scripts in tree if number in _numbers(scripts))
+        pictures.discard(image["m_Sprite"])
+        pictures.add(name)
+        image["m_Sprite"] = name
     filled = dict(_filled(tree, elements))
     pressed = set(_pressed(elements))
     above = [window]

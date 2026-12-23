@@ -1,14 +1,16 @@
-# What the mod says of its own; all other words come from the game itself.
+# What the mod says besides what stands on the screen.
 # To translate: change what stands after the equals sign, never what stands before it. {0} is a number,
-# and {1} a second one: they are put there. A line that begins with # is not read.
+# and {1} a second one: they are put there. Leave a line with only a number after the equals sign: that is
+# the number of a text of the game itself, which it has in all its languages. A line that begins with #
+# is not read.
 
 # How a thing stands that can be switched on and off, and how a part of a list that can be folded.
-On = on
-Off = off
+On = 10718
+Off = 10719
 Open = open
 Closed = closed
 
-# How far a slider or a bar is.
+# How far a slider is, and a bar.
 Percent = {0} percent
 Of = {0} of {1}
 
@@ -21,20 +23,21 @@ Generals = {0} generals
 Witches = {0} witches
 Hunters = {0} hunters
 Pigeons = {0} pigeons
+Crates = crates
 Page = page {0}
 
 # Windows without a title.
-MainMenu = Main menu
+MainMenu = 10848
 CastleMap = Castle map
 GameMenu = Menu
 
 # Buttons with only a picture.
 Close = close
-Confirm = confirm
-Continue = continue
+Confirm = 10741
+Continue = 17168
 EndWeek = end the week
-Explore = explore
-Invite = invite
+Explore = 10746
+Invite = 10369
 ItemsBefore = items before these
 ItemsAfter = items after these
 More = more
@@ -48,13 +51,13 @@ Sequel = Yes, Your Grace: Snowfall, add to wishlist
 # The flower that ends the week, when it is closed.
 WeekGoesOn = the week cannot end yet
 
-# The rooms on the castle map, which have no name there, and what is marked on it.
-CastleWall = Castle Wall
-Gardens = Gardens
-CouncilChamber = Council Chamber
-ThroneRoom = Throne Room
-Bedchamber = Bedchamber
-Dungeon = Dungeon
+# The rooms on the castle map, which show no name there, and what is marked on it.
+CastleWall = 10734
+Gardens = 10735
+CouncilChamber = 10736
+ThroneRoom = 10737
+Bedchamber = 10738
+Dungeon = 10739
 MustGo = you are needed here
 MayGo = a talk that is up to you
 KingIsHere = you are here
@@ -67,7 +70,7 @@ Castle = castle
 Town = town
 Village = village
 UnknownPlace = question mark
-Rue = rue plant
+Rue = 10640
 House = house
 
 # The allies.
@@ -76,16 +79,17 @@ News = news
 Invited = invited
 Away = away
 Dead = dead
-Hounds = hounds
+Hounds = 8368
 Ally = ally
-Upset = upset
-Details = details
-ArmyBar = army
+NoAlly = can no longer be an ally
+Unknown = unknown
+Details = 10802
+ArmyBar = 10839
 
 # The evidence.
-Phial = phial
-Tooth = tooth
-Letter = letter
+Phial = 10632
+Tooth = 10633
+Letter = 10634
 PhialExpert = first clue of the phial
 PhialSuspects = second clue of the phial
 ToothExpert = first clue of the tooth
@@ -95,8 +99,7 @@ LetterSuspects = second clue of the letter
 Locked = locked
 Unlocked = found
 
-# An answer that was given before, and an entry of the archives that was not read.
-GivenBefore = given before
+# An entry of the archives that was not read.
 New = new
 
 # A task the player wrote down.
@@ -116,15 +119,15 @@ AlsoNewAndUpdated = also a new entry and one updated
 InColour = in colour
 InGrey = in grey
 Eryk = Eryk
-Aurelea = Aurelea
-Asalia = Asalia
+Aurelea = 100
+Asalia = 99
 AsMaya = Asalia and Maya
-Audry = Audry
-Cedani = Cedani
-Ivo = Ivo
-Lorsulia = Lorsulia
-Maya = Maya
-Talys = Talys
+Audry = 2169
+Cedani = 101
+Ivo = 106
+Lorsulia = 98
+Maya = 3931
+Talys = 7019
 
 # Who made the game, shown as pictures.
 NoMoreRobots = No More Robots
@@ -132,7 +135,7 @@ BraveAtNight = Brave At Night
 Fmod = FMOD
 
 # The picture that explains a controller.
-Controller = Controller: the left stick moves the cursor, the left shoulder button makes it fast and the right one slow, A selects, B goes back or cancels
+Controller = Controller: the left stick moves the cursor, the left trigger makes it fast and the right one slow, A selects, B goes back or cancels
 
 # Not said. After these a sentence goes on, though they end in a full stop: those that the game's texts
 # use, in all its languages together. A space between each.

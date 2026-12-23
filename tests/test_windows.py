@@ -11,11 +11,15 @@ import windows
 
 @pytest.fixture(scope="module")
 def found(files: assets.Files) -> dict[str, ElementTree.Element]:
-    return {window.attrib["title"]: window for window in windows.windows(files)}
+    return {window.attrib["title"]: window for window in windows.windows(files).findall("window")}
 
 
 def part(window: ElementTree.Element, name: str) -> ElementTree.Element:
     return next(part for part in window.iter("part") if part.attrib["name"] == name)
+
+
+def pictures(window: ElementTree.Element) -> set[str]:
+    return {picture.attrib["name"] for picture in window.findall("picture")}
 
 
 def test_what_belongs_to_a_control_lies_under_it_in_the_order_of_the_game(
@@ -32,6 +36,8 @@ def test_the_engine_writes_over_what_the_makers_left(found: dict[str, ElementTre
     assert part(found["Preferences"], "Resume")[0].attrib["text"] == "RESUME"  # in the file BUTTON
     assert part(found["Castle Map"], "Gardens")[0].attrib["text"] == ""  # in the file Gardens
     assert part(found["Load"], "Load0")[0].attrib["text"] == ""  # in the file Button
+    assert part(found["Castle Map"], "DungeonIcon").attrib["picture"] == "MapIconBlue_0"  # AC.CursorIconBase names it
+    assert {"MapIconGreen"} == {name for name in pictures(found["Lord Panel"]) if name.startswith("MapIcon")}
     assert part(found["Quest Log"], "PanelTitle").attrib["text"] == "ARCHIVES"
 
 
@@ -41,8 +47,7 @@ def test_what_nobody_can_see_is_none(found: dict[str, ElementTree.Element]) -> N
 
 
 def test_a_window_tells_every_picture_it_can_show_and_how_full_a_bar_is(found: dict[str, ElementTree.Element]) -> None:
-    clues = {picture.attrib["name"] for picture in found["Evidence Table"].findall("picture")}
-    assert {"LockedClue", "UnlockedClue"} <= clues  # the second one a script puts there
+    assert {"LockedClue", "UnlockedClue"} <= pictures(found["Evidence Table"])  # the second one a script puts there
     assert part(found["Weekly Income"], "ArmyCurrent").attrib["share"] == "1.0"
 
 
@@ -63,7 +68,6 @@ def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: asset
         ("QuestLogManager", "newQuestColor"),
         ("LordButtonIcons", "alliedColour"),
         ("LordButtonIcons", "notAvailableColour"),
-        ("AC.MenuDialogList", "alreadyChosenFontColour"),
     }
     there = {windows.hexadecimal(fields[field]) for script, field in held for _, fields in files.of_class(None, script)}
     lines = (Path(__file__).parents[1] / "plugin" / "meanings.txt").read_text(encoding="utf-8").splitlines()

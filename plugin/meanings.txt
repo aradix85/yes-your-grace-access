@@ -2,6 +2,7 @@
 # stands a line for each thing that needs one; under [*] what holds in every window. Names of objects and
 # pictures are those in the game's files; a word is the name of a line in words.txt. A line begins with:
 #   picture NAME = WORD    what this picture says; more words with a comma between them
+#   text TEXT = WORD       what this text means, when it cannot be said as it stands
 #   colour RRGGBB = WORD   what a text in this colour tells
 #   object NAME = WORD     what this object says of itself, beside its text
 #   title NAME             the texts under this object are the title of the window
@@ -14,9 +15,13 @@
 #   row NAME               no control, and yet all in it is said at once
 #   switch NAME = ON, OFF  how it stands, when that is something else than on and off
 #   bar NAME = OTHER       as full as the picture OTHER that lies in it; the last number in it is its end
+#   bar NAME = OTHER, ALL  the same, and its end is how many things lie in ALL
+#   hides NAME = OTHER     lies over other objects as long as it is there; more with a comma between them
+# The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
 
 [*]
+text ??? = Unknown
 picture ClosePaper = Close
 picture IconSmallGold = Gold
 picture IconSmallSupplies = Supplies
@@ -39,7 +44,6 @@ title Label
 title Label
 
 [Conversation]
-colour 6C6C6C = GivenBefore
 nothing Slider
 
 [Subtitles]
@@ -62,6 +66,7 @@ nothing NextTurnButtonInactive
 nothing WitchImage
 nothing HunterImage
 nothing ResourceCover
+hides ResourceCover = Labels, NextTurnButton, NextTurnButtonInactive
 
 [Castle Map]
 called = CastleMap
@@ -71,9 +76,9 @@ object CouncilChamber = CouncilChamber
 object ThroneRoom = ThroneRoom
 object BedChamber = Bedchamber
 object Dungeon = Dungeon
-picture MapIconBlue = MustGo
-picture MapIconGreen = MayGo
-picture MapIconEryk = KingIsHere
+picture MapIconBlue_0 = MustGo
+picture MapIconGreen_0 = MayGo
+picture MapIconEryk_0 = KingIsHere
 mark CastleWallLoc = CastleWall
 mark GardensLoc = Gardens
 mark CouncilChamberLoc = CouncilChamber
@@ -137,7 +142,7 @@ last CloseQuestLogBtn
 title PageName
 of Invite = Name
 colour 46AA77 = Ally
-colour A32F3F = Upset
+colour A32F3F = NoAlly
 picture MapIconGreen = News
 picture InvitedIcon = Invited
 picture AwayIcon = Away
@@ -182,31 +187,31 @@ called = GameMenu
 [Battle GUI]
 object DavernArmy = ArmyOfDavern
 object EnemyArmy = EnemyArmy
-picture RadoviaSymbol = Radovia
-picture AtanaSymbol = Atana
+picture RadoviaSymbol_0 = Radovia
+picture AtanaSymbol_0 = Atana
 
 [End Slides]
 last ContinueButton
 object EndingNumber = Page
-picture ErykEndSlide = Eryk, InColour
-picture ErykEndSlideB&W = Eryk, InGrey
-picture AureleaEndSlide = Aurelea, InColour
-picture AureleaEndSlideB&W = Aurelea, InGrey
-picture AsaliaEndSlide = Asalia, InColour
-picture AsaliaEndSlideB&W = Asalia, InGrey
-picture AsMayaEndSlide = AsMaya, InColour
-picture AudryEndSlide = Audry, InColour
-picture AudryEndSlideB&W = Audry, InGrey
-picture CedaniEndSlide = Cedani, InColour
-picture CedaniEndSlideB&W = Cedani, InGrey
-picture IvoEndSlide = Ivo, InColour
-picture IvoEndSlideB&W = Ivo, InGrey
-picture LorsuliaEndSlide = Lorsulia, InColour
-picture LorsuliaEndSlideB&W = Lorsulia, InGrey
-picture MayaEndSlide = Maya, InColour
-picture MayaEndSlideB&W = Maya, InGrey
-picture TalysEndSlide = Talys, InColour
-picture TalysEndSlideB&W = Talys, InGrey
+picture ErykEndSlide_0 = Eryk, InColour
+picture ErykEndSlideB&W_0 = Eryk, InGrey
+picture AureleaEndSlide_0 = Aurelea, InColour
+picture AureleaEndSlideB&W_0 = Aurelea, InGrey
+picture AsaliaEndSlide_0 = Asalia, InColour
+picture AsaliaEndSlideB&W_0 = Asalia, InGrey
+picture AsMayaEndSlide_0 = AsMaya, InColour
+picture AudryEndSlide_0 = Audry, InColour
+picture AudryEndSlideB&W_0 = Audry, InGrey
+picture CedaniEndSlide_0 = Cedani, InColour
+picture CedaniEndSlideB&W_0 = Cedani, InGrey
+picture IvoEndSlide_0 = Ivo, InColour
+picture IvoEndSlideB&W_0 = Ivo, InGrey
+picture LorsuliaEndSlide_0 = Lorsulia, InColour
+picture LorsuliaEndSlideB&W_0 = Lorsulia, InGrey
+picture MayaEndSlide_0 = Maya, InColour
+picture MayaEndSlideB&W_0 = Maya, InGrey
+picture TalysEndSlide_0 = Talys, InColour
+picture TalysEndSlideB&W_0 = Talys, InGrey
 
 [Notification Panel]
 row NotificationImage
@@ -239,8 +244,12 @@ label AgentParent = UpgradesText
 object ArmyBar = ArmyBar
 bar ArmyBar = ArmyCurrent
 row Transfer(Clone)
+picture GeneralSend = Away
+picture WitchSend = Away
+picture HunterSend = Away
 label SuppliesBar = ArmyUpkeepText
-bar SuppliesBar = SuppliesCurrent
+bar SuppliesBar = SuppliesCurrent, CrateIcons
+object CrateIcons = Crates
 picture AddBtn = More
 picture MinusBtn = Less
 
