@@ -16,6 +16,7 @@ namespace YesYourGraceAccess.Tests
         [InlineData("Quotes and brackets that close", "She said: \"Dry.\" (It was.) True.", "She said: \"Dry.\"|(It was.)|True.")]
         [InlineData("Spanish", "¡Agua! ¿Dónde? Aquí.", "¡Agua!|¿Dónde?|Aquí.")]
         [InlineData("Without spaces", "井戸が涸れた。「水を！」助けて", "井戸が涸れた。|「水を！」|助けて")]
+        [InlineData("Without spaces, several marks", "水！？ない。", "水！？|ない。")]
         [InlineData("Nothing", "", "")]
         public void A_text_is_cut_into_its_sentences(string what, string text, string sentences)
         {

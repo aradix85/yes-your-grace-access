@@ -11,5 +11,9 @@ T:UnityEngine.WaitForSeconds;No clock: the game says itself when something happe
 T:UnityEngine.WaitForSecondsRealtime;No clock: the game says itself when something happens
 M:UnityEngine.MonoBehaviour.Invoke(System.String,System.Single);No clock: the game says itself when something happens
 M:UnityEngine.MonoBehaviour.InvokeRepeating(System.String,System.Single,System.Single);No clock: the game says itself when something happens
+M:UnityEngine.MonoBehaviour.StartCoroutine(System.String);No waiting: the game says itself when something happens
+M:UnityEngine.MonoBehaviour.StartCoroutine(System.String,System.Object);No waiting: the game says itself when something happens
+M:UnityEngine.MonoBehaviour.StartCoroutine(System.Collections.IEnumerator);No waiting: the game says itself when something happens
 T:AC.GlobalVariables;A variable goes by a number from inside the game: read what the screen shows
+T:AC.GVar;A variable goes by a number from inside the game: read what the screen shows
 T:AC.LocalVariables;A variable goes by a number from inside the game: read what the screen shows
