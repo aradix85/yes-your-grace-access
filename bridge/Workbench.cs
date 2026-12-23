@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using AC;
 using HarmonyLib;
@@ -61,10 +62,11 @@ namespace YesYourGraceBridge
             ["seconds"] = Math.Round(Time.realtimeSinceStartup), ["silent"] = Trial.Silent,
         };
 
-        // A library compiled on the session's side, tools\snippet.py.
-        private static object? Run(string path)
+        // A library compiled on the session's side, tools\snippet.py; what stands after the first | is for its code.
+        private static object? Run(string words)
         {
-            return Assembly.Load(File.ReadAllBytes(path)).GetType("Snippet").GetMethod("Run").Invoke(null, null);
+            string[] parts = words.Split(new[] { '|' }, 2);
+            return Assembly.Load(File.ReadAllBytes(parts[0])).GetType("Snippet").GetMethod("Run").Invoke(null, new object[] { parts.Last() });
         }
 
         private static object Quit(string _)

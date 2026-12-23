@@ -1,7 +1,7 @@
 r"""What the screen shows beside what the layer says of it, per window, in the running game.
 
     python tools\compare.py              the windows that are open now
-    python tools\compare.py tour         every window of the game, opened one after another and closed again
+    python tools\compare.py tour         every window of the game, one after another, with the others closed
     python tools\compare.py tour Map     only the windows with Map in their name
 
 A line begins with what is the matter:
@@ -13,21 +13,28 @@ A line begins with what is the matter:
     twice         an item that is there more than once with the same words
     picture       a picture that belongs to no control, so nothing says it; most are decoration, and
                   which mean something is for the reader to judge
+    told          on a tour: so many times it was said by itself as it opened, its title with its first item or
+                  the whole of a message, where that should be once; or not at all, when it lies beside the
+                  room or has nothing to press
+    cut off       on a tour: so many times something was cut off, though no key was pressed
+
+On a tour what was said by itself stands under the list, whichever window it came from. The game explains some
+windows in a message when they open for the first time, and that can come over them before they are said.
 
 Clean is not proof: a text can be said in the wrong place or at the wrong moment.
 """
 
 import io
-import json
 import re
 import sys
-import time
 from collections import Counter
 from typing import Any
 
 import bridge
+import snippet
 
 Part = dict[str, Any]
+Read = dict[str, Any]  # a window as the layer reads it
 NUMBER = r"[-+]?\d[\d.,/]*"
 
 
@@ -68,45 +75,63 @@ def differences(parts: list[Part], title: str, items: list[str], ours: re.Patter
     return found
 
 
-def report(name: str, parts: list[Part], title: str, items: list[str], ours: re.Pattern[str]) -> str:
-    said = "".join(f"\n    {item}" for item in items)
-    return "\n  ".join([f"{name}: {title}, {len(items)} items", *differences(parts, title, items, ours)]) + said
+def told(read: Read, log: list[bridge.Entry]) -> list[str]:
+    """What went wrong in saying a window as it opened."""
+
+    def letters(text: str) -> str:
+        return re.sub(r"\W", "", text)
+
+    opening = letters(read["title"] + "".join(read["items"] if read["whole"] else read["items"][:1]))
+    times = sum(letters(text) == opening for _, _, kind, text in log if kind == "say")
+    cut = sum(kind == "cancel" for _, _, kind, _ in log)
+    return [f"told: {times}"] * (times != int(read["speaks"])) + [f"cut off: {cut}"] * (cut > 0)
+
+
+def report(parts: list[Part], read: Read, ours: re.Pattern[str]) -> str:
+    items = read["items"]
+    faults = [f"  {fault}" for fault in differences(parts, read["title"], items, ours)]
+    return "\n".join(
+        [f"{read['window']}: {read['title']}, {len(items)} items", *faults, *(f"    {item}" for item in items)]
+    )
 
 
 def open_now() -> str:
     """Every open window that both sides know."""
     ours = own(bridge.query("words"))
     drawn = {window["window"]: window["parts"] for window in bridge.query("drawn")}
-    return "\n".join(
-        report(read["window"], drawn[read["window"]], read["title"], read["items"], ours)
-        for read in bridge.query("lists")
-    )
+    return "\n".join(report(drawn[read["window"]], read, ours) for read in bridge.query("lists"))
 
 
-OPEN = """
-var menu = PlayerMenus.GetMenuWithName(NAME);
-var toggle = PlayerMenus.GetElementWithName("Resource Panel", BUTTON) as MenuToggle;
+# One library for all windows, since compiling takes longer than all the rest. It ends the scripts that run and closes
+# what is open, and opens the next window as its button does, or else directly.
+TURN = """
+string[] names = argument.Split('|');
+KickStarter.actionListManager.KillAllLists();
+foreach (Menu open in PlayerMenus.GetMenus(true).Where(menu => menu.IsEnabled()).ToList()) open.TurnOff(false);
+GlobalVariables.SetIntegerValue(48, 0);  // textPromptCheck: a message closed in this way would answer the next one too
+KickStarter.actionListManager.SetCorrectGameState();
+MenuToggle toggle = PlayerMenus.GetElementWithName("Resource Panel", names[1]) as MenuToggle;
 if (toggle != null && toggle.actionListOnClick != null) AdvGame.RunActionListAsset(toggle.actionListOnClick);
-else menu.TurnOn(false);
+else PlayerMenus.GetMenuWithName(names[0]).TurnOn(false);
 """
 BUTTONS = {"Quest Log": "Archives", "Map": "Map", "Lord Panel": "Allies", "Preferences": "Options"}
 TITLES = "PlayerMenus.GetMenus(true).Where(m => m.menuSource != MenuSource.AdventureCreator).Select(m => m.title)"
 
 
 def tour(name: str) -> None:
-    """Open each window as its button does, or else directly, and lay both sides beside each other."""
+    """Every window by itself, with both sides beside each other. The last one stays open."""
     ours = own(bridge.query("words"))
-    for title in bridge.do("eval", TITLES)["result"]:
-        if name not in title:
-            continue
-        names = OPEN.replace("NAME", json.dumps(title)).replace("BUTTON", json.dumps(BUTTONS.get(title, "")))
-        bridge.do("eval", names)
-        time.sleep(1.2)
+    titles = [title for title in bridge.do("eval", TITLES)["result"] if name in title]
+    turn = snippet.compile_code(TURN)
+    for title in titles:
+        log = bridge.follow(bridge.do("run", f"{turn}|{title}|{BUTTONS.get(title, '')}")["cursor"])
         drawn: list[Part] = next((window["parts"] for window in bridge.query("drawn") if window["window"] == title), [])
-        nothing: dict[str, Any] = {"title": "", "items": []}
-        read = next((window for window in bridge.query("lists") if window["window"] == title), nothing)
-        print(report(title, drawn, read["title"], read["items"], ours), flush=True)
-        bridge.do("eval", f"PlayerMenus.GetMenuWithName({json.dumps(title)}).TurnOff();")
+        read: Read | None = next((window for window in bridge.query("lists") if window["window"] == title), None)
+        if read is None:
+            print(f"{title}: closed itself again", flush=True)
+            continue
+        said = [f"    said: {text}" for _, _, kind, text in log if kind == "say"]
+        print("\n".join([report(drawn, read, ours), *(f"  {fault}" for fault in told(read, log)), *said]), flush=True)
 
 
 def main(words: list[str]) -> None:

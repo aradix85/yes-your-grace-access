@@ -103,10 +103,15 @@ def wait_for(name: str, since: int, timeout_s: float = 30, detail: str = "") -> 
     return None
 
 
-def play(key: str, quiet_s: float = 0.8, timeout_s: float = 20) -> list[Entry]:
-    """Press one key and return everything the log gained, once it has been quiet for quiet_s seconds."""
+def play(key: str, quiet_s: float = 0.8) -> list[Entry]:
+    """Press one key and return everything that followed."""
     since = cursor()
     do("press", key)
+    return follow(since, quiet_s)
+
+
+def follow(since: int, quiet_s: float = 0.8, timeout_s: float = 20) -> list[Entry]:
+    """Everything the log gained after `since`, once it has been quiet for quiet_s seconds."""
     deadline, seen, changed = time.time() + timeout_s, since, time.time()
     while time.time() < deadline and time.time() - changed < quiet_s:
         time.sleep(0.05)

@@ -14,6 +14,7 @@ namespace YesYourGraceAccess
         private Item? said;
         private string? told;  // a message as a whole
         private bool awaits;
+        private string? shown;  // the title and all the words at the frame before, as long as it is new
 
         public Place(Window window)
         {
@@ -22,6 +23,9 @@ namespace YesYourGraceAccess
         }
 
         public Window Window { get; private set; }
+
+        // Nothing of it was said yet, so there is nothing a key can do with it.
+        public bool IsNew { get; private set; } = true;
 
         private string Whole => string.Join("\n", Window.Items.Select(item => item.Text).ToArray());
 
@@ -33,6 +37,7 @@ namespace YesYourGraceAccess
         // An item that has gone stays the place until the next key, since it may be back by then.
         public void Read(Window window)
         {
+            if (window == Window) return;
             Item[] came = window.Items.Except(Window.Items).ToArray();
             Item? there = stand.In(window.Items), to = window.Items.Find(stand.Item.Equals);
             Window = window;
@@ -50,6 +55,16 @@ namespace YesYourGraceAccess
             }
 
             if (to != null) StandAt(to);
+        }
+
+        // What is said by itself as the window opens, once: its title, and what has to be heard before Enter. The
+        // game goes on filling a window in the frame after it opens, so not before it shows the same twice in a row.
+        public string? Opening()
+        {
+            string now = Window.Title + Whole;
+            IsNew = now != shown;
+            shown = now;
+            return IsNew ? null : Sentences.Join(new[] { Window.Title }.Concat(Here().Select(item => item.Text)));
         }
 
         // The list was away: what stands in it has to be heard again.

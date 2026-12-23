@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+import compare
 import snippet
 
 
@@ -18,6 +19,7 @@ def test_a_measuring_point_shows_the_arguments_unless_told_otherwise() -> None:
 
 
 def test_it_compiles_against_the_game_and_reports_a_mistake() -> None:
-    assert Path(snippet.compile_code("KickStarter.player.name")).is_file()
+    assert Path(snippet.compile_code("KickStarter.player.name + argument")).is_file()
+    assert Path(snippet.compile_code(compare.TURN)).is_file()
     with pytest.raises(RuntimeError, match="CS0103"):
         snippet.compile_code("NoSuchThing")

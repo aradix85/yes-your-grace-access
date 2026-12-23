@@ -18,12 +18,13 @@ USING = ("System", "System.Linq", "System.Collections.Generic", "UnityEngine", "
 
 
 def source(code: str) -> str:
-    """An expression is returned; code with a statement in it returns what it says itself."""
+    """An expression is returned; code with a statement in it returns what it says itself. A library that is carried
+    out more than once gets each time another `argument`: "library|argument" to the bridge."""
     body = f"{code}\nreturn null;" if ";" in code else f"return {code};"
     using = "".join(f"using {name};\n" for name in USING)
     return (
         f"{using}using Object = UnityEngine.Object;\n"
-        f"public static class Snippet {{ public static object Run() {{\n#line 1\n{body}\n}} }}\n"
+        f"public static class Snippet {{ public static object Run(string argument) {{\n#line 1\n{body}\n}} }}\n"
     )
 
 
@@ -42,7 +43,8 @@ def _compiler() -> Path:
 
 
 def compile_code(code: str) -> str:
-    """The path of the compiled library; RuntimeError with the compiler's messages when it does not compile."""
+    """The path of the compiled library, which is there until the next one is compiled; RuntimeError with the compiler's
+    messages when it does not compile."""
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
     # The runtime tells libraries apart by name, so every one gets its own.

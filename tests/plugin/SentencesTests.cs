@@ -23,5 +23,16 @@ namespace YesYourGraceAccess.Tests
         {
             Assert.True(sentences == string.Join("|", Sentences.Cut(text, new[] { "Mr." })), what);
         }
+
+        [Theory]
+        [InlineData("MAP|Grevno, castle", "MAP. Grevno, castle")]
+        [InlineData("Dear king,|Help!|Yours|(all of us)|Continue", "Dear king, Help! Yours. (all of us). Continue")]
+        [InlineData("\"Help!\"|「水。」|Wait…|100%|Go", "\"Help!\" 「水。」 Wait… 100%. Go")]
+        [InlineData("|Throne|", "Throne")]
+        [InlineData("", "")]
+        public void Texts_are_joined_to_one_that_pauses_between_them(string texts, string joined)
+        {
+            Assert.Equal(joined, Sentences.Join(texts.Split('|')));
+        }
     }
 }

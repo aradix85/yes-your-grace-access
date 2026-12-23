@@ -28,7 +28,9 @@ namespace YesYourGraceAccess
         {
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             attention.Look(null, windows.Read());
-            if (attention.Front is Place place && keys.Walk(place) is Item item) nvda.Replace(item.Text);
+            if (attention.Front is not Place place) return;
+            if (!place.IsNew && keys.Walk(place) is Item item) nvda.Replace(item.Text);
+            if (place.IsNew && place.Opening() is string opening) nvda.Queue(opening);
         }
 
         private string Beside(string file)

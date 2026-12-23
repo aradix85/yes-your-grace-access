@@ -1,5 +1,4 @@
 // The place in one list, on small windows made here; between two readings a thing is known by its name.
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -148,6 +147,45 @@ namespace YesYourGraceAccess.Tests
             place.Read(Letter("Too late."));
             Assert.Null(place.Press());
             Assert.Equal(new[] { "Too late.", "Continue" }, Texts(place.Here()));
+        }
+
+        [Fact]
+        public void A_window_that_opens_says_its_title_and_first_item_once_and_Enter_presses_that()
+        {
+            var place = new Place(Titled("MAP", "Grevno", "Sevno"));
+            Assert.Null(place.Opening());
+            place.Read(Titled("MAP", "Grevno", "Sevno"));
+            Assert.True(place.IsNew);
+            Assert.Equal("MAP. Grevno", place.Opening());
+            Assert.Equal("Grevno", place.Press()?.Text);
+            place.Read(Titled("MAP", "Sevno"));
+            place.Leave();
+            Assert.False(place.IsNew);
+        }
+
+        [Fact]
+        public void A_message_that_opens_is_said_whole_and_Enter_answers_it()
+        {
+            var place = new Place(Of(Text("Dear king,\nThe well is dry. Help"), Control("Continue")));
+            place.Opening();
+            Assert.Equal("Dear king, The well is dry. Help. Continue", place.Opening());
+            Assert.Equal("Continue", place.Press()?.Text);
+        }
+
+        // The list of resolutions is filled in the frame after the options open, and the number of the week stands
+        // in a title.
+        [Fact]
+        public void A_window_the_game_is_still_filling_is_said_when_it_stands_still()
+        {
+            Window[] frames = { Titled("WEEK", "Option A", "Back"), Titled("WEEK 5", "Option A", "Back"), Titled("WEEK 5", "1280 x 720", "Back"), Titled("WEEK 5", "1280 x 720", "Pay") };
+            var place = new Place(frames[0]);
+            foreach (Window frame in frames)
+            {
+                place.Read(frame);
+                Assert.Null(place.Opening());
+            }
+
+            Assert.Equal("WEEK 5. 1280 x 720", place.Opening());
         }
 
         [Fact]
@@ -317,7 +355,12 @@ namespace YesYourGraceAccess.Tests
         {
             var root = new Part();
             root.Parts.AddRange(parts);
-            return new Window(root, new Meanings(Array.Empty<string>(), ""), words);
+            return new Window(root, new Meanings(new[] { "[*]", "title Title" }, ""), words);
+        }
+
+        private static Window Titled(string title, params string[] controls)
+        {
+            return Of(new[] { new Part { Name = "Title", Text = title } }.Concat(controls.Select(name => Control(name))).ToArray());
         }
 
         private static Part Control(string name, string? text = null)

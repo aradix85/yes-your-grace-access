@@ -27,7 +27,8 @@ namespace YesYourGraceBridge
         }
 
         // Every open window as the layer reads it, by the name it has in the game. The one in front is marked, and
-        // in it the item where the player stands.
+        // in it the item where the player stands; `speaks` is whether it says itself as it opens, and `whole` whether
+        // it does so to the end.
         public static object Lists(string _)
         {
             Dictionary<int, string> names = windows!.Field("opened").GetValue<Dictionary<Menu, int>>().ToDictionary(menu => menu.Value, menu => menu.Key.title);
@@ -45,6 +46,7 @@ namespace YesYourGraceBridge
                 return new Dictionary<string, object?>
                 {
                     ["window"] = names[opened], ["front"] = opened == front, ["title"] = window.Property("Title").GetValue(),
+                    ["speaks"] = window.Property("HasControl").GetValue<bool>() && !window.Property("IsBeside").GetValue<bool>(), ["whole"] = window.Property("IsMessage").GetValue(),
                     ["items"] = window.Property("Items").GetValue<IEnumerable>().Cast<object>().Select(item => (opened == front && item.Equals(at) ? "> " : "") + Traverse.Create(item).Property("Text").GetValue()).ToList(),
                 };
             }).ToList();

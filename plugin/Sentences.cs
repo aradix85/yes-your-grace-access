@@ -1,13 +1,14 @@
-// A text cut into its sentences. Three dots are a hesitation and not an end, and neither is a mark with
+// A text cut into its sentences, and texts joined to one. Three dots are a hesitation and not an end, and neither is a mark with
 // a small letter after it, nor an abbreviation; a new line always is one. Chinese and Japanese put no
 // space after a sentence.
 using System.Collections.Generic;
+using System.Linq;
 
 namespace YesYourGraceAccess
 {
     internal static class Sentences
     {
-        private const string Ends = ".!?", EndsWithoutSpace = "。！？", Closing = "\"'”’»)]」』）";
+        private const string Ends = ".!?", EndsWithoutSpace = "。！？", Pauses = ",;:…-–—，、；：", Closing = "\"'”’»)]」』）";
 
         public static List<string> Cut(string text, ICollection<string> abbreviations)
         {
@@ -25,12 +26,31 @@ namespace YesYourGraceAccess
             return sentences;
         }
 
+        // To be said as one text: where one ends without a mark that pauses, a full stop comes before the next. Empty
+        // ones are left out.
+        public static string Join(IEnumerable<string> texts)
+        {
+            string[] all = texts.Where(text => text.Length > 0).ToArray();
+            return string.Join(" ", all.Select((text, at) => at == all.Length - 1 || IsPaused(text) ? text : text + ".").ToArray());
+        }
+
+        private static bool IsPaused(string text)
+        {
+            return (Ends + EndsWithoutSpace + Pauses).IndexOf(text[Mark(text, text.Length - 1)]) >= 0;
+        }
+
+        // The place of the mark that stands before the quotes and brackets that close it.
+        private static int Mark(string text, int at)
+        {
+            while (at > 0 && Closing.IndexOf(text[at]) >= 0) at--;
+            return at;
+        }
+
         // Whether a sentence ends with the character at that place, the quotes and brackets that close it included.
         private static bool IsEnd(string text, int at)
         {
             if (text[at] == '\n') return true;
-            int mark = at;
-            while (mark > 0 && Closing.IndexOf(text[mark]) >= 0) mark--;
+            int mark = Mark(text, at);
             if (EndsWithoutSpace.IndexOf(text[mark]) >= 0) return (EndsWithoutSpace + Closing).IndexOf(text[at + 1]) < 0;
             bool hesitates = text[mark] == '.' && mark > 0 && text[mark - 1] == '.';
             if (hesitates || Ends.IndexOf(text[mark]) < 0 || !char.IsWhiteSpace(text[at + 1])) return false;
