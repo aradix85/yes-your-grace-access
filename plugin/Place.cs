@@ -17,7 +17,7 @@ namespace YesYourGraceAccess
         private List<Item> offered = new();  // the list in which that was pressed
         private Window? known;  // as it was last told, but for what covered it for a while
         private string? told, shown;  // all its words when it was last told, and at the frame before
-        private bool isBack;  // a room that was away, of which nothing was told since
+        private bool isBack;  // the room, or what lies beside it, was away, and nothing was told of it since
 
         public Place(Window window)
         {
@@ -58,22 +58,29 @@ namespace YesYourGraceAccess
             bool rests = Window.AllText == shown;
             shown = Window.AllText;
             if (!rests) return string.Empty;
-            told = shown;
             string text = Sentences.Join(known == null ? Opening(news) : Changes(known));
-            if (known == null || !Window.IsCovered) known = Window;
-            pressed = null;
-            isBack = false;
+            SetKnown();
             return text;
         }
 
-        // The list was away: what stands in it has to be heard again. A room says by itself where one stands when it is back,
-        // or it would be silent after the last line of a talk, and nobody would know that the king is free.
+        // The player comes here by a key, and where one stands is the answer to that. What changed in the room meanwhile is
+        // told after it; beside the room that are numbers and what is carried, of which the change is news of its own.
+        public Item Arrive()
+        {
+            if (Window.IsBeside) SetKnown();
+            isBack = false;
+            return Say(At);
+        }
+
+        // The list was away: what stands in it has to be heard again. The room and what lies beside it say by themselves where
+        // one stands when they are back, or it would be silent after the last line of a talk, and nobody would know that the
+        // king is free.
         public void Leave()
         {
             said = null;
             heard = null;
             shown = null;
-            isBack = Window.IsRoom;
+            isBack = Window.Stays;
         }
 
         // Another list came before this one: nothing more is brought here by the last key.
@@ -114,6 +121,14 @@ namespace YesYourGraceAccess
             offered = Window.Items;
             shown = null;
             return at;
+        }
+
+        private void SetKnown()
+        {
+            told = Window.AllText;
+            if (known == null || !Window.IsCovered) known = Window;
+            pressed = null;
+            isBack = false;
         }
 
         // A message can be answered then and a first item pressed; a text of more sentences is gone through from its first.

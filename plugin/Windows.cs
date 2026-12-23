@@ -40,6 +40,7 @@ namespace YesYourGraceAccess
         {
             if (Shown.Read(menu.RuntimeCanvas.transform) is not Part root) return null;
             if (menu.appearType == AppearType.DuringConversation) talk.StandAbove(root);
+            Name(menu, root);
             long fingerprint = root.Fingerprint();
             if (before.Find(one => one.Opened == opened[menu] && one.Fingerprint == fingerprint) is not Window window)
             {
@@ -49,6 +50,19 @@ namespace YesYourGraceAccess
 
             window.TakesClick = menu.IsClickable();
             return window;
+        }
+
+        // What has a name only under the pointer of the mouse: a room on the castle map, and what is carried.
+        private static void Name(Menu menu, Part root)
+        {
+            foreach (MenuElement element in menu.elements)
+            {
+                for (int slot = 0; slot < element.GetNumSlots(); slot++)
+                {
+                    string name = element.GetHotspotLabelOverride(slot, Options.GetLanguage());
+                    if (name.Length > 0 && root.Of(element.GetObjectToSelect(slot)) is Part named) named.Text = name;
+                }
+            }
         }
     }
 }

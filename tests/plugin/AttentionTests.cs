@@ -274,19 +274,46 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void Paging_through_what_is_carried_stays_on_the_arrow()
+        public void Paging_through_what_is_carried_says_what_comes_and_stays_on_the_arrow()
         {
+            void Carried(int first, params string[] gone) => played["Resource Panel"] = root =>
+            {
+                GameWindow.Remove(root, gone.Concat(new[] { "ResourceCover" }).ToArray());
+                for (int slot = 0; slot < 8; slot++) root.Named("Slot " + (slot + 1)).Text = "item " + (char)('a' + first + slot);
+            };
             Open("Resource Panel");
-            played["Resource Panel"] = root => GameWindow.Remove(root, "ResourceCover", "ShigtLeft");
+            Carried(0, "ShigtLeft");
             Look();
             attention.Aside();
             Told();
             attention.Front!.To(attention.Front.Window.Items.FindIndex(item => item.Part.Name == "ShigtRight"));
             attention.Front.Press();
-            played["Resource Panel"] = root => GameWindow.Remove(root, "ResourceCover");
+            Carried(1);
             Look();
-            Told();
+            Assert.Equal("item i", Told());
             Assert.Equal("ShigtRight", attention.Front.Press()?.Part.Name);
+        }
+
+        [Fact]
+        public void After_the_only_thing_that_was_carried_one_does_not_stand_on_the_end_of_the_week()
+        {
+            void Carried(params string[] gone) => played["Resource Panel"] = root =>
+            {
+                GameWindow.Remove(root, gone.Concat(new[] { "ResourceCover", "NextTurnButtonInactive", "ShigtLeft", "ShigtRight", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6", "Slot 7", "Slot 8" }).ToArray());
+                root.Named("Inventory").Parts.ForEach(slot => slot.Text = "Crown");
+            };
+            Open("Resource Panel");
+            Carried();
+            Look();
+            attention.Aside()!.Arrive();
+            List<Item> items = attention.Front!.Window.Items;
+            Assert.Equal("end the week", items.Last().Text);
+            attention.Front.To(items.FindIndex(item => item.Text == "Crown"));
+            attention.Front.Press();
+            Look(true);
+            Carried("Slot 1");
+            Look();
+            Assert.Equal("ARCHIVES", Told());
         }
 
         [Fact]
@@ -307,7 +334,7 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void From_a_room_with_nothing_to_press_one_goes_aside_and_a_room_that_is_empty_for_a_while_keeps_its_place()
+        public void From_a_room_with_nothing_to_press_one_goes_aside_and_not_back_to_it_and_a_room_that_is_empty_for_a_while_keeps_its_place()
         {
             Open("Resource Panel, Tasks Panel");
             Look();
@@ -316,7 +343,7 @@ namespace YesYourGraceAccess.Tests
             room = Array.Empty<string>();
             Look();
             Assert.Null(attention.Front);
-            foreach (string? title in new[] { "Resource Panel", "Tasks Panel", null })
+            foreach (string title in new[] { "Resource Panel", "Tasks Panel", "Resource Panel" })
             {
                 attention.Aside();
                 Look();
@@ -325,6 +352,8 @@ namespace YesYourGraceAccess.Tests
 
             room = full;
             Look();
+            attention.Aside();
+            attention.Aside();
             Assert.Equal(new[] { "Throne" }, Here());
         }
 

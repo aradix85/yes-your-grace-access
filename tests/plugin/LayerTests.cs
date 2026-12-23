@@ -563,6 +563,157 @@ namespace YesYourGraceAccess.Tests
             Assert.Empty(heard);
         }
 
+        [Fact]
+        public void Tab_goes_to_what_lies_beside_the_room_and_back_and_says_where_one_stands_there()
+        {
+            var beside = new List<Window> { Beside(1, Text("Week: 1"), Button("ARCHIVES")), Beside(2, Button("tasks")) };
+            Enter(true, "Audry", "Throne");
+            for (int time = 0; time < 5; time++) Frame(beside);
+            foreach (Key key in new[] { Key.Down, Key.Aside, Key.Down, Key.Aside, Key.Aside, Key.Aside, Key.Press }) Frame(beside, key);
+            Assert.Equal(new[] { "Throne", "Week: 1", "ARCHIVES", "tasks", "Throne", "ARCHIVES", "Press ARCHIVES" }, heard.Skip(1).Where(one => one != "cut"));
+            Done();
+            heard.Clear();
+            for (int time = 0; time < 50; time++) Frame(beside);
+            Assert.Empty(heard);
+        }
+
+        // As the Archives do, that open from there in a scene of their own.
+        [Fact]
+        public void When_a_window_that_was_opened_beside_the_room_closes_one_hears_that_one_is_back_there()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("ARCHIVES")), behind = Beside(1, Text("Week: 1"), Button("ARCHIVES"));
+            behind.TakesClick = false;
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.Aside, Key.Down, Key.Press }) Frames(1, panel, key);
+            Enter(false, "Audry", "Throne");
+            Frames(5, behind);
+            Enter(true, "Audry", "Throne");
+            var both = new List<Window> { panel, Of(2, Button("Close")) };
+            for (int time = 0; time < 5; time++) Frame(both);
+            Assert.Equal("Close", heard.Last());
+            heard.Clear();
+            Frame(both, Key.Aside);
+            Assert.Empty(heard);
+            Done();
+            Frames(20, panel);
+            Assert.Equal(new[] { "ARCHIVES" }, heard);
+        }
+
+        // The game lets it be clicked in the frames before the answers are there and after they have gone.
+        [Fact]
+        public void What_lies_beside_the_room_says_nothing_and_takes_no_key_as_long_as_the_king_is_not_free()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("Crown"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.Aside, Key.Down }) Frames(1, panel, key);
+            Done();
+            heard.Clear();
+            Enter(false, "Audry", "Throne");
+            Frames(20, panel);
+            foreach (Key key in new[] { Key.Press, Key.Down, Key.Aside }) Frames(1, panel, key);
+            Assert.Empty(heard);
+            Enter(true, "Audry", "Throne");
+            Frames(20, panel);
+            Assert.Equal(new[] { "Crown" }, heard);
+        }
+
+        [Fact]
+        public void Tab_does_nothing_in_a_scene_or_without_anything_beside_the_room_and_only_cuts_off_before_the_room_was_told()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("ARCHIVES")), behind = Beside(1, Button("ARCHIVES"));
+            behind.TakesClick = false;
+            Enter(false, "Audry", "Throne");
+            Frames(5, behind, Key.Aside);
+            Assert.Empty(heard);
+            Enter(true, "Audry", "Throne");
+            Frames(1, panel, Key.Aside);
+            Frames(5, panel);
+            Assert.Equal(new[] { "cut", "Throne Room. Audry" }, heard);
+            heard.Clear();
+            Frames(5, Key.Aside);
+            Assert.Empty(heard);
+        }
+
+        [Fact]
+        public void What_waits_comes_after_the_answer_to_Tab()
+        {
+            Window side = Of(2, Text("Gold minus 5")), panel = Beside(1, Text("Week: 1"), Button("ARCHIVES"));
+            var both = new List<Window> { panel, side };
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            for (int time = 0; time < 5; time++) Frame(both);
+            Frame(both, Key.Aside);
+            Assert.Equal(new[] { "Throne Room. Audry", "cut", "Week: 1" }, heard);
+            Told(both, "Gold minus 5");
+        }
+
+        // A scene that began from there can seat him.
+        [Fact]
+        public void What_changed_in_the_room_while_one_was_beside_it_comes_after_the_answer_to_Tab()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("Crown"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            Frames(1, panel, Key.Aside);
+            sits = true;
+            Enter(true, "Audry", "Throne");
+            Frames(20, panel);
+            Done();
+            Frames(1, panel, Key.Aside);
+            Assert.Equal("Audry", heard.Last());
+            Told(new List<Window> { panel }, "Throne, sitting");
+        }
+
+        // The game tells of those by a message.
+        [Fact]
+        public void The_numbers_that_changed_beside_the_room_meanwhile_are_not_told_as_one_comes_there()
+        {
+            Window Panel(int gold) => Beside(1, Text("Week: 1"), new Part { Thing = "gold", Text = gold + " gold" }, Button("ARCHIVES"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, Panel(20));
+            foreach (Key key in new[] { Key.Aside, Key.Aside }) Frames(1, Panel(20), key);
+            Frames(1, Panel(15), Key.Aside);
+            Assert.Equal("Week: 1", heard.Last());
+            Done();
+            heard.Clear();
+            Frames(20, Panel(15));
+            Assert.Empty(heard);
+        }
+
+        // With one button left between its numbers it is no message, which Enter would answer from any of them.
+        [Fact]
+        public void What_lies_beside_the_room_is_no_message()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("OPTIONS"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.Aside, Key.Press, Key.Down, Key.Press }) Frames(1, panel, key);
+            Assert.Equal(new[] { "Week: 1", "OPTIONS", "Press OPTIONS" }, heard.Skip(1).Where(one => one != "cut"));
+        }
+
+        // Escape opens the menu of the game as well.
+        [Fact]
+        public void A_task_given_up_with_Escape_is_where_one_stands_when_the_menu_is_closed_again()
+        {
+            Window Task(bool types) => Beside(1, Button("tasks"), new Part { Thing = "field", Text = types ? "" : "Enter text...", Role = Role.Field, IsOn = types }, Button("delete"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, Task(false));
+            foreach (Key key in new[] { Key.Aside, Key.Down, Key.Press }) Frames(1, Task(false), key);
+            Frames(3, Task(true));
+            Assert.Equal("typing", heard.Last());
+            Done();
+            var menu = new List<Window> { Task(false), Of(2, Button("Resume"), Button("Save")) };
+            for (int time = 0; time < 20; time++) Frame(menu);
+            Assert.Equal("Resume", heard.Last());
+            Done();
+            Frames(20, Task(false));
+            Assert.Equal("Enter text...", heard.Last());
+            Frames(1, Task(false), Key.Press);
+            Assert.Equal("Press Enter text...", heard.Last());
+        }
+
         // That it comes as soon as NVDA is done, and nothing else with it.
         private void Told(List<Window> open, string text)
         {
@@ -651,6 +802,13 @@ namespace YesYourGraceAccess.Tests
             var root = new Part();
             root.Parts.AddRange(parts);
             return Whole(opened, root);
+        }
+
+        private static Window Beside(int opened, params Part[] parts)
+        {
+            var root = new Part();
+            root.Parts.AddRange(parts);
+            return new Window(root, new Meanings(new[] { "[Beside]", "beside" }, "Beside"), words) { Opened = opened, TakesClick = true };
         }
 
         private static Window Whole(int opened, Part root)

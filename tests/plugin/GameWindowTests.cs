@@ -30,11 +30,11 @@ namespace YesYourGraceAccess.Tests
 
         // Of 417 controls that do something, in all windows.
         [Fact]
-        public void Without_our_files_180_controls_have_a_name()
+        public void Without_our_files_186_controls_have_a_name()
         {
             List<Item> controls = GameWindow.All.SelectMany(window =>
                 new Window(window.Root, new Meanings(Array.Empty<string>(), window.Title), silent).Items.Where(item => item.Part.IsControl && !window.Idle.Contains(item.Part.Name))).ToList();
-            Assert.Equal((417, 180), (controls.Count, controls.Count(IsNamed)));
+            Assert.Equal((417, 186), (controls.Count, controls.Count(IsNamed)));
         }
 
         // Those without a name get it while the game is played: saved games, answers, the list of resolutions
@@ -46,6 +46,7 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(filled, Used().ToDictionary(window => window.Title, window => Read(window).Items.Count(item => item.Part.IsControl && !IsNamed(item))).Where(window => window.Value > 0).ToDictionary(window => window.Key, window => window.Value));
         }
 
+        // The heading of the tasks makes nine once they are unfolded.
         [Fact]
         public void Eight_windows_show_their_title_and_three_get_one_from_our_file()
         {
@@ -323,7 +324,7 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void A_message_and_a_task_are_told_whole()
+        public void A_message_is_told_whole()
         {
             Assert.Equal(new[] { "-5 gold", "New Entry, also an entry updated" }, AsPlayed("Notification Panel", (root, rows) =>
             {
@@ -334,13 +335,22 @@ namespace YesYourGraceAccess.Tests
                 entry.Named("Text").Text = "New Entry";
                 root.Parts.AddRange(new[] { gold, entry });
             }));
-            Assert.Equal(new[] { "Tasks:", "feed the cat", "delete", "Create a task", "tasks, closed" }, AsPlayed("Tasks Panel", (root, rows) =>
+        }
+
+        // The game moves them off the screen and leaves them switched on.
+        [Fact]
+        public void The_tasks_are_told_under_their_switch_and_only_as_long_as_that_is_on()
+        {
+            IEnumerable<string> Tasks(bool isOpen) => AsPlayed("Tasks Panel", (root, rows) =>
             {
                 Part task = Row(rows, "Task(Clone)");
                 GameWindow.Remove(task, "Placeholder");
                 task.Named("Text").Text = "feed the cat";
                 root.Named("TasksParent").Parts.Insert(1, task);
-            }));
+                root.Named("TasksPanelToggle").IsOn = isOpen;
+            });
+            Assert.Equal(new[] { "tasks, open", "feed the cat", "delete", "Create a task" }, Tasks(true));
+            Assert.Equal(new[] { "tasks, closed" }, Tasks(false));
         }
 
         // What a window says after the game has done its part in it.
@@ -365,7 +375,7 @@ namespace YesYourGraceAccess.Tests
         // Whether what stands after the equals sign is an object too, and no word.
         private static bool NamesObjects(string line)
         {
-            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "covers";
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "folds" or "covers";
         }
 
         private static IEnumerable<GameWindow> Used()

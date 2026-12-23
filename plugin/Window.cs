@@ -26,7 +26,7 @@ namespace YesYourGraceAccess
             IsTypedIn = Items.Exists(item => item.Part is { Role: Role.Field, IsOn: true });
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
-            IsMessage = controls == 1 && Items.Exists(item => item.Part.Role == Role.Loose);
+            IsMessage = controls == 1 && !IsBeside && Items.Exists(item => item.Part.Role == Role.Loose);
             int above = Items.TakeWhile(item => item.Part.Role == Role.Loose).Count();
             Opening = controls == 0 || IsMessage ? Items : Items.Take(Math.Max(above, 1)).ToList();
         }
@@ -53,14 +53,15 @@ namespace YesYourGraceAccess
 
         public bool HasControl { get; }
 
-        // Something to read and one thing to press: there is nothing to choose. A line with one answer is none, or the Enter
-        // that goes on would give that.
+        // Something to read and one thing to press: there is nothing to choose. What lies beside the room is none, since it
+        // waits for no answer, and a line with one answer neither, or the Enter that goes on would give that.
         public bool IsMessage { get; }
 
         // Grows with every window that opens; one that opens again gets a new number. Of a room it is below nought.
         public int Opened { get; set; }
 
-        public bool IsRoom => Opened < 0;
+        // The room, or what lies beside it: one comes back to it whenever nothing goes before it.
+        public bool Stays => Opened < 0 || IsBeside;
 
         // Of what it was read from: the same number means that nothing in it changed.
         public long Fingerprint { get; set; }
@@ -72,11 +73,15 @@ namespace YesYourGraceAccess
         public bool PassesClick { get; set; }
 
         // What it says that it did not say at that reading: of an item that was there its name and what is new. Of a text
-        // of which one sentence is another all sentences.
+        // of which one sentence is another all sentences. A control with other words is not new when they were there as often
+        // before: what is carried moves up when the first of it goes.
         public List<Item> Since(Window? before)
         {
-            Dictionary<Item, Item> known = (before?.Items ?? new List<Item>()).ToDictionary(item => item);
-            var other = new HashSet<object>(Items.Where(item => !known.TryGetValue(item, out Item last) || item.SaysMoreThan(last)).Select(item => item.Part.Thing));
+            List<Item> then = before?.Items ?? new List<Item>();
+            Dictionary<Item, Item> known = then.ToDictionary(item => item);
+            int TimesIn(List<Item> items, Item item) => items.Count(one => one.Unnumbered == item.Unnumbered);
+            bool IsNew(Item item) => !known.TryGetValue(item, out Item last) || (item.SaysMoreThan(last) && (!item.Part.IsControl || TimesIn(Items, item) > TimesIn(then, item)));
+            var other = new HashSet<object>(Items.Where(IsNew).Select(item => item.Part.Thing));
             return Items.Where(item => other.Contains(item.Part.Thing)).Select(item => known.TryGetValue(item, out Item last) ? item.Since(last) : item).ToList();
         }
 

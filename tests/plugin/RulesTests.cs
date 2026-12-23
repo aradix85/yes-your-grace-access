@@ -49,13 +49,12 @@ namespace YesYourGraceAccess.Tests
             None(Source.Plugin.Where(node => node is PragmaWarningDirectiveTriviaSyntax or AttributeSyntax { Name: IdentifierNameSyntax { Identifier.Text: "SuppressMessage" } }).Select(Source.Place));
         }
 
-        // Called from outside itself. For now a test counts too: the code is there before the keys that will
-        // call it. What the engine calls is private and in the edge, and the analysers watch it. Two that only
-        // call each other slip through.
+        // Called from outside itself, and not only by a test. What the engine calls is private and in the edge, and the
+        // analysers watch it. Two that only call each other slip through.
         [Fact]
         public void Nothing_is_there_that_nobody_calls()
         {
-            var called = new HashSet<ISymbol>(Source.PluginAndTests.SelectMany(Called), SymbolEqualityComparer.Default);
+            var called = new HashSet<ISymbol>(Source.Plugin.SelectMany(Called), SymbolEqualityComparer.Default);
             IEnumerable<ISymbol> declared = Source.Plugin.Where(node => node is MemberDeclarationSyntax or VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax })
                 .Select(node => Source.Meaning(node).GetDeclaredSymbol(node)).OfType<ISymbol>();
             None(declared.Where(symbol => !called.Contains(symbol) && !IsCalledFromOutside(symbol)).Select(symbol => symbol.ToDisplayString()));

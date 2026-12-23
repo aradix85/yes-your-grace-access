@@ -41,12 +41,23 @@ namespace YesYourGraceAccess
             isTyping = open.Exists(window => window.IsTypedIn);
         }
 
-        // Without a list Enter goes on from the line that was told, and before that it only cuts off what is being said.
+        // A key that comes before the list was told is not carried out: it only cuts off what is being said. Without a list
+        // Enter goes on from the line that was told, and before that it does no more than that either.
         private bool Act(Key key)
         {
-            if (attention.Front is Place front) Answer(front, key);
+            if (attention.Front?.Waits == true) nvda.Stop();
+            else if (key == Key.Aside) return GoAside();
+            else if (attention.Front is Place front) Answer(front, key);
             else if (key == Key.Press && (lines.Count > 0 || goOn())) nvda.Stop();
             else return false;
+            return true;
+        }
+
+        // Whether there was somewhere to go.
+        private bool GoAside()
+        {
+            if (attention.Aside() is not Place there) return false;
+            nvda.Replace(there.Arrive().Text);
             return true;
         }
 
@@ -60,12 +71,10 @@ namespace YesYourGraceAccess
             else if (front?.IsTold == false && front.Tell(news.Told(front.Window)) is { Length: > 0 } told) nvda.Queue(told);
         }
 
-        // A key that comes before the list was told is not carried out: it only cuts off what is being said. What uses an item
-        // does that with one that was heard, and anything else it says first.
+        // What uses an item does that with one that was heard, and anything else it says first.
         private void Answer(Place place, Key key)
         {
-            if (place.Waits) nvda.Stop();
-            else if (key is Key.Press or Key.Less or Key.More) Use(place, key);
+            if (key is Key.Press or Key.Less or Key.More) Use(place, key);
             else if (Keys.Walk(place, key) is Item item) nvda.Replace(item.Text);
         }
 

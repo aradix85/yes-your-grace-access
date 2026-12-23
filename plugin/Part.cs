@@ -79,6 +79,18 @@ namespace YesYourGraceAccess
             return new[] { this }.Concat(Parts.SelectMany(under => under.All()));
         }
 
+        // What was read from that object of the game, if it is there. Asked in every frame too.
+        public Part? Of(object thing)
+        {
+            if (Thing.Equals(thing)) return this;
+            foreach (Part under in Parts)
+            {
+                if (under.Of(thing) is Part found) return found;
+            }
+
+            return null;
+        }
+
         public Part Named(string name)
         {
             return All().First(part => part.Name == name);

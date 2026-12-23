@@ -7,8 +7,9 @@ r"""What the screen shows beside what the layer says of it, per window, in the r
 A line begins with what is the matter:
 
     not said      a text on the screen that is neither in the title nor in the list of the layer; also one
-                  that is scrolled away
-    only a name   an item with none of the screen's words in it, nor made of words from words.txt
+                  that is scrolled away, or folded beside the screen as the tasks are
+    only a name   an item with none of the screen's words in it, nor made of words from words.txt; also what is
+                  carried, since only the pointer shows that name
     no name       so many items say nothing at all
     twice         an item that is there more than once with the same words
     picture       a picture that belongs to no control, so nothing says it; most are decoration, and

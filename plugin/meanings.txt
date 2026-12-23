@@ -18,6 +18,7 @@
 #   bar NAME = OTHER, ALL  the same, and its end is how many things lie in ALL
 #   tells NAME = OTHER     a press on it is answered with the text of OTHER, also when that stood there already
 #   hides NAME = OTHER     lies over other objects as long as it is there; more with a comma between them
+#   folds NAME = OTHER     a switch that moves OTHER off the screen, as long as it is off
 #   covers NAME            lies over all the rest of the window as long as it is there
 #   covers NAME = OTHER    the same, but for OTHER, which lies on top as well and is told only then
 #   beside                 the window lies beside the room and not over it
@@ -145,16 +146,12 @@ nothing NextTurnButtonInactive
 nothing WitchImage
 nothing HunterImage
 nothing ResourceCover
+# After what is carried: when the last of that is used one stands on what comes next, and that may not be the end of the week.
+last Buttons
 hides ResourceCover = Labels, NextTurnButton, NextTurnButtonInactive
 
 [Castle Map]
 called = CastleMap
-object CastleWall = CastleWall
-object Gardens = Gardens
-object CouncilChamber = CouncilChamber
-object ThroneRoom = ThroneRoom
-object BedChamber = Bedchamber
-object Dungeon = Dungeon
 picture MapIconBlue_0 = MustGo
 picture MapIconGreen_0 = MayGo
 picture MapIconEryk_0 = KingIsHere
@@ -306,9 +303,13 @@ picture QuestNewUpdateComplete = AlsoNewAndUpdated
 
 [Tasks Panel]
 beside
+# Its heading, which says what the switch says already.
+title TasksText
 picture DeleteTask = Delete
 object TasksPanelToggle = Tasks
 switch TasksPanelToggle = Open, Closed
+folds TasksPanelToggle = TasksParent
+last TasksParent
 
 [Splash Screens]
 picture No_More_Robots_logo = NoMoreRobots

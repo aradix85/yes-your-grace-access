@@ -5,10 +5,11 @@ r"""Every window and room of the game as its files hold it, written out for the 
 A part is an object of the window, in the order the game keeps. Each counts as switched on, since the
 game may switch it on. A text is the one the running game begins with: the engine overwrites a good
 deal of them from its own list of elements, and empties what it fills while playing. It puts pictures
-of its own in as well, under another name than the file has. A window that never takes a click says so,
-and one that takes it during a scene too. After the parts of a window stand all pictures it can show,
-those that a script puts there while playing too, and the rows the game makes in it while playing, as
-copies of an object that some script holds. After the windows stand the rooms in the same way: all people, things and
+of its own in as well, under another name than the file has. A control that has a name only under the
+pointer has that for its text. A window that never takes a click says so, and one that takes it during
+a scene too. After the parts of a window stand all pictures it can show, those that a script puts there
+while playing too, and the rows the game makes in it while playing, as copies of an object that some
+script holds. After the windows stand the rooms in the same way: all people, things and
 places where walking does something, with the king last and for pictures how a script there can make him stand. Then
 everybody who can speak, with the name the game shows under the mouse, and the texts of the game with their numbers.
 The file holds texts of the game, so it stays where git does not look.
@@ -139,11 +140,14 @@ def _add(
         image["m_Sprite"] = name
     filled = dict(_filled(tree, elements))
     pressed = set(_pressed(elements))
+    named = {element["linkedUiID"]: element["hotspotLabel"] for _, element in elements if element.get("hotspotLabel")}
     above = [window]
     for at, (depth, held, scripts) in enumerate(tree):
         part = ElementTree.SubElement(above[depth], "part", {"name": held["m_Name"], **_shown(scripts, filled.get(at))})
         if "Button" in scripts and not _calls(scripts["Button"]) and not _numbers(scripts) & pressed:
             part.set("idle", "1")
+        for number in _numbers(scripts) & named.keys():
+            part.set("text", named[number])
         above[depth + 1 :] = [part]
     window.extend(ElementTree.Element("picture", name=name) for name in sorted(pictures))
 

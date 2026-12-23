@@ -1,4 +1,4 @@
-// The plugin's own source and that of its tests, read as the compiler reads it.
+// The plugin's own source, read as the compiler reads it.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,14 +12,12 @@ namespace YesYourGraceAccess.Tests
     internal static class Source
     {
         private static readonly char slash = Path.DirectorySeparatorChar;
-        private static readonly SyntaxTree[] plugin = Files("plugin"), tests = Files("tests" + slash + "plugin");
-        private static readonly CSharpCompilation all = CSharpCompilation.Create(null, plugin.Concat(tests), Libraries(),
+        private static readonly SyntaxTree[] plugin = Files();
+        private static readonly CSharpCompilation all = CSharpCompilation.Create(null, plugin, Libraries(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         private static readonly Dictionary<SyntaxTree, SemanticModel> models = all.SyntaxTrees.ToDictionary(file => file, file => all.GetSemanticModel(file));
 
-        public static IEnumerable<SyntaxNode> Plugin => Nodes(plugin);
-
-        public static IEnumerable<SyntaxNode> PluginAndTests => Nodes(plugin.Concat(tests));
+        public static IEnumerable<SyntaxNode> Plugin => plugin.SelectMany(file => file.GetRoot().DescendantNodes(descendIntoTrivia: true));
 
         // What the compiler takes a piece of code for.
         public static SemanticModel Meaning(SyntaxNode node)
@@ -37,14 +35,9 @@ namespace YesYourGraceAccess.Tests
             return File(node) + " " + node.GetLocation().GetLineSpan().StartLinePosition + " " + node;
         }
 
-        private static IEnumerable<SyntaxNode> Nodes(IEnumerable<SyntaxTree> files)
+        private static SyntaxTree[] Files()
         {
-            return files.SelectMany(file => file.GetRoot().DescendantNodes(descendIntoTrivia: true));
-        }
-
-        private static SyntaxTree[] Files(string folder)
-        {
-            return Directory.GetFiles(Path.Combine(Root(), folder), "*.cs", SearchOption.AllDirectories).Where(file => !file.Contains(slash + "obj" + slash))
+            return Directory.GetFiles(Path.Combine(Root(), "plugin"), "*.cs", SearchOption.AllDirectories).Where(file => !file.Contains(slash + "obj" + slash))
                 .Select(file => CSharpSyntaxTree.ParseText(System.IO.File.ReadAllText(file), path: file)).ToArray();
         }
 

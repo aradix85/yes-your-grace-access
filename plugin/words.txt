@@ -78,7 +78,7 @@ Sequel = Yes, Your Grace: Snowfall, add to wishlist
 # The flower that ends the week, when it is closed.
 WeekGoesOn = the week cannot end yet
 
-# The rooms, which show no name on the castle map nor in themselves, and what is marked on that map.
+# The rooms, which show no name in themselves, and what is marked on the castle map.
 CastleWall = 10734
 Gardens = 10735
 CouncilChamber = 10736

@@ -11,10 +11,12 @@ namespace YesYourGraceAccess
     internal enum Key
     {
         Up = KeyCode.UpArrow, Down = KeyCode.DownArrow, First = KeyCode.Home, Last = KeyCode.End, Press = KeyCode.Return, Less = KeyCode.LeftArrow, More = KeyCode.RightArrow,
+        Aside = KeyCode.Tab,
     }
 
     internal sealed class Keys
     {
+        private static readonly KeyCode[] ofWindows = { KeyCode.LeftAlt, KeyCode.RightAlt, KeyCode.LeftWindows, KeyCode.RightWindows };
         private readonly Dictionary<Key, ConfigEntry<KeyboardShortcut>> chosen;
 
         public Keys(ConfigFile settings)
@@ -42,11 +44,11 @@ namespace YesYourGraceAccess
         }
 
         // The loader's own IsDown refuses a key as long as any other is held: Ctrl, which silences NVDA, or the
-        // arrow before it.
+        // arrow before it. With Alt or its own key held down it is for Windows: Alt and Tab go to another program.
         private bool IsDown(Key key)
         {
             KeyboardShortcut keys = chosen[key].Value;
-            return Input.GetKeyDown(keys.MainKey) && keys.Modifiers.All(held => Input.GetKey(held));
+            return Input.GetKeyDown(keys.MainKey) && keys.Modifiers.All(held => Input.GetKey(held)) && !ofWindows.Except(keys.Modifiers).Any(held => Input.GetKey(held));
         }
     }
 }

@@ -37,6 +37,7 @@ def test_what_belongs_to_a_control_lies_under_it_in_the_order_of_the_game(
 def test_the_engine_writes_over_what_the_makers_left(found: dict[str, ElementTree.Element]) -> None:
     assert part(found["Preferences"], "Resume")[0].attrib["text"] == "RESUME"  # in the file BUTTON
     assert part(found["Castle Map"], "Gardens")[0].attrib["text"] == ""  # in the file Gardens
+    assert part(found["Castle Map"], "BedChamber").attrib["text"] == "Bed Chamber"  # under the pointer
     assert part(found["Load"], "Load0")[0].attrib["text"] == ""  # in the file Button
     assert part(found["Castle Map"], "DungeonIcon").attrib["picture"] == "MapIconBlue_0"  # AC.CursorIconBase names it
     assert {"MapIconGreen"} == {name for name in pictures(found["Lord Panel"]) if name.startswith("MapIcon")}

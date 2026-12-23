@@ -9,7 +9,7 @@ namespace YesYourGraceAccess
     // The first word of a line; what each does stands at the top of the file.
     internal enum Meaning
     {
-        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Covers, Last, Label, Mark, Of, Row, Switch, Bar, Tells, Beside,
+        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Folds, Covers, Last, Label, Mark, Of, Row, Switch, Bar, Tells, Beside,
     }
 
     internal sealed class Meanings
@@ -33,7 +33,7 @@ namespace YesYourGraceAccess
         {
             bool isCovered = false;
             if (Find(Meaning.Called, string.Empty) is string[] name) window.Parts.Insert(0, new Part { IsTitle = true, Words = { name[0] } });
-            string[] hidden = window.All().SelectMany(part => Find(Meaning.Hides, part.Name) ?? new string[0]).ToArray();
+            string[] hidden = window.All().SelectMany(part => Find(Meaning.Hides, part.Name) ?? (part.IsOn ? null : Find(Meaning.Folds, part.Name)) ?? new string[0]).ToArray();
             foreach (Part part in window.All().ToArray()) part.Parts.RemoveAll(under => hidden.Contains(under.Name));
             foreach (KeyValuePair<string, string[]> cover in found[(int)Meaning.Covers]) isCovered |= Cover(window, cover.Key, cover.Value);
             foreach (Part part in window.All().ToArray()) GiveToOwner(part, window);

@@ -203,6 +203,26 @@ namespace YesYourGraceAccess.Tests
             Assert.False(row.IsControl);
         }
 
+        // What is carried lies in places that keep their order, and some of it can be there more than once.
+        [Theory]
+        [InlineData("Crown Pie Milk", "Pie Milk", "")]
+        [InlineData("Crown Pie Milk", "Pie Milk Oil", "Oil")]
+        [InlineData("Oil Crown Oil", "Crown Oil", "")]
+        [InlineData("Oil Crown Oil Pie", "Crown Oil Pie Milk", "Milk")]
+        [InlineData("Crown Pie", "Pie Pie", "Pie 1")]
+        public void What_moves_to_another_place_is_not_new_and_what_is_there_once_more_is(string before, string after, string said)
+        {
+            Window Carried(string names) => new(Text("", names.Split(' ').Select((name, at) => new Part { Thing = at, Text = name, Role = Role.Button }).ToArray()), new Meanings(Array.Empty<string>(), ""), words);
+            Assert.Equal(said, string.Join(", ", Carried(after).Since(Carried(before)).Select(item => item.Text)));
+        }
+
+        [Fact]
+        public void A_text_that_loses_its_first_sentence_is_new()
+        {
+            Window Says(string text) => new(new Part { Thing = "lord", Text = text }, new Meanings(Array.Empty<string>(), ""), words);
+            Assert.Equal(new[] { "He waits." }, Says("He waits.").Since(Says("He is ill. He waits.")).Select(item => item.Text));
+        }
+
         // As in the weekly summary, where the payments stand under their heading.
         [Fact]
         public void As_a_window_opens_the_rows_under_a_heading_are_not_said()
