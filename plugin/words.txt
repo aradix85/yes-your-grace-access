@@ -1,8 +1,8 @@
 # What the mod says besides what stands on the screen.
-# To translate: change what stands after the equals sign, never what stands before it. {0} is a number,
-# and {1} a second one: they are put there. Leave a line with only a number after the equals sign: that is
-# the number of a text of the game itself, which it has in all its languages. A line that begins with #
-# is not read.
+# To translate: change what stands after the equals sign, never what stands before it. In the place of {0}
+# comes a number, or what the remark above the line says, and in that of {1} a second one. Leave a line with
+# only a number after the equals sign: that is the number of a text of the game itself, which it has in all
+# its languages. A line that begins with # is not read.
 
 # How a thing stands that can be switched on and off, and how a part of a list that can be folded.
 On = 10718
@@ -13,6 +13,15 @@ Closed = closed
 # How far a slider is, and a bar.
 Percent = {0} percent
 Of = {0} of {1}
+
+# A line of a talk: who says it, and what.
+Line = {0}: {1}
+
+# People who have no name on the screen that can be said, besides Eryk and Aurelea below.
+Soldier = 7335
+RadovianSoldier = 10623
+RadovianArmy = Radovian army
+Peasant = 16831
 
 # A field in which the player begins to type: what stands there is selected, so the first letter takes its place.
 Typing = typing replaces it
@@ -121,7 +130,7 @@ AlsoNewAndUpdated = also a new entry and one updated
 # The pictures at the end: who, and whether they are in colour or in grey.
 InColour = in colour
 InGrey = in grey
-Eryk = Eryk
+Eryk = 11
 Aurelea = 100
 Asalia = 99
 AsMaya = Asalia and Maya

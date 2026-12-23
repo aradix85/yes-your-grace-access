@@ -8,4 +8,6 @@ In every window of the game with something to press the arrows up and down go th
 
 Enter presses the item that was last read out, and what that changes in the window is said: the text of an entry, a new total, a switch that is on or off, a question with its first answer. When such a panel closes you are back where you pressed. A message that comes while something else is still being read waits until that is done, so you never answer what you have not heard.
 
+What people say is read out line by line, with who says it, and Enter goes on to the next line. An Enter that cuts off what came before a line does not skip that line: it is read out next.
+
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

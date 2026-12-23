@@ -8,8 +8,9 @@ deal of them from its own list of elements, and empties what it fills while play
 of its own in as well, under another name than the file has. A window that never takes a click says so,
 and one that takes it during a scene too. After the parts of a window stand all pictures it can show,
 those that a script puts there while playing too, and the rows the game makes in it while playing, as
-copies of an object that some script holds. After the windows stand the texts of the game with their
-numbers, but for what people say and answer.
+copies of an object that some script holds. After the windows stand everybody who can speak, with the name
+the game shows under the mouse, and the texts of the game with their numbers, but for what people say and
+answer.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -54,11 +55,22 @@ def windows(files: assets.Files) -> ElementTree.Element:
                     copy = ElementTree.SubElement(window, "copy")
                     _add(copy, *_tree(files, holder, held[field]), [])
                     copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
+    for name, called in sorted(set(people(files))):
+        ElementTree.SubElement(found, "person", name=name, called=called)
     _, speech = next(files.of_class(None, "AC.SpeechManager"))
     for line in speech["lines"]:
         if line["textType"] not in SPOKEN:
             ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
+
+
+def people(files: assets.Files) -> Iterator[tuple[str, str]]:
+    """The object of everybody who can speak, and the name the game shows under the mouse, empty without one."""
+    for kind in ("AC.NPC", "AC.Player"):
+        for place, person in files.of_class(None, kind):
+            parts = [part for _, _, parts in files.tree(place, person["m_GameObject"]) for part in parts]
+            named = [files.fields(part)["hotspotName"] for part in parts if files.script(part) == "AC.Hotspot"]
+            yield files.owner(place, person), named[0] if named else ""
 
 
 def _clicked(menu: assets.Fields) -> dict[str, str]:

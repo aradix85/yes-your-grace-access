@@ -19,11 +19,15 @@ namespace YesYourGraceAccess
         private void Awake()
         {
             if (NativeMethods.LoadLibrary(Beside(NativeMethods.Client)) == IntPtr.Zero) throw new FileNotFoundException(null, NativeMethods.Client);
-            windows = new Windows(File.ReadAllLines(Beside(Meanings.File)), new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get));
+            string[] meanings = File.ReadAllLines(Beside(Meanings.File));
+            var words = new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get);
+            windows = new Windows(meanings, words);
             keys = new Keys(Config);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
-            layer = new Layer(nvda, Pointer.Use);
+            layer = new Layer(nvda, Pointer.Use, Talk.GoOn);
+            var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
+            AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(speech)));
         }
 
         // The windows of Unity walk with the arrows and press with Enter by themselves; with ours beside it every

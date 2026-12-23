@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace YesYourGraceAccess.Tests
@@ -107,7 +108,7 @@ namespace YesYourGraceAccess.Tests
             foreach (string line in DataFile.Lines(GameWindow.Lines(file)))
             {
                 if (line[0] == '[') section = line.Trim('[', ']');
-                if (line[0] == '[' || line.StartsWith("colour", StringComparison.Ordinal) || line.StartsWith("text", StringComparison.Ordinal)) continue; // tests\test_windows.py holds the colours to the files; a text comes while playing
+                if (line[0] == '[' || section == nameof(Talk) || line.StartsWith("colour", StringComparison.Ordinal) || line.StartsWith("text", StringComparison.Ordinal)) continue; // tests\test_windows.py holds the colours to the files; a text comes while playing
 
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
                 List<GameWindow> windows = GameWindow.All.FindAll(window => section == "*" || window.Title == section);
@@ -117,6 +118,19 @@ namespace YesYourGraceAccess.Tests
             }
 
             Assert.Empty(absent);
+        }
+
+        // One from inside the game has a number in it, or a capital in the middle of a word.
+        [Fact]
+        public void Who_speaks_has_a_name_that_can_be_said()
+        {
+            string[] lines = GameWindow.Lines(Meanings.File);
+            var talk = new Talk(new Meanings(lines, nameof(Talk)), GameWindow.Words);
+            Assert.DoesNotContain(GameWindow.People.SelectMany(person => person.Select(shown => talk.Line(person.Key, () => shown, ""))), said => Regex.IsMatch(said, @"^\W|\d|\p{Ll}\p{Lu}"));
+            Assert.Equal(new[] { "King Eryk: Yes?", "Peasant: Yes?", "Cook: Yes?" }, new[] { "King Eryk", "Peasant2", "Cook" }.Select(name => talk.Line(name, () => GameWindow.People[name].Single(), "Yes?")));
+
+            IEnumerable<string> named = lines.SkipWhile(line => line != "[" + nameof(Talk) + "]").Skip(1).TakeWhile(line => line.Length > 0).Select(line => line.Split('=')[0].Trim().Split(new[] { ' ' }, 2)[1]);
+            Assert.DoesNotContain(named, name => !GameWindow.People.Contains(name));
         }
 
         [Fact]

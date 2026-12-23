@@ -55,7 +55,7 @@ namespace YesYourGraceBridge
             }).ToList();
         }
 
-        // What the layer can say of its own, in the language of the game; {0} and {1} stand for numbers.
+        // What the layer can say of its own, in the language of the game; {0} and {1} stand for what is put in.
         public static object Words(string _)
         {
             object words = windows!.Field("words").GetValue();

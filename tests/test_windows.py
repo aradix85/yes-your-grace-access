@@ -68,6 +68,12 @@ def test_the_rows_the_game_copies_are_there(found: dict[str, ElementTree.Element
     assert part(found["Tasks Panel"], "InputField").attrib["control"] == "InputField"
 
 
+def test_nearly_everybody_who_speaks_has_a_name_under_the_mouse(files: assets.Files) -> None:
+    called = dict(windows.people(files))
+    assert called["Cook"] == "Cook"
+    assert {name for name, shown in called.items() if not shown} == {"King Eryk", "SoldierLeft", "SoldierRight"}
+
+
 def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: assets.Files) -> None:
     held = {
         ("QuestLogManager", "newQuestColor"),

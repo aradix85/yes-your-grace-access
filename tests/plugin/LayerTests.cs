@@ -12,13 +12,13 @@ namespace YesYourGraceAccess.Tests
         private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
-        private bool speaks;
+        private bool speaks, waits;  // NVDA, and a line of a talk
         private int begins;  // in so many frames
 
         public LayerTests()
         {
             var nvda = new Nvda(Speak, _ => 0, Cut, () => speaks, 10);
-            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text));
+            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text), GoOn);
         }
 
         [Fact]
@@ -223,6 +223,111 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "New Game" }, heard);
         }
 
+        [Fact]
+        public void A_line_of_a_talk_is_said_once_and_Enter_goes_on_from_it_at_any_moment()
+        {
+            Say("Audry: Your Grace.");
+            Frames(3);
+            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+            Frames(1, Key.Press);
+            Assert.Equal(new[] { "Audry: Your Grace.", "on", "cut" }, heard);
+            Frames(3, Key.Press);
+            Say("King Eryk: Yes?");
+            Frames(3);
+            Assert.Equal(new[] { "Audry: Your Grace.", "on", "cut", "King Eryk: Yes?" }, heard);
+        }
+
+        [Fact]
+        public void An_Enter_in_the_frame_in_which_a_line_is_told_does_not_go_on()
+        {
+            Say("Audry: Your Grace.");
+            Frames(1, Key.Press);
+            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+        }
+
+        [Fact]
+        public void Other_keys_do_not_go_on()
+        {
+            Say("Audry: Your Grace.");
+            Frames(3);
+            foreach (Key key in Enum.GetValues(typeof(Key)).Cast<Key>().Where(key => key != Key.Press)) Frames(1, key);
+            Assert.Equal(new[] { "Audry: Your Grace." }, heard);
+        }
+
+        [Fact]
+        public void An_Enter_that_comes_before_a_line_was_said_does_not_pass_it_over()
+        {
+            Frames(5, Of(1, Text("Gold minus 5")));
+            Say("Audry: Your Grace.");
+            Frames(100);
+            Assert.Equal(new[] { "Gold minus 5" }, heard);
+            Frames(1, Key.Press);
+            Frames(3);
+            Assert.Equal(new[] { "Gold minus 5", "cut", "Audry: Your Grace." }, heard);
+            Say("a peasant: Bread!");
+            Frames(3);
+            Frames(1, Key.Press);
+            Frames(3);
+            Assert.Equal(new[] { "cut", "a peasant: Bread!" }, heard.Skip(3));
+            Frames(1, Key.Press);
+            Assert.Equal(new[] { "on", "cut" }, heard.Skip(5));
+        }
+
+        [Fact]
+        public void A_message_after_a_line_waits_for_an_Enter_of_its_own()
+        {
+            Window letter = Of(1, Text("Dear king"), Button("Continue"));
+            Say("Audry: A letter.");
+            Frames(3);
+            Frames(1, Key.Press);
+            Frames(1, letter, Key.Press);
+            Frames(3, letter);
+            Assert.Equal(new[] { "Audry: A letter.", "on", "cut", "cut", "Dear king. Continue" }, heard);
+            waits = true;
+            Frames(1, letter, Key.Press);
+            Assert.Equal("Press Continue", heard.Last());
+        }
+
+        [Fact]
+        public void A_line_in_front_of_which_a_list_lies_is_news_and_the_keys_are_for_the_list()
+        {
+            Window list = Of(1, Button("Send"), Button("Close"));
+            Frames(5, list);
+            Say("King Eryk: Not now.");
+            Frames(1, list, Key.Down);
+            Assert.Equal(new[] { "Send", "cut", "Close", "King Eryk: Not now." }, heard);
+            Frames(1, list, Key.Press);
+            Assert.Equal("Press Close", heard.Last());
+        }
+
+        // Nothing takes a click in a scene, also when somebody was typing as it began.
+        [Fact]
+        public void The_Enter_that_ends_the_typing_does_not_go_on_with_a_talk()
+        {
+            Window types = Tasks(true), typed = Tasks(false);
+            types.TakesClick = typed.TakesClick = false;
+            Say("Audry: Your Grace.");
+            Frames(3, types);
+            Frames(1, typed, Key.Press);
+            Assert.DoesNotContain("on", heard);
+            Frames(1, typed, Key.Press);
+            Assert.Contains("on", heard);
+        }
+
+        private void Say(string line)
+        {
+            layer.Hear(line);
+            waits = true;
+        }
+
+        private bool GoOn()
+        {
+            bool waited = waits;
+            waits = false;
+            if (waited) heard.Add("on");
+            return waited;
+        }
+
         private static Window Tasks(bool types)
         {
             return Of(1, new Part { Thing = "field", Text = types ? "" : "feed the cat", Role = Role.Field, IsOn = types }, Button("Delete"));
@@ -236,6 +341,12 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("typing", heard.Last());
             heard.Clear();
             Done();
+        }
+
+        // With no window open.
+        private void Frames(int times, Key? key = null)
+        {
+            for (int time = 0; time < times; time++) Frame(new List<Window>(), key);
         }
 
         private void Frames(int times, Window window, Key? key = null)

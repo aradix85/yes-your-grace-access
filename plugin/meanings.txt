@@ -23,6 +23,7 @@
 #   beside                 the window lies beside the room and not over it
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
+# Under [Talk] stand no windows but people: those who have no name under the mouse, or one from inside the game.
 
 [*]
 text ??? = Unknown
@@ -34,6 +35,21 @@ picture IconSmallContentment = Contentment
 # The engine makes these two itself for a list that folds out: a click beside the list closes it.
 covers Blocker = Dropdown List
 object Blocker = Close
+
+[Talk]
+object King Eryk = Eryk
+object SoldierLeft = Soldier
+object SoldierRight = Soldier
+object Soldier1 = Soldier
+object Soldier2 = Soldier
+object RadoviaSoldier1 = RadovianSoldier
+object RadoviaSoldier2 = RadovianSoldier
+object RadoviaSoldier3 = RadovianSoldier
+object RadoviaArmy = RadovianArmy
+object Peasant1 = Peasant
+object Peasant2 = Peasant
+object Peasant3 = Peasant
+object AureleaInvisible = Aurelea
 
 [Game Options]
 title MenuLabel

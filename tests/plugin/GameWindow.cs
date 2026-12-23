@@ -24,6 +24,9 @@ namespace YesYourGraceAccess.Tests
 
         public static Words Words { get; } = new(Lines(Words.File), number => texts[number]);
 
+        // Who can speak: the object, and the name under the mouse, if any.
+        public static ILookup<string, string> People { get; } = game.Elements("person").ToLookup(person => person.Attribute("name").Value, person => person.Attribute("called").Value);
+
         public string Title => window.Attribute("title").Value;
 
         // Every picture it can show, the rows included.
