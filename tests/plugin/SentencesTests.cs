@@ -1,0 +1,25 @@
+using Xunit;
+
+namespace YesYourGraceAccess.Tests
+{
+    public class SentencesTests
+    {
+        [Theory]
+        [InlineData("A letter", "Your Majesty,\n\nThe well is dry. We need water! Will you help us?\r\nYour people", "Your Majesty,|The well is dry.|We need water!|Will you help us?|Your people")]
+        [InlineData("No full stop", "The well is dry", "The well is dry")]
+        [InlineData("A space at the end", "The well is dry. ", "The well is dry.")]
+        [InlineData("An abbreviation", "Ask Mr. Miller. He knows Mr.", "Ask Mr. Miller.|He knows Mr.")]
+        [InlineData("A hesitation", "I... I do not know… Perhaps. No.", "I... I do not know… Perhaps.|No.")]
+        [InlineData("A question that trails off", "The well...? Dry.", "The well...?|Dry.")]
+        [InlineData("Several marks", "What?! Dry!! No.", "What?!|Dry!!|No.")]
+        [InlineData("A mark in the middle", "\"Dry!\" she said. It cost 1.5 gold.", "\"Dry!\" she said.|It cost 1.5 gold.")]
+        [InlineData("Quotes and brackets that close", "She said: \"Dry.\" (It was.) True.", "She said: \"Dry.\"|(It was.)|True.")]
+        [InlineData("Spanish", "¡Agua! ¿Dónde? Aquí.", "¡Agua!|¿Dónde?|Aquí.")]
+        [InlineData("Without spaces", "井戸が涸れた。「水を！」助けて", "井戸が涸れた。|「水を！」|助けて")]
+        [InlineData("Nothing", "", "")]
+        public void A_text_is_cut_into_its_sentences(string what, string text, string sentences)
+        {
+            Assert.True(sentences == string.Join("|", Sentences.Cut(text, new[] { "Mr." })), what);
+        }
+    }
+}
