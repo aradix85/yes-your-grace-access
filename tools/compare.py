@@ -13,9 +13,9 @@ A line begins with what is the matter:
     twice         an item that is there more than once with the same words
     picture       a picture that belongs to no control, so nothing says it; most are decoration, and
                   which mean something is for the reader to judge
-    told          on a tour: so many times it was said by itself as it opened, its title with its first item or
-                  the whole of a message, where that should be once; or not at all, when it lies beside the
-                  room or has nothing to press
+    told          on a tour: so many times it was said by itself as it opened, its title with as much of its list as
+                  the layer means to say then, where that should be once; or not at all, when it is empty,
+                  lies beside the room or lets the click through
     cut off       on a tour: so many times something was cut off, though no key was pressed
 
 On a tour what was said by itself stands under the list, whichever window it came from. The game explains some
@@ -81,10 +81,10 @@ def told(read: Read, log: list[bridge.Entry]) -> list[str]:
     def letters(text: str) -> str:
         return re.sub(r"\W", "", text)
 
-    opening = letters(read["title"] + "".join(read["items"] if read["whole"] else read["items"][:1]))
-    times = sum(letters(text) == opening for _, _, kind, text in log if kind == "say")
+    opening = letters(read["title"] + "".join(read["items"][: read["opening"]]))
+    times = sum(letters(text) == opening for _, _, kind, text in log if kind == "say" and opening)
     cut = sum(kind == "cancel" for _, _, kind, _ in log)
-    return [f"told: {times}"] * (times != int(read["speaks"])) + [f"cut off: {cut}"] * (cut > 0)
+    return [f"told: {times}"] * (times != int(read["speaks"] and opening != "")) + [f"cut off: {cut}"] * (cut > 0)
 
 
 def report(parts: list[Part], read: Read, ours: re.Pattern[str]) -> str:

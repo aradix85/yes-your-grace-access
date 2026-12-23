@@ -25,11 +25,17 @@ namespace YesYourGraceAccess
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
             IsMessage = controls == 1 && Items.Count > 1;
+            int above = Items.TakeWhile(item => item.Part.Role == Role.Loose).Count();
+            Opening = controls < 2 ? Items : Items.Take(Math.Max(above, 1)).ToList();
         }
 
         public string Title { get; }
 
         public List<Item> Items { get; }
+
+        // What of the list is said as the window opens: all of it when there is nothing to choose, and else the text
+        // that stands on top, or without one the first item.
+        public List<Item> Opening { get; }
 
         // Lies beside the room and not over it.
         public bool IsBeside { get; }
@@ -47,6 +53,9 @@ namespace YesYourGraceAccess
 
         // Whether the game lets it be clicked now.
         public bool TakesClick { get; set; }
+
+        // Never takes a click, but lets it through to what lies behind: the subtitles and the name under the pointer.
+        public bool PassesClick { get; set; }
 
         private IEnumerable<Item> Read(Part part)
         {

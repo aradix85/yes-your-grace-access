@@ -57,14 +57,18 @@ namespace YesYourGraceAccess
             if (to != null) StandAt(to);
         }
 
-        // What is said by itself as the window opens, once: its title, and what has to be heard before Enter. The
-        // game goes on filling a window in the frame after it opens, so not before it shows the same twice in a row.
+        // What is said by itself as the window opens, once. The game goes on filling a window in the frame after it
+        // opens, so not before it shows the same twice in a row, and what is on top by then is where one stands. A
+        // message can be answered then and a first item pressed; a text of more sentences is gone through from its first.
         public string? Opening()
         {
             string now = Window.Title + Whole;
             IsNew = now != shown;
             shown = now;
-            return IsNew ? null : Sentences.Join(new[] { Window.Title }.Concat(Here().Select(item => item.Text)));
+            if (IsNew) return null;
+            StandAt(Window.Items[0]);
+            if (Window.IsMessage || Window.Opening.Count == 1) Here();
+            return Sentences.Join(new[] { Window.Title }.Concat(Window.Opening.Select(item => item.Text)));
         }
 
         // The list was away: what stands in it has to be heard again.

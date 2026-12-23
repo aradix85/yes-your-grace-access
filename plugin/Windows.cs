@@ -41,7 +41,7 @@ namespace YesYourGraceAccess
             if (before.Find(one => one.Opened == opened[menu] && one.Fingerprint == fingerprint) is not Window window)
             {
                 if (!meanings.TryGetValue(menu.title, out Meanings known)) meanings[menu.title] = known = new Meanings(lines, menu.title);
-                window = new Window(root, known, words) { Opened = opened[menu], Fingerprint = fingerprint };
+                window = new Window(root, known, words) { Opened = opened[menu], Fingerprint = fingerprint, PassesClick = menu.ignoreMouseClicks };
             }
 
             window.TakesClick = menu.IsClickable();

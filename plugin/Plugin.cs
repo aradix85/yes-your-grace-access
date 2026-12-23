@@ -1,7 +1,9 @@
 // Where the loader and the engine come in.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx;
+using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace YesYourGraceAccess
@@ -10,6 +12,7 @@ namespace YesYourGraceAccess
     public sealed class Plugin : BaseUnityPlugin
     {
         private readonly Attention attention = new();
+        private readonly News news = new();
         private readonly Nvda nvda = new(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel);
         private Windows windows = null!;
         private Keys keys = null!;
@@ -27,10 +30,12 @@ namespace YesYourGraceAccess
         private void Update()
         {
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
-            attention.Look(null, windows.Read());
-            if (attention.Front is not Place place) return;
-            if (!place.IsNew && keys.Walk(place) is Item item) nvda.Replace(item.Text);
-            if (place.IsNew && place.Opening() is string opening) nvda.Queue(opening);
+            if (Input.anyKeyDown) nvda.KeyPressed();
+            List<Window> open = windows.Read();
+            attention.Look(null, open);
+            if (attention.Front is Place { IsNew: false } place && keys.Walk(place) is Item item) nvda.Replace(item.Text);
+            if (news.Look(open) is { Length: > 0 } text) nvda.Queue(text);
+            if (attention.Front is Place { IsNew: true } front && front.Opening() is string opening && !news.Covers(front.Window)) nvda.Queue(opening);
         }
 
         private string Beside(string file)

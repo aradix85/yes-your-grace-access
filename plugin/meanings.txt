@@ -257,6 +257,8 @@ picture AddBtn = More
 picture MinusBtn = Less
 
 [Credits]
+row BANLogo
+row NMRLogo
 picture CreditBAN = BraveAtNight
 picture CreditNMR = NoMoreRobots
 picture CreditFMOD = Fmod

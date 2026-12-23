@@ -79,7 +79,7 @@ def test_a_tour_opens_only_the_windows_asked_for(
 
     answers: dict[str, Any] = {
         "words": ["Continue"],
-        "lists": [{"window": "Map", "title": "MAP", "items": ["> x"], "speaks": True, "whole": False}],
+        "lists": [{"window": "Map", "title": "MAP", "items": ["> x"], "speaks": True, "opening": 1}],
         "drawn": [{"window": "Map", "parts": []}],
     }
     monkeypatch.setattr(bridge, "do", do)
@@ -97,14 +97,16 @@ def test_a_window_is_said_once_as_it_opens_and_nothing_is_cut_off() -> None:
     def log(*said: str) -> list[bridge.Entry]:
         return [(1, 0.0, "open", "Map"), *((2, 0.0, "say", text) for text in said)]
 
-    window = {"title": "MAP", "items": ["> Grevno, castle", "Sevno"], "speaks": True, "whole": False}
+    window = {"title": "MAP", "items": ["> Grevno, castle", "Sevno"], "speaks": True, "opening": 1}
     assert compare.told(window, log("MAP. Grevno, castle", "Another. MAP. Grevno, castle")) == []
     assert compare.told(window, log()) == ["told: 0"]
     assert compare.told(window, log("MAP. Grevno, castle. Sevno")) == ["told: 0"]
     assert compare.told(window, log("MAP. Grevno, castle", "MAP. Grevno, castle")) == ["told: 2"]
-    message = {**window, "title": "", "items": ["Dear king,", "Help!", "Continue"], "whole": True}
+    message = {**window, "title": "", "items": ["Dear king,", "Help!", "Continue"], "opening": 3}
     assert compare.told(message, log("Dear king, Help! Continue")) == []
     assert compare.told(message, log("Dear king, New Text. Continue")) == ["told: 0"]
+    empty = {**window, "title": "", "items": []}
+    assert compare.told(empty, log()) == []
     beside = {**window, "speaks": False}
     assert compare.told(beside, log()) == []
     assert compare.told(beside, [(1, 0.0, "cancel", ""), *log("MAP. Grevno, castle")]) == ["told: 1", "cut off: 1"]

@@ -49,6 +49,17 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "cancel", "say New Entry", "show New Entry" }, sent);
         }
 
+        // As Ctrl, with which one silences NVDA in the credits: the button that comes later stands on the display alone.
+        [Fact]
+        public void Any_key_empties_the_display_for_what_follows_and_cuts_nothing_off()
+        {
+            nvda.Queue("Gold 8");
+            sent.Clear();
+            nvda.KeyPressed();
+            nvda.Queue("New Entry");
+            Assert.Equal(new[] { "say New Entry", "show New Entry" }, sent);
+        }
+
         private int Send(string call)
         {
             sent.Add(call);

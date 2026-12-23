@@ -47,10 +47,12 @@ namespace YesYourGraceAccess.Tests
             part.Parts.ForEach(under => Remove(under, names));
         }
 
+        public bool PassesClick => window.Attribute("never") != null;
+
         // As AC.Menu.IsClickable has it.
         public bool TakesClick(bool scene)
         {
-            return window.Attribute("never") == null && (!scene || window.Attribute("in_scene") != null);
+            return !PassesClick && (!scene || window.Attribute("in_scene") != null);
         }
 
         public static string[] Lines(string file)

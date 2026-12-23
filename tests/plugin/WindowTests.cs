@@ -181,6 +181,15 @@ namespace YesYourGraceAccess.Tests
             Assert.False(row.IsControl);
         }
 
+        // As in the weekly summary, where the payments stand under their heading.
+        [Fact]
+        public void As_a_window_opens_the_rows_under_a_heading_are_not_said()
+        {
+            Part summary = Text("", Text("TREASURY"), new Part { Name = "Row", Parts = { Text("Taxes"), Text("7") } }, Of(Role.Switch, "Stables"), Of(Role.Button, "Continue"));
+            var window = new Window(summary, new Meanings(new[] { "[Map]", "row Row" }, "Map"), words);
+            Assert.Equal(new[] { "TREASURY" }, window.Opening.Select(item => item.Text));
+        }
+
         [Fact]
         public void A_bar_says_how_full_it_is_out_of_the_number_at_its_end_or_of_the_things_along_it()
         {

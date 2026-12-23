@@ -55,6 +55,17 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(titles, GameWindow.All.Where(window => Read(window).Title.Length > 0).ToDictionary(window => window.Title, window => Read(window).Title));
         }
 
+        [Theory]
+        [InlineData("Confirm New Game", "Warning! Starting a new game will erase all of your previous save data. Are you sure you want to start a new game?")]
+        [InlineData("Game Over Screen", "Captions")]
+        [InlineData("Quest Log", "HEARINGS")]
+        [InlineData("Main Menu", "Continue")]
+        [InlineData("Letter", "header signature CONTINUE")]
+        public void As_it_opens_a_window_says_the_text_on_top_or_its_first_item(string title, string said)
+        {
+            Assert.Equal(said, string.Join(" ", ReadWithRows(Of(title)).Opening.Select(item => item.Text)));
+        }
+
         // The slider in the window of the answers is a clock that runs out.
         [Fact]
         public void The_controls_that_do_nothing_are_those_in_the_files()
@@ -243,6 +254,13 @@ namespace YesYourGraceAccess.Tests
         public void In_the_prologue_the_covered_part_of_the_panel_is_not_told()
         {
             Assert.Equal(new[] { "ARCHIVES", "MAP", "ALLIES", "OPTIONS" }, AsPlayed("Resource Panel", root => GameWindow.Remove(root, "Inventory", "ShigtLeft", "ShigtRight", "AgentsButton")));
+        }
+
+        // The heading hangs under the picture it belongs to.
+        [Fact]
+        public void The_credits_name_each_maker_with_what_they_did()
+        {
+            Assert.Equal(new[] { "Developed by, Brave At Night", "Published by, No More Robots", "FMOD", "Brave At Night team:" }, AsPlayed("Credits", root => { }).Take(4));
         }
 
         [Fact]

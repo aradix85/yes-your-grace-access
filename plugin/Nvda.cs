@@ -34,8 +34,15 @@ namespace YesYourGraceAccess
 
         public void Stop()
         {
-            shown.Clear();
+            KeyPressed();
             cancel();
+        }
+
+        // Whatever key it was, also one of NVDA itself or one that does nothing now: who presses it is done with what
+        // the display shows, and what comes next begins there anew.
+        public void KeyPressed()
+        {
+            shown.Clear();
         }
     }
 }

@@ -172,6 +172,35 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Continue", place.Press()?.Text);
         }
 
+        // Enter does nothing on a text, so who presses it to go on answers nothing.
+        [Fact]
+        public void A_text_above_something_to_choose_is_said_whole_and_one_stands_at_its_top()
+        {
+            var place = new Place(Of(Text("Warning! All is lost. Go on?"), Control("Yes"), Control("No")));
+            place.Opening();
+            Assert.Equal("Warning! All is lost. Go on?", place.Opening());
+            Assert.Null(place.Press());
+            Assert.Equal(new[] { "Warning!", "All is lost.", "Go on?", "Yes" }, new[] { 1, 1, 1, 1 }.Select(by => place.Move(by)?.Text));
+        }
+
+        [Fact]
+        public void What_comes_on_top_while_the_game_fills_the_window_is_what_is_said_and_where_one_stands()
+        {
+            var place = new Place(Of("Back", "Other"));
+            place.Opening();
+            place.Read(Of("Save 36", "Back", "Other"));
+            place.Opening();
+            Assert.Equal("Save 36", place.Opening());
+            Assert.Equal("Save 36", place.Press()?.Text);
+
+            place = new Place(Of("Yes", "No"));
+            place.Opening();
+            place.Read(Of(Text("Warning! Go on?"), Control("Yes"), Control("No")));
+            place.Opening();
+            Assert.Equal("Warning! Go on?", place.Opening());
+            Assert.Equal("Warning!", place.Move(1)?.Text);
+        }
+
         // The list of resolutions is filled in the frame after the options open, and the number of the week stands
         // in a title.
         [Fact]
