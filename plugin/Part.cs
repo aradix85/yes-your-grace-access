@@ -15,6 +15,9 @@ namespace YesYourGraceAccess
 
     internal sealed class Part
     {
+        // The object of the game it was read from: the same at every reading.
+        public object Thing { get; set; } = new();
+
         public string Name { get; set; } = string.Empty;
 
         public string Text { get; set; } = string.Empty;

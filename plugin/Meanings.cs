@@ -9,7 +9,7 @@ namespace YesYourGraceAccess
     // The first word of a line; what each does stands at the top of the file.
     internal enum Meaning
     {
-        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar,
+        Picture, Text, Colour, Object, Called, Title, Nothing, Hides, Last, Label, Mark, Of, Row, Switch, Bar, Beside,
     }
 
     internal sealed class Meanings

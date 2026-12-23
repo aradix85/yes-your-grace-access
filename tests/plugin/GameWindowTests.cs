@@ -129,7 +129,7 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void The_options_are_read_as_they_look()
         {
-            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, On", "V-Sync, On", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => Remove(root, "Template")));
+            Assert.Equal(new[] { "Resolution, Option A", "Fullscreen, On", "V-Sync, On", "Music, 0 percent", "SFX, 0 percent", "Voices, 0 percent", "LANGUAGE", "BACK" }, AsPlayed("Game Options", root => GameWindow.Remove(root, "Template")));
         }
 
         [Fact]
@@ -137,7 +137,7 @@ namespace YesYourGraceAccess.Tests
         {
             string[] rooms = { "CastleWall", "Gardens", "CouncilChamber", "ThroneRoom", "ThronreRoom", "BedChamber", "Dungeon" };
             string[] marks = rooms.SelectMany(room => new[] { room + "Icon", room + "Opt", room + "Loc" }).Except(new[] { "GardensLoc", "GardensOpt", "ThroneRoomIcon" }).ToArray();
-            Assert.Equal(new[] { "Castle Wall", "Gardens, a talk that is up to you, you are here", "Council Chamber", "Throne Room, you are needed here", "Bed Chamber", "Dungeon", "close" }, AsPlayed("Castle Map", root => Remove(root, marks)));
+            Assert.Equal(new[] { "Castle Wall", "Gardens, a talk that is up to you, you are here", "Council Chamber", "Throne Room, you are needed here", "Bed Chamber", "Dungeon", "close" }, AsPlayed("Castle Map", root => GameWindow.Remove(root, marks)));
         }
 
         [Fact]
@@ -148,12 +148,12 @@ namespace YesYourGraceAccess.Tests
                 Part map = root.Named("ScrollRect").Named("MapBackground");
                 map.Parts.RemoveAll(place => place.Name is not ("Grevno" or "Rue Location 1" or "Rue Location 2" or "Rue Location 3"));
                 Part open = map.Named("Rue Location 2");
-                map.Parts.Except(new[] { open }).ToList().ForEach(place => Remove(place, "LocationPanel"));
+                map.Parts.Except(new[] { open }).ToList().ForEach(place => GameWindow.Remove(place, "LocationPanel"));
                 open.IsOn = true;
                 open.Picture = "LocationLabelUnExplored";
                 open.Named("CharacterName").Text = "???";
                 open.Named("CharacterAlliance").Text = "";
-                Remove(root, "InviteButton", "InviteConfirmPanel", "ExploreConfirmPanel");
+                GameWindow.Remove(root, "InviteButton", "InviteConfirmPanel", "ExploreConfirmPanel");
             });
             Assert.Equal(new[]
             {
@@ -168,10 +168,10 @@ namespace YesYourGraceAccess.Tests
             IEnumerable<string> read = AsPlayed("Lord Panel", root =>
             {
                 root.Named("Lords").Parts.RemoveAll(lord => lord.Name is not ("King Talys" or "Lord Etton"));
-                Remove(root, "ResourcesText", "InfoPanel", "Special", "AwayImg", "DeadImg");
+                GameWindow.Remove(root, "ResourcesText", "InfoPanel", "Special", "AwayImg", "DeadImg");
                 Part talys = root.Named("King Talys"), etton = root.Named("Lord Etton");
-                Remove(talys, "InviteImg");
-                Remove(etton, "HasNewsIcon");
+                GameWindow.Remove(talys, "InviteImg");
+                GameWindow.Remove(etton, "HasNewsIcon");
                 etton.Named("Name").Colour = "46AA77";
                 etton.Named("CharacterImg").Picture = "ArtLord(62x62)_8";
                 etton.IsOn = true;
@@ -209,7 +209,7 @@ namespace YesYourGraceAccess.Tests
                 Part taxes = Row(rows, "Transfer(Clone)"), away = Row(rows, "AgentPayment(Clone)");
                 taxes.Named("Title").Text = "Taxes";
                 taxes.Named("GoldValue").Text = "7";
-                Remove(taxes, "ArmyValue", "ContentValue");
+                GameWindow.Remove(taxes, "ArmyValue", "ContentValue");
                 away.Named("Value").Text = "3W";
                 away.Named("Icon").Picture = "GeneralSend";
                 root.Named("TransferParent").Parts.Add(taxes);
@@ -217,8 +217,8 @@ namespace YesYourGraceAccess.Tests
                 root.Named("UpgradeParent").Parts.RemoveAll(upgrade => upgrade.Name != "Stables");
                 root.Named("ArmyCurrent").Share = 0.45f;
                 root.Named("SuppliesCurrent").Share = 0.13f;
-                Remove(root, "TextBg", "RemaningTime");
-                Remove(root.Named("ResourceSaving"), "PayToggle");
+                GameWindow.Remove(root, "TextBg", "RemaningTime");
+                GameWindow.Remove(root.Named("ResourceSaving"), "PayToggle");
             });
             Assert.Equal(new[]
             {
@@ -233,7 +233,7 @@ namespace YesYourGraceAccess.Tests
         {
             Assert.Equal(new[] { "against Atana", "1500 in the army of Davern", "1000 in the enemy army" }, AsPlayed("Battle GUI", root =>
             {
-                Remove(root, "RadoviaSymbol");
+                GameWindow.Remove(root, "RadoviaSymbol");
                 root.Named("DavernArmy").Text = "1500";
                 root.Named("EnemyArmy").Text = "1000";
             }));
@@ -242,7 +242,7 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void In_the_prologue_the_covered_part_of_the_panel_is_not_told()
         {
-            Assert.Equal(new[] { "ARCHIVES", "MAP", "ALLIES", "OPTIONS" }, AsPlayed("Resource Panel", root => Remove(root, "Inventory", "ShigtLeft", "ShigtRight", "AgentsButton")));
+            Assert.Equal(new[] { "ARCHIVES", "MAP", "ALLIES", "OPTIONS" }, AsPlayed("Resource Panel", root => GameWindow.Remove(root, "Inventory", "ShigtLeft", "ShigtRight", "AgentsButton")));
         }
 
         [Fact]
@@ -260,7 +260,7 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "Tasks:", "feed the cat", "delete", "Create a task", "tasks, closed" }, AsPlayed("Tasks Panel", (root, rows) =>
             {
                 Part task = Row(rows, "Task(Clone)");
-                Remove(task, "Placeholder");
+                GameWindow.Remove(task, "Placeholder");
                 task.Named("Text").Text = "feed the cat";
                 root.Named("TasksParent").Parts.Insert(1, task);
             }));
@@ -283,13 +283,6 @@ namespace YesYourGraceAccess.Tests
         private static Part Row(Func<List<Part>> rows, string name)
         {
             return rows().Single(row => row.Name == name);
-        }
-
-        // As the game does by switching off.
-        private static void Remove(Part part, params string[] names)
-        {
-            part.Parts.RemoveAll(under => names.Contains(under.Name));
-            part.Parts.ForEach(under => Remove(under, names));
         }
 
         // Whether what stands after the equals sign is an object too, and no word.
@@ -317,7 +310,7 @@ namespace YesYourGraceAccess.Tests
         private static Window ReadWithRows(GameWindow window, int rows = int.MaxValue)
         {
             Part root = window.Root;
-            Remove(root, "ResourceCover");
+            GameWindow.Remove(root, "ResourceCover");
             root.Parts.AddRange(window.Rows.Take(rows));
             return new Window(root, window.Meanings, GameWindow.Words);
         }

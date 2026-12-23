@@ -21,17 +21,35 @@ namespace YesYourGraceAccess
             Title = string.Join(Between, root.All().Where(part => part.IsTitle).SelectMany(Whole).ToArray());
             Items = Read(root).Where(item => item.Text.Length > 0 || item.Part.IsControl).ToList();
             Item.Number(Items.Where(item => item.Part.IsControl));
+            IsBeside = meanings.Find(Meaning.Beside, string.Empty) != null;
+            int controls = Items.Count(item => item.Part.IsControl);
+            HasControl = controls > 0;
+            IsMessage = controls == 1 && Items.Count > 1;
         }
 
         public string Title { get; }
 
         public List<Item> Items { get; }
 
+        // Lies beside the room and not over it.
+        public bool IsBeside { get; }
+
+        public bool HasControl { get; }
+
+        // Something to read and one thing to press: there is nothing to choose.
+        public bool IsMessage { get; }
+
+        // Grows with every window that opens; one that opens again gets a new number.
+        public int Opened { get; set; }
+
+        // Whether the game lets it be clicked now.
+        public bool TakesClick { get; set; }
+
         private IEnumerable<Item> Read(Part part)
         {
             if (part.IsTitle) return new Item[0];
             if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) }.Concat(Inside(part).SelectMany(Read));
-            return new[] { new Item(part, Join(Counting(part).Concat(Marks(part)))) }.Concat(Sentences.Cut(part.Text, words.Abbreviations).Select(text => new Item(part, text))).Concat(part.Parts.SelectMany(Read));
+            return new[] { new Item(part, Join(Counting(part).Concat(Marks(part)))) }.Concat(Sentences.Cut(part.Text, words.Abbreviations).Select((text, at) => new Item(part, text) { Nth = at + 1 })).Concat(part.Parts.SelectMany(Read));
         }
 
         private string[] Whole(Part part)

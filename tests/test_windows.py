@@ -51,6 +51,11 @@ def test_a_window_tells_every_picture_it_can_show_and_how_full_a_bar_is(found: d
     assert part(found["Weekly Income"], "ArmyCurrent").attrib["share"] == "1.0"
 
 
+def test_which_windows_never_take_a_click_and_which_do_during_a_scene(found: dict[str, ElementTree.Element]) -> None:
+    assert {title for title, window in found.items() if "never" in window.attrib} == {"Subtitles", "Hotspot"}
+    assert {title for title, window in found.items() if "in_scene" in window.attrib} == {"Text Prompt"}
+
+
 def test_the_rows_the_game_copies_are_there(found: dict[str, ElementTree.Element]) -> None:
     transfer = part(found["Weekly Income"], "Transfer(Clone)")
     assert [under.attrib["name"] for under in transfer] == [

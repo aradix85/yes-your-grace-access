@@ -40,6 +40,19 @@ namespace YesYourGraceAccess.Tests
 
         public Meanings Meanings => new(meanings, Title);
 
+        // As the game does by switching off.
+        public static void Remove(Part part, params string[] names)
+        {
+            part.Parts.RemoveAll(under => names.Contains(under.Name));
+            part.Parts.ForEach(under => Remove(under, names));
+        }
+
+        // As AC.Menu.IsClickable has it.
+        public bool TakesClick(bool scene)
+        {
+            return window.Attribute("never") == null && (!scene || window.Attribute("in_scene") != null);
+        }
+
         public static string[] Lines(string file)
         {
             return File.ReadAllLines(Beside(file));
@@ -62,7 +75,7 @@ namespace YesYourGraceAccess.Tests
             };
             var part = new Part
             {
-                Name = Said("name"), Text = Said("text"), Colour = Said("colour"), Picture = Said("picture"), Role = role, IsOn = Said("on") == "1",
+                Thing = element, Name = Said("name"), Text = Said("text"), Colour = Said("colour"), Picture = Said("picture"), Role = role, IsOn = Said("on") == "1",
                 Share = Said("share").Length == 0 ? 0 : float.Parse(Said("share"), CultureInfo.InvariantCulture),
             };
             part.Parts.AddRange(element.Elements().Select(PartOf));

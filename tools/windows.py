@@ -5,10 +5,11 @@ r"""Every window of the game as its files hold it, written out for the plugin's 
 A part is an object of the window, in the order the game keeps. Each counts as switched on, since the
 game may switch it on. A text is the one the running game begins with: the engine overwrites a good
 deal of them from its own list of elements, and empties what it fills while playing. It puts pictures
-of its own in as well, under another name than the file has. After the parts
-of a window stand all pictures it can show, those that a script puts there while playing too, and the
-rows the game makes in it while playing, as copies of an object that some script holds. After the
-windows stand the texts of the game with their numbers, but for what people say and answer.
+of its own in as well, under another name than the file has. A window that never takes a click says so,
+and one that takes it during a scene too. After the parts of a window stand all pictures it can show,
+those that a script puts there while playing too, and the rows the game makes in it while playing, as
+copies of an object that some script holds. After the windows stand the texts of the game with their
+numbers, but for what people say and answer.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -30,6 +31,7 @@ COPIED = [  # in which window, which script, and what it copies
     ("Tasks Panel", "TasksPanel", "taskPrefab"),
     ("Quest Log", "QuestLogManager", "questPrefab"),
 ]
+CLICKED = {"never": "ignoreMouseClicks", "in_scene": "canClickInCutscene"}
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
 SPOKEN = (0, 2)  # the kinds of text that are a line of dialogue or an answer
 UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
@@ -44,7 +46,7 @@ def windows(files: assets.Files) -> ElementTree.Element:
         for pointer in manager["menus"]:
             where, menu = files.follow(place, pointer)
             elements = [_element(files, where, part) for part in menu["elements"]]
-            window = ElementTree.SubElement(found, "window", title=menu["title"])
+            window = ElementTree.SubElement(found, "window", {"title": menu["title"], **_clicked(menu)})
             _add(window, *_tree(files, where, menu["canvas"]), elements)
             for title, script, field in COPIED:
                 if title == menu["title"]:
@@ -57,6 +59,11 @@ def windows(files: assets.Files) -> ElementTree.Element:
         if line["textType"] not in SPOKEN:
             ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
+
+
+def _clicked(menu: assets.Fields) -> dict[str, str]:
+    """When a window takes no click, and that one takes it during a scene too (AC.Menu.IsClickable)."""
+    return {name: "1" for name, field in CLICKED.items() if menu[field]}
 
 
 def _element(files: assets.Files, where: Any, pointer: assets.Pointer) -> tuple[str, assets.Fields]:
