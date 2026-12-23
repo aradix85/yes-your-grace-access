@@ -14,4 +14,6 @@ When there is something to answer you hear the last line again and stand on it, 
 
 In a room the arrows go through all that is in the picture: the people first, then the things, then the ways out, each from left to right. Several with one name are counted from the left, such as Swords 1 and Swords 2, and in a talk people keep the number they have in the list. You hear who waits to speak to you, whether you sit on your throne, and when your advisor has advice. As you come in, the name of the room is said.
 
+Enter uses who or what was last read out in a room: you call somebody who waits, talk to somebody, sit down on your throne or stand up, look at a thing, go through a door on the wall. When that is over, or a window over the room is closed, you hear where you stand in the list, so you know that you are free again.
+
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

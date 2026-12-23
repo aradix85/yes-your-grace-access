@@ -1,4 +1,5 @@
-// What a player does with the mouse, done to a control of a window without one.
+// What a player does with the mouse, done without one to a control of a window or to who or what is in a room.
+using AC;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,15 +15,26 @@ namespace YesYourGraceAccess
         public static void Use(Part control, Key key)
         {
             var thing = (GameObject)control.Thing;
-            if (key == Key.Press)
+            if (control.Role is Role.Person or Role.Thing)
+            {
+                Use(thing.GetComponentInChildren<Hotspot>());
+            }
+            else if (key == Key.Press)
             {
                 ExecuteEvents.Execute(thing, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
-                return;
             }
+            else
+            {
+                ExecuteEvents.Execute(thing, new AxisEventData(EventSystem.current) { moveDir = key == Key.Less ? MoveDirection.Left : MoveDirection.Right }, ExecuteEvents.moveHandler);
+                Slider slider = thing.GetComponent<Slider>();
+                slider.onValueChanged.Invoke(slider.value);
+            }
+        }
 
-            ExecuteEvents.Execute(thing, new AxisEventData(EventSystem.current) { moveDir = key == Key.Less ? MoveDirection.Left : MoveDirection.Right }, ExecuteEvents.moveHandler);
-            Slider slider = thing.GetComponent<Slider>();
-            slider.onValueChanged.Invoke(slider.value);
+        // As the engine does at a click, which leaves who or what has no use for one alone. A place to walk into has nothing here.
+        private static void Use(Hotspot there)
+        {
+            if (there != null && there.HasContextUse()) KickStarter.playerInteraction.UseHotspot(there);
         }
     }
 }

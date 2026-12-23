@@ -17,6 +17,7 @@ namespace YesYourGraceAccess
         private List<Item> offered = new();  // the list in which that was pressed
         private Window? known;  // as it was last told, but for what covered it for a while
         private string? told, shown;  // all its words when it was last told, and at the frame before
+        private bool isBack;  // a room that was away, of which nothing was told since
 
         public Place(Window window)
         {
@@ -27,14 +28,14 @@ namespace YesYourGraceAccess
         public Window Window { get; private set; }
 
         // Whether there is nothing to tell by itself.
-        public bool IsTold => pressed == null && told == Window.AllText;
+        public bool IsTold => pressed == null && !isBack && told == Window.AllText;
 
         // What the last key brought about was not told yet.
         public bool IsAnswering => pressed != null;
 
-        // Nothing of it was told yet, or not what the last key brought about, or not what was typed: there is nothing yet a
-        // key can do with it.
-        public bool Waits => known == null || pressed != null || known.IsTypedIn;
+        // Nothing of it was told yet, or not since it is back, or not what the last key brought about, or not what was typed:
+        // there is nothing yet a key can do with it.
+        public bool Waits => known == null || pressed != null || isBack || known.IsTypedIn;
 
         private Item At => path.Select(stand => Window.Items.Find(stand.Item.Equals)).OfType<Item>().FirstOrDefault() ?? path.Last().Near(Window.Items) ?? Window.Items[0];
 
@@ -61,14 +62,18 @@ namespace YesYourGraceAccess
             string text = Sentences.Join(known == null ? Opening(news) : Changes(known));
             if (known == null || !Window.IsCovered) known = Window;
             pressed = null;
+            isBack = false;
             return text;
         }
 
-        // The list was away: what stands in it has to be heard again.
+        // The list was away: what stands in it has to be heard again. A room says by itself where one stands when it is back,
+        // or it would be silent after the last line of a talk, and nobody would know that the king is free.
         public void Leave()
         {
             said = null;
             heard = null;
+            shown = null;
+            isBack = Window.IsRoom;
         }
 
         // Another list came before this one: nothing more is brought here by the last key.
@@ -121,7 +126,7 @@ namespace YesYourGraceAccess
 
         // What can be pressed anew is in the list and not said, but for the one where one stands; the other items by
         // their name and what is new of them. The one that was pressed answers first. When one stands elsewhere, or the
-        // panel one stood in has gone, or the typing is done, that comes last.
+        // panel one stood in has gone, or a room is back, or the typing is done, that comes last.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
@@ -133,11 +138,11 @@ namespace YesYourGraceAccess
                 return Here().Select(item => item.Text);
             }
 
-            bool answers = pressed != null || leaves || (before.IsTypedIn && !Window.IsTypedIn);
+            bool answers = pressed != null || isBack || leaves || (before.IsTypedIn && !Window.IsTypedIn);
             Item? at = answers ? Say(At) : IsSaid() ? At : null;
             IEnumerable<string> others = since.Where(item => !item.Equals(at) && !(item.Part.IsControl && came.Contains(item))).Select(item => item.Text);
             if (at == null || !answers) return others;
-            if (pressed == null || !at.Equals(pressed)) return others.Concat(new[] { at.Text });
+            if (pressed == null || !at.Equals(pressed) || (isBack && at.Answer(pressed).Length == 0)) return others.Concat(new[] { at.Text });
             return new[] { at.Answer(pressed) }.Concat(others).Concat(Window.Items.Where(item => item.Part.Name == at.Part.Tells && !since.Contains(item)).Select(item => item.Text));
         }
 

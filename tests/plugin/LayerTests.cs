@@ -9,13 +9,14 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks, waits;  // NVDA, and a line of a talk
         private int begins;  // in so many frames
-        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here" }, nameof(Room)), words, -1);
+        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting" }, nameof(Room)), words, -1);
         private Window? room;
+        private bool sits;
 
         public LayerTests()
         {
@@ -480,10 +481,86 @@ namespace YesYourGraceAccess.Tests
             Frames(5, map);
             Assert.Equal("Gardens", heard.Last());
             Done();
-            Frames(15);
-            Assert.Equal("Gardens", heard.Last());
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "Throne" }, heard);
             Frames(1, Key.Press);
-            Assert.Equal("Throne", heard.Last());
+            Assert.Equal("Press Throne", heard.Last());
+        }
+
+        // Without that it would be silent after the last line, and nobody would know that the king is free again.
+        [Theory]
+        [InlineData(false, false, "Audry")]
+        [InlineData(true, false, "Audry")]
+        [InlineData(true, true, "cut", "Audry")]
+        public void After_a_talk_with_somebody_who_stays_their_name_is_said_once_and_no_Enter_before_that_calls_them_again(bool withAnswers, bool tooEarly, params string[] said)
+        {
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            Frames(1, Key.Press);
+            Enter(false, "Audry", "Throne");
+            Say("Audry: Your Grace.");
+            Frames(5);
+            if (withAnswers) Frames(5, Of(1, new[] { Text("Your Grace.") }.Concat(new[] { "Yes.", "No." }.Select(Button)).ToArray()));
+            Frames(5);
+            Enter(true, "Audry", "Throne");
+            heard.Clear();
+            if (tooEarly) Frames(1, Key.Press);
+            else Done();
+            Frames(20);
+            Done();
+            Frames(20);
+            Assert.Equal(said, heard);
+            Frames(1, Key.Press);
+            Assert.Equal("Press Audry", heard.Last());
+        }
+
+        [Fact]
+        public void As_long_as_the_king_walks_to_what_he_was_sent_to_nothing_is_said()
+        {
+            Enter(true, "Dusty", "Throne");
+            Frames(5);
+            Frames(1, Key.Press);
+            heard.Clear();
+            Frames(50);
+            Assert.Empty(heard);
+            Enter(false, "Dusty", "Throne");
+            Frames(5);
+            Enter(true, "Dusty", "Throne");
+            Frames(20);
+            Assert.Equal(new[] { "Dusty" }, heard);
+        }
+
+        [Fact]
+        public void What_a_key_changed_in_a_room_is_said_without_the_name()
+        {
+            Enter(true, "Throne");
+            Frames(5);
+            Frames(1, Key.Press);
+            Enter(false, "Throne");
+            Frames(5);
+            Enter(true, "Throne", "Audry");
+            sits = true;
+            Enter(true, "Throne", "Audry");
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "sitting" }, heard);
+        }
+
+        [Fact]
+        public void A_free_frame_between_two_scenes_says_nothing()
+        {
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            Enter(false, "Audry", "Throne");
+            Frames(5);
+            Done();
+            heard.Clear();
+            Enter(true, "Audry", "Throne");
+            Frames(1);
+            Enter(false, "Audry", "Throne");
+            Frames(20);
+            Assert.Empty(heard);
         }
 
         // That it comes as soon as NVDA is done, and nothing else with it.
@@ -499,7 +576,7 @@ namespace YesYourGraceAccess.Tests
         // The Throne Room with these in it, from left to right.
         private void Enter(bool isFree, params string[] names)
         {
-            room = throneRoom.Read(names.Select((name, at) => new Part { Thing = name, Text = name, Left = at, Role = name == "Throne" ? Role.Thing : Role.Person }), new Part(), isFree);
+            room = throneRoom.Read(names.Select((name, at) => new Part { Thing = name, Name = name, Text = name, Left = at, Role = name == "Throne" ? Role.Thing : Role.Person }), new Part { Thing = this, Name = "King", Picture = sits ? "Sits" : "" }, isFree);
         }
 
         private void Say(string line)
