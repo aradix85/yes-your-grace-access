@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
-    <ProjectReference Include="..\..\plugin\Herald.csproj" />
+    <ProjectReference Include="..\..\plugin\YesYourGraceAccess.csproj" />
     <Reference Include="$(Core)\BepInEx.dll" />
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll" />
     <Content Include="..\..\CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />

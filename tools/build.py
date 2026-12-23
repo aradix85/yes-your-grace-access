@@ -1,7 +1,7 @@
 r"""Compile the plugin and the bridge and put them in the game: python tools\build.py
 
 The loader, BepInEx 5 for 32 bits, has to be there already.
-To undo: delete Herald.dll and YesYourGraceBridge.dll from BepInEx\plugins.
+To undo: delete YesYourGraceAccess.dll and YesYourGraceBridge.dll from BepInEx\plugins.
 """
 
 import shutil
@@ -12,7 +12,7 @@ from pathlib import Path
 import game
 
 BASE = Path(__file__).parents[1]
-LIBRARIES = {"plugin": "Herald.dll", "bridge": "YesYourGraceBridge.dll"}  # per project what it makes
+LIBRARIES = {"plugin": "YesYourGraceAccess.dll", "bridge": "YesYourGraceBridge.dll"}  # per project what it makes
 
 
 def main() -> None:

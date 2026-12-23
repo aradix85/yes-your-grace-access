@@ -27,7 +27,7 @@ CHECKS = {
     "the bridge builds without a remark": [["dotnet", "build", "bridge", *BUILD]],
     "the plugin builds without a remark and passes its tests": [
         ["dotnet", "build", "tests/plugin", *BUILD],
-        [str(BASE / "tests" / "plugin" / "bin" / "Release" / "Herald.Tests.exe")],
+        [str(BASE / "tests" / "plugin" / "bin" / "Release" / "YesYourGraceAccess.Tests.exe")],
     ],
     **{
         f"{tests.stem} passes": [[*PYTHON, "coverage", "run", "-m", "pytest", "-q", "--tb=short", str(tests)]]

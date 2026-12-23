@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using BepInEx;
 using Xunit;
 
-namespace Herald.Tests
+namespace YesYourGraceAccess.Tests
 {
     public class PluginTests
     {

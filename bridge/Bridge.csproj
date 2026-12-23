@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The game's side of the bridge, a BepInEx 5 plugin of its own beside Herald, the
+  <!-- The game's side of the bridge, a BepInEx 5 plugin of its own beside the
        accessibility layer. The game runs the old Mono, hence .NET 3.5. -->
   <PropertyGroup>
     <TargetFramework>net35</TargetFramework>
