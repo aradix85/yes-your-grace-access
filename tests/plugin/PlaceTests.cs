@@ -102,6 +102,23 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
+        public void Of_two_controls_it_lay_in_one_stands_on_the_inner_one()
+        {
+            Part Town(params Part[] its)
+            {
+                Part town = Control("Totkun"), house = Control("House");
+                house.Parts.AddRange(its);
+                town.Parts.Add(house);
+                return town;
+            }
+
+            var place = new Place(Of(Town(Control("Explore"))));
+            place.To(2);
+            place.Read(Of(Town()));
+            Assert.Equal(new[] { "House" }, Texts(place.Here()));
+        }
+
+        [Fact]
         public void An_item_that_gets_other_words_just_before_Enter_is_not_pressed()
         {
             var place = new Place(Of(Control("Slot", "Crown"), Control("Next")));
@@ -311,6 +328,19 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Sevno", place.Press()?.Text);
         }
 
+        // As a section of the Archives.
+        [Theory]
+        [InlineData(Role.Switch)]
+        [InlineData(Role.Choice)]
+        public void A_switch_that_brings_several_things_to_press_does_not_move_the_list(object role)
+        {
+            var place = new Place(Of(Switch("Family", (Role)role, false), Control("Close")));
+            Told(place);
+            place.Press();
+            Assert.Equal("on", Told(place, Of(Switch("Family", (Role)role, true), Control("Letter"), Control("Wedding"), Control("Close"))));
+            Assert.Equal("Family, on", place.Press()?.Text);
+        }
+
         // Bought in an earlier week, or an agent who is away: it looks like any other and does not move.
         [Fact]
         public void A_switch_that_does_not_move_says_how_it_stands_and_one_that_does_what_it_changes()
@@ -468,12 +498,14 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Send", place.Move(1)?.Text);
         }
 
-        // The panel to choose whom stays as it was when one asks to send somebody to another place; that button goes with
-        // the switch it lies in.
-        [Fact]
-        public void The_same_button_of_another_place_goes_to_the_panel_that_is_open_already()
+        // The panel to choose whom stays open, as it was or with another number of weeks, when one asks to send somebody
+        // to another place.
+        [Theory]
+        [InlineData("1 week")]
+        [InlineData("2 weeks")]
+        public void The_same_button_of_another_place_goes_to_the_panel_that_is_open_already(string weeks)
         {
-            Window Map(string open, bool asks)
+            Window Map(string open, params Part[] asks)
             {
                 Part Town(string name)
                 {
@@ -482,22 +514,107 @@ namespace YesYourGraceAccess.Tests
                     return town;
                 }
 
-                return Of(new[] { Town("Totkun"), Town("Sevno") }.Concat(asks ? new[] { Control("General"), Control("Witch") } : Array.Empty<Part>()).ToArray());
+                return Of(new[] { Town("Totkun"), Town("Sevno") }.Concat(asks).ToArray());
             }
 
-            var place = new Place(Map("Totkun", false));
+            Part[] first = { Text("1 week"), Control("General"), Control("Witch") }, second = { Text(weeks), Control("General"), Control("Witch") };
+            var place = new Place(Map("Totkun"));
             Told(place);
             place.To(1);
             place.Press();
-            Assert.Equal("General", Told(place, Map("", true)));
-            place.To(1);
+            Assert.Equal("1 week. General", Told(place, Map("Totkun", first)));
+            place.To(2);
             place.Press();
-            Assert.Equal("on", Told(place, Map("Sevno", true)));
+            Assert.Equal(weeks == "1 week" ? "on" : "on. 2 weeks", Told(place, Map("Sevno", second)));
             place.Move(1);
             place.Press();
-            Assert.Equal("General", Told(place, Map("", true)));
+            Assert.Equal("General", Told(place, Map("Sevno", second)));
             place.Press();
-            Assert.Equal("Sevno", Told(place, Map("", false)));
+            Assert.Equal("Explore Sevno", Told(place, Map("Sevno")));
+        }
+
+        // As the tasks: the button that makes one and the one that deletes it have the same name in the game.
+        [Fact]
+        public void A_button_that_goes_with_its_own_panel_goes_to_no_other_that_is_open()
+        {
+            Window Tasks(params string[] tasks) => Of(tasks.SelectMany(task => new[] { Control(task), new Part { Thing = task + "delete", Name = "Button", Text = "delete", Role = Role.Button } }).Concat(new[] { new Part { Thing = "create", Name = "Button", Text = "Create", Role = Role.Button } }).ToArray());
+            var place = new Place(Of(Tasks().Items[0].Part, Control("Close")));
+            Told(place);
+            place.Press();
+            Assert.Equal("cat", Told(place, Tasks("cat")));
+            place.To(2);
+            place.Press();
+            Assert.Equal("dog", Told(place, Tasks("cat", "dog")));
+            place.Move(1);
+            place.Press();
+            Assert.Equal("Create", Told(place, Tasks("cat")));
+        }
+
+        // As the panels of the map, that go only once the message in another window was answered.
+        [Fact]
+        public void When_a_panel_goes_later_it_is_still_said_where_one_stands_then()
+        {
+            var place = new Place(Of("Send"));
+            Told(place);
+            place.Press();
+            Told(place, Of("Send", "General", "Witch"));
+            place.Press();
+            place.Leave();
+            place.Settle();
+            Assert.Equal("Send", Told(place, Of("Send", "Close")));
+            Assert.Equal("Send", place.Press()?.Text);
+        }
+
+        [Fact]
+        public void What_a_key_in_a_panel_changes_in_the_one_it_was_brought_from_does_not_move_the_list()
+        {
+            Window Map(string left) => Of(Control("Send"), Text(left), Control("General"), Control("Witch"), Control("More"), Control("Cancel"));
+            var place = new Place(Of("Send"));
+            Told(place);
+            place.Press();
+            Told(place, Of(Control("Send"), Text("3 left"), Control("General"), Control("Witch")));
+            place.Press();
+            Assert.Equal("More", Told(place, Map("3 left")));
+            place.Press();
+            Assert.Equal("2 left", Told(place, Map("2 left")));
+            Assert.Equal("More", place.Press()?.Text);
+        }
+
+        [Fact]
+        public void What_went_and_was_brought_again_by_a_key_in_its_panel_leads_back_to_that_key()
+        {
+            var place = new Place(Of("Send", "Less"));
+            Told(place);
+            place.Press();
+            Told(place, Of("Send", "Less", "General", "Witch"));
+            place.To(1);
+            place.Press();
+            Assert.Equal("", Told(place, Of("Send", "Less", "General")));
+            place.To(2);
+            place.Press();
+            Assert.Equal("", Told(place, Of("Send", "Less", "General", "Witch")));
+            place.To(3);
+            Assert.Equal("General", Told(place, Of("Send", "Less", "General")));
+        }
+
+        [Fact]
+        public void When_a_panel_goes_with_the_button_that_brought_it_one_is_on_what_came_after_that()
+        {
+            var place = new Place(Of("Send", "Grevno", "Sevno"));
+            Told(place);
+            place.Press();
+            Assert.Equal("General", Told(place, Of("Send", "Grevno", "Sevno", "General", "Witch")));
+            Assert.Equal("Grevno", Told(place, Of("Grevno", "Sevno")));
+        }
+
+        [Fact]
+        public void What_comes_after_an_item_is_as_the_list_was_when_it_was_last_there()
+        {
+            var place = new Place(Of("Audry", "Miller", "Door"));
+            place.To(1);
+            place.Read(Of("Audry", "Miller", "Throne", "Door"));
+            place.Read(Of("Audry", "Throne", "Door"));
+            Assert.Equal("Throne", place.Move(1)?.Text);
         }
 
         [Fact]

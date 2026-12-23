@@ -226,8 +226,8 @@ namespace YesYourGraceAccess.Tests
             MapWith("LocationPanel");
             isExplored = true;
             Look();
-            Assert.Equal("BELTOISE, explored", Told());
-            Assert.Equal("ExploreButton", attention.Front.Move(1)?.Part.Name);
+            Assert.Equal("BELTOISE, explored. Explore BELTOISE", Told());
+            Assert.Equal("ExploreButton", attention.Front.Press()?.Part.Name);
         }
 
         [Fact]

@@ -115,44 +115,52 @@ namespace YesYourGraceAccess
         }
 
         // What can be pressed anew is in the list and not said, but for the one where one stands; the other items by
-        // their name and what is new of them. The one that was pressed answers first, and when one stands elsewhere
-        // that comes last.
+        // their name and what is new of them. The one that was pressed answers first. When one stands elsewhere, or the
+        // panel one stood in has gone, that comes last.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
-            if (pressed != null) Bring(pressed.Part, came.FindAll(item => !offered.Contains(item)), since);
+            bool leaves = path.Length > 1 && !Window.Items.Contains(path[0].Item);
+            if (pressed != null) Bring(pressed, came.FindAll(item => !offered.Contains(item)), since);
             if (Window.IsMessage)
             {
                 if (!IsHeard()) StandAt(Window.Items[0]);
                 return Here().Select(item => item.Text);
             }
 
-            Item? at = pressed != null ? Say(At) : IsSaid() ? At : null;
+            bool answers = pressed != null || leaves;
+            Item? at = answers ? Say(At) : IsSaid() ? At : null;
             IEnumerable<string> others = since.Where(item => !item.Equals(at) && !(item.Part.IsControl && came.Contains(item))).Select(item => item.Text);
-            if (at == null || pressed == null) return others;
-            if (!at.Equals(pressed)) return others.Concat(new[] { at.Text });
+            if (at == null || !answers) return others;
+            if (pressed == null || !at.Equals(pressed)) return others.Concat(new[] { at.Text });
             return new[] { at.Answer(pressed) }.Concat(others).Concat(Window.Items.Where(item => item.Part.Name == at.Part.Tells && !since.Contains(item)).Select(item => item.Text));
         }
 
         // What came was brought by the key, and when that goes one is back where the last key outside it was pressed. A
-        // button moves the list to the panel it brings, which has more than one control or is a message; it brings one that
-        // was open already when something in it is new, or when a button of the same name brought it before, as that of
-        // another place on the map. Under a message what was pressed is only covered.
-        private void Bring(Part button, List<Item> came, List<Item> since)
+        // button moves the list to the panel it brings, which has more than one control. A button that did not go itself
+        // brings one that was open already too: when something in it is new, or when a button of the same name brought it
+        // before, as that of another place on the map. Under a message what was pressed is only covered.
+        private void Bring(Item button, List<Item> came, List<Item> since)
         {
-            if (!Window.IsMessage) StandAt(At);
-            Item? to = null;
-            if (came.Count > 0) panels.Add(new Panel(came, button.Name, path));
-            foreach (Panel open in panels.FindAll(open => !path.Any(stand => open.Items.Contains(stand.Item))))
+            if (!Window.IsMessage)
             {
-                open.Back = path;
-                List<Item> controls = Window.Items.FindAll(item => item.Part.IsControl && open.Items.Contains(item));
-                if (controls.Count <= (Window.IsMessage ? 0 : 1) || (open.By != button.Name && !open.Items.Exists(since.Contains))) continue;
-                open.By = button.Name;
-                to = controls[0];
+                StandAt(At);
+                panels.RemoveAll(open => !open.Items.Exists(Window.Items.Contains));
             }
 
-            if (to != null && button.Role == Role.Button) StandAt(to);
+            if (came.Count > 0) panels.Add(new Panel(came, button.Part.Name, path));
+            List<Panel> outside = panels.FindAll(open => !path.Any(stand => open.Items.Contains(stand.Item)));
+            outside.ForEach(open => open.Back = path);
+            bool stands = path[0].Item.Equals(button);
+            Panel? to = outside.FindLast(open => Controls(open).Count > 1 && (open.Items == came || (stands && (open.By == button.Part.Name || open.Items.Exists(since.Contains)))));
+            if (to == null || button.Part.Role != Role.Button) return;
+            to.By = button.Part.Name;
+            StandAt(Controls(to)[0]);
+        }
+
+        private List<Item> Controls(Panel panel)
+        {
+            return Window.Items.FindAll(item => item.Part.IsControl && panel.Items.Contains(item));
         }
 
         // Without words there is nothing to be heard.
@@ -209,11 +217,11 @@ namespace YesYourGraceAccess
 
             public Item Item { get; }
 
-            // When it has gone: the control it lay in, or else what comes after it, and at the end what was before it.
+            // When it has gone: what it lay in, or else what comes after it, and at the end what was before it.
             // Null when nothing of that is left.
             public Item? Near(List<Item> now)
             {
-                Item[] around = list.FindAll(item => item.Part.IsControl && item.Part != Item.Part && item.Part.All().Contains(Item.Part)).ToArray();
+                Item[] around = list.FindAll(item => item.Part != Item.Part && item.Part.All().Contains(Item.Part)).ToArray();
                 int at = list.IndexOf(Item);
                 return around.Reverse().Concat(list.Skip(at)).Concat(list.Take(at).Reverse()).Select(item => now.Find(item.Equals)).OfType<Item>().FirstOrDefault();
             }
