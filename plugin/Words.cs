@@ -30,5 +30,11 @@ namespace YesYourGraceAccess
         public string this[Word word] => this[word.ToString()];
 
         public string[] Abbreviations => this[Word.Abbreviations].Split(' ');
+
+        // With what belongs in its places, {0} and so on.
+        public string With(Word word, params object[] put)
+        {
+            return string.Format(CultureInfo.InvariantCulture, this[word], put);
+        }
     }
 }

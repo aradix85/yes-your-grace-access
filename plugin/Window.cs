@@ -96,7 +96,7 @@ namespace YesYourGraceAccess
             {
                 Role.Switch => Stands(part),
                 Role.Choice when part.IsOn => Stands(part),
-                Role.Slider => Said(Word.Percent, Math.Round(part.Share * 100)),
+                Role.Slider => words.With(Word.Percent, Math.Round(part.Share * 100)),
                 Role.Field when part.IsOn => words[Word.Typing],
                 Role.Bar => Full(part.Share, part.End > 0 ? part.End : int.Parse(Texts(part).Last(IsNumber), CultureInfo.InvariantCulture)),
                 _ => string.Empty,
@@ -110,12 +110,7 @@ namespace YesYourGraceAccess
 
         private string Full(float share, int end)
         {
-            return Said(Word.Of, Math.Round(share * end, 1), end);
-        }
-
-        private string Said(Word word, params object[] numbers)
-        {
-            return string.Format(CultureInfo.InvariantCulture, words[word], numbers);
+            return words.With(Word.Of, Math.Round(share * end, 1), end);
         }
 
         private IEnumerable<string> Texts(Part part)
