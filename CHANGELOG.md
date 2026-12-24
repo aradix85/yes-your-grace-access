@@ -22,6 +22,8 @@ Tab goes from the room to what lies beside it and back: first your resources, wi
 
 Some of what you carry goes into your hand, and you hear that it does. Enter then uses it on who or what was last read out, in the room or among what you carry, and after that it goes back by itself, which you hear as well, unless it was used up. Backspace puts it back unused. With nothing in your hand Backspace looks at what you carry, though most things have nothing to say then.
 
+When you get something to carry or it is gone, you hear that as soon as you are free again. The game itself shows most changes of gold, supplies, army and contentment as a message, and that is what you hear. A number that changed without one, as all of them can when a new week begins, is said as it now stands.
+
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.
 
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

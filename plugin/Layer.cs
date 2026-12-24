@@ -10,6 +10,7 @@ namespace YesYourGraceAccess
     {
         private readonly Attention attention = new();
         private readonly News news = new();
+        private readonly Numbers numbers = new();
         private readonly Nvda nvda;
         private readonly Action<Part, Key> use;
         private readonly Func<bool> goOn, putBack;
@@ -31,10 +32,16 @@ namespace YesYourGraceAccess
             lines.Enqueue(line);
         }
 
-        // News that no window shows.
-        public void Learn(string news)
+        // News, if there is any.
+        public void Learn(string text)
         {
-            messages.Enqueue(news);
+            if (text.Length > 0) messages.Enqueue(text);
+        }
+
+        // Another game was loaded or begun.
+        public void Forget()
+        {
+            numbers.Forget();
         }
 
         // A key goes before what is told in the same frame: it came before that was heard. While somebody types all keys are for
@@ -43,7 +50,9 @@ namespace YesYourGraceAccess
         public void Frame(Window? room, List<Window> open, Key? key)
         {
             attention.Look(room, open);
-            if (news.Look(open) is { Length: > 0 } text) messages.Enqueue(text);
+            List<Item> shown = news.Look(open);
+            Learn(TextOf(shown));
+            Learn(TextOf(numbers.Look(open, shown, attention.Front?.Window.Stays == true)));
             bool isQuiet = nvda.IsQuiet(), acts = key is Key down && !isTyping && Act(down);
             if (isQuiet && !acts) Tell();
             isTyping = open.Exists(window => window.IsTypedIn);
@@ -91,7 +100,7 @@ namespace YesYourGraceAccess
             Role? only = key switch { Key.Press => null, Key.LookOrPutBack => Role.Carried, _ => Role.Slider };
             if (place.Here() is { Count: > 0 } unheard)
             {
-                nvda.Replace(Sentences.Join(unheard.Select(item => item.Text)));
+                nvda.Replace(TextOf(unheard));
             }
             else if (place.Press(only) is Item used)
             {
@@ -102,6 +111,11 @@ namespace YesYourGraceAccess
             {
                 nvda.Stop();
             }
+        }
+
+        private static string TextOf(List<Item> items)
+        {
+            return Sentences.Join(items.Select(item => item.Text));
         }
     }
 }

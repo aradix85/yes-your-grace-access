@@ -34,6 +34,9 @@ namespace YesYourGraceAccess
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
 
+            AC.EventManager.OnFinishLoading += () => Guard(Forget);
+            AC.EventManager.OnRestartGame += () => Guard(Forget);
+
             // Asked right after this whether it has a time limit, and some seconds are too short to hear the answers.
             AC.EventManager.OnStartConversation += answers => answers.isTimed = false;
         }
@@ -45,8 +48,14 @@ namespace YesYourGraceAccess
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
             if (Input.anyKeyDown) nvda.KeyPressed();
             if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) nvda.Pause();
-            if (hand.Look() is { Length: > 0 } news) layer.Learn(news);
+            layer.Learn(hand.Look());
             layer.Frame(rooms.Read(), windows.Read(), keys.Pressed());
+        }
+
+        private void Forget()
+        {
+            hand.Forget();
+            layer.Forget();
         }
 
         private string Beside(string file)

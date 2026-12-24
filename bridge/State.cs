@@ -22,6 +22,12 @@ namespace YesYourGraceBridge
             .Where(menu => menu.IsOn() && menu.appearType != AppearType.WhenSpeechPlays && menu.appearType != AppearType.OnHotspot)
             .Select(menu => menu.title).ToArray());
 
+        // What the king has, so that every change of it stands in the log, whether the game tells of it or not: the week,
+        // the four resources, who is available of the four kinds of agents, and what is carried.
+        public static string Has => KickStarter.runtimeVariables == null ? "" : string.Join(", ", new[] { 0, 1, 2, 3, 4, 95, 97, 99, 101 }
+            .Select(id => GlobalVariables.GetVariable(id)).OfType<GVar>().Select(variable => variable.label + " " + variable.GetValue())
+            .Concat(KickStarter.runtimeInventory.localItems.Select(item => item.GetLabel(Language))).ToArray());
+
         public static object Now(string _)
         {
             Conversation talk = KickStarter.playerInput.activeConversation;

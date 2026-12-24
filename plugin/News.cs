@@ -10,14 +10,13 @@ namespace YesYourGraceAccess
         private readonly Dictionary<int, Window> told = new();  // each window as it last stood still
         private Window[] before = new Window[0];  // the readings of the frame before
 
-        // Empty when there is none. A window is not looked at before it stands still for a frame, since the game may
-        // still be filling it.
-        public string Look(List<Window> open)
+        // A window is not looked at before it stands still for a frame, since the game may still be filling it.
+        public List<Item> Look(List<Window> open)
         {
             foreach (int closed in told.Keys.Except(open.Select(window => window.Opened)).ToArray()) told.Remove(closed);
             Window[] still = open.Where(window => IsWatched(window) && before.Contains(window)).ToArray();
             before = open.ToArray();
-            return Sentences.Join(still.SelectMany(New).ToArray());
+            return still.SelectMany(New).ToList();
         }
 
         // How a window last stood as news, if it did: one can get its button later, as the credits do once they have rolled
@@ -32,11 +31,11 @@ namespace YesYourGraceAccess
             return !window.IsBeside && !window.PassesClick && !window.HasControl;
         }
 
-        private IEnumerable<string> New(Window window)
+        private List<Item> New(Window window)
         {
             Window? last = Told(window);
             told[window.Opened] = window;
-            return window == last ? new string[0] : window.Since(last).Select(item => item.Text);
+            return window == last ? new List<Item>() : window.Since(last);
         }
     }
 }

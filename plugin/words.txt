@@ -34,6 +34,10 @@ Typing = typing replaces it
 InHand = in your hand
 PutBack = {0} put back
 
+# What was not carried before, and what is carried no longer: {0} is its name.
+Got = got {0}
+Gone = {0} gone
+
 # What there is so many of.
 Gold = {0} gold
 Supplies = {0} supplies

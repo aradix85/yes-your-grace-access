@@ -30,7 +30,7 @@ namespace YesYourGraceBridge
         // What gets a line in the log whenever it changes.
         private static readonly Dictionary<string, Func<string>> watched = new()
         {
-            ["scene"] = () => State.Scene, ["mode"] = () => State.Mode, ["menus"] = () => State.Menus,
+            ["scene"] = () => State.Scene, ["mode"] = () => State.Mode, ["menus"] = () => State.Menus, ["has"] = () => State.Has,
         };
 
         private static readonly Dictionary<string, string> seen = new();

@@ -63,14 +63,14 @@ namespace YesYourGraceAccess.Tests
         public void What_the_game_is_still_filling_waits_until_it_stands_still()
         {
             Window half = Of(Text("one", "label")), full = Of(Text("one", "Gold"));
-            Assert.Equal(new[] { "", "", "Gold", "" }, new[] { half, full, full, full }.Select(window => news.Look(new List<Window> { window })));
+            Assert.Equal(new[] { "", "", "Gold", "" }, new[] { half, full, full, full }.Select(window => Look(news, window)));
         }
 
         [Fact]
         public void A_window_that_opens_again_is_said_again()
         {
             Assert.Equal("Gold", Heard(Of(Text("one", "Gold"))));
-            news.Look(new List<Window>());
+            Assert.Empty(news.Look(new List<Window>()));
             Assert.Equal("Gold", Heard(Of(Text("one", "Gold"))));
         }
 
@@ -101,8 +101,12 @@ namespace YesYourGraceAccess.Tests
         // The window as it stands for two frames.
         private string Heard(Window window, News? by = null)
         {
-            var open = new List<Window> { window };
-            return (by ?? news).Look(open) + (by ?? news).Look(open);
+            return Look(by ?? news, window) + Look(by ?? news, window);
+        }
+
+        private static string Look(News by, Window window)
+        {
+            return Sentences.Join(by.Look(new List<Window> { window }).Select(item => item.Text));
         }
 
         private static Window Of(params Part[] parts)

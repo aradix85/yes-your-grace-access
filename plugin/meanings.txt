@@ -141,7 +141,8 @@ object GeneralsLabel = Generals
 object WitchesLabel = Witches
 object HuntersLabel = Hunters
 object PigeonsLabel = Pigeons
-picture NextTurnActive_0 = EndWeek
+# Its picture is one that moves.
+object NextTurnButton = EndWeek
 object NextTurnButtonInactive = WeekGoesOn
 object ShigtLeft = ItemsBefore
 object ShigtRight = ItemsAfter
@@ -303,6 +304,18 @@ picture ContentIcon = Contentment
 picture QuestNewAndUpdate = AlsoUpdated
 picture QuestUpdateAndComplete = AlsoUpdated
 picture QuestNewUpdateComplete = AlsoNewAndUpdated
+# Which number beside the room the message tells of. These words need a number, so without one they are not said.
+picture GeneralHire = Generals
+picture GeneralSend = Generals
+picture GeneralReturn = Generals
+picture WitchHire = Witches
+picture WitchSend = Witches
+picture WitchReturn = Witches
+picture HunterHire = Hunters
+picture HunterSend = Hunters
+picture HunterReturn = Hunters
+picture PigeonSend = Pigeons
+picture PigeonReturn = Pigeons
 
 [Tasks Panel]
 beside

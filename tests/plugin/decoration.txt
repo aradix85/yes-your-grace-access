@@ -60,15 +60,11 @@ picture ExploreIconPressed
 picture GardensBtn
 picture GardensHover
 picture GeneralFire
-picture GeneralHire
-picture GeneralReturn
 picture GradientSplash
 picture Header
 picture HelpPanel
 picture HunterFire
-picture HunterHire
 picture HunterIcon
-picture HunterReturn
 picture IconSmallSupplyCrate
 picture Ilida_0
 picture InputFieldBackground
@@ -111,14 +107,13 @@ picture MinusBtnHover
 picture MinusBtnPress
 picture MonthlyIncomeBg
 picture NewQuest
+picture NextTurnActive_0
 picture NextTurnActiveHover
 picture NextTurnActivePressed
 picture NextTurnInactive
 picture Noaksy(62x62)_8
 picture NotificationBg
 picture PaperBg
-picture PigeonReturn
-picture PigeonSend
 picture QuestCompleted
 picture QuestLogSectionArrow
 picture QuestLogSectionArrowDown
@@ -154,9 +149,7 @@ picture Varid_8
 picture ViaLyt_8
 picture WhiteScreen
 picture WitchFire
-picture WitchHire
 picture WitchIcon
-picture WitchReturn
 picture WPSideButton
 picture WPSideButtonRight
 picture Yes, Your Grace Logo Light
@@ -164,8 +157,3 @@ picture Yes, Your Grace Logo No Flowers Small
 
 [Hotspot]
 picture HotspotBg
-
-[Notification Panel]
-picture GeneralSend
-picture HunterSend
-picture WitchSend

@@ -148,7 +148,8 @@ namespace YesYourGraceAccess
         // what is carried, which a button brings; the other items by their name and what is new of them. The one that was
         // pressed answers first. When one stands elsewhere, or the panel one stood in has gone, or a room is back, or the
         // typing is done, that comes last. When he walked further into a room, all that came into the picture is said, and
-        // who still stood on the way there stands on the last of it.
+        // who still stood on the way there stands on the last of it. What lies beside the room and cannot be
+        // pressed is not said here: its numbers are news of their own, and the rest goes with the week and with who waits.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
@@ -165,7 +166,7 @@ namespace YesYourGraceAccess
             if (IsThere) onward = null;
             bool answers = pressed != null || isBack || leaves || arrives || (before.IsTypedIn && !Window.IsTypedIn);
             Item? at = answers ? Say((arrives ? sight.LastOrDefault() : null) ?? At) : IsSaid() ? At : null;
-            bool IsNews(Item item) => (item.Part.Role == Role.Carried && pressed?.Part.Role == Role.Button) || !item.Part.IsControl || !came.Contains(item);
+            bool IsNews(Item item) => item.Part.IsControl ? !came.Contains(item) || (item.Part.Role == Role.Carried && pressed?.Part.Role == Role.Button) : !Window.IsBeside;
             IEnumerable<string> others = sight.Union(since.Where(IsNews)).Where(item => !item.Equals(at)).Select(item => item.Text);
             if (at == null || !answers) return others;
             if (pressed == null || !at.Equals(pressed) || (isBack && at.Answer(pressed).Length == 0)) return others.Concat(new[] { at.Text });

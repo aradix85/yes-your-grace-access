@@ -2,6 +2,7 @@
 // it is told that it is done, or is cut off.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "FurtherLeft = further left", "FurtherRight = further right", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "Gold = {0} gold", "FurtherLeft = further left", "FurtherRight = further right", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks, waits, holds;  // NVDA, a line of a talk, and the hand
@@ -667,20 +668,78 @@ namespace YesYourGraceAccess.Tests
             Told(new List<Window> { panel }, "Throne, sitting");
         }
 
-        // The game tells of those by a message.
-        [Fact]
-        public void The_numbers_that_changed_beside_the_room_meanwhile_are_not_told_as_one_comes_there()
+        // Told by Tab too, it would be heard twice.
+        [Theory]
+        [InlineData(Key.Aside)]
+        [InlineData(Key.Aside, Key.Aside)]
+        public void A_number_that_changes_beside_the_room_in_silence_is_news_wherever_one_stands_and_told_once(params object[] keys)
         {
-            Window Panel(int gold) => Beside(1, Text("Week: 1"), new Part { Thing = "gold", Text = gold + " gold" }, Button("ARCHIVES"));
+            Window Panel(int gold) => Beside(1, Text("Week: 1"), Gold("gold", gold, Role.Loose), Button("ARCHIVES"));
+            Window before = Panel(20), after = Panel(15);
             Enter(true, "Audry", "Throne");
-            Frames(5, Panel(20));
-            foreach (Key key in new[] { Key.Aside, Key.Aside }) Frames(1, Panel(20), key);
-            Frames(1, Panel(15), Key.Aside);
-            Assert.Equal("Week: 1", heard.Last());
+            Frames(5, before);
+            foreach (object key in keys) Frames(1, before, (Key)key);
+            Told(new List<Window> { after }, "15 gold");
+            Frames(1, after, Key.Aside);
             Done();
             heard.Clear();
-            Frames(20, Panel(15));
+            Frames(20, after);
             Assert.Empty(heard);
+        }
+
+        [Fact]
+        public void A_change_beside_the_room_of_which_a_message_told_is_not_said_again_by_what_was_used_there()
+        {
+            Window Panel(int gold) => Beside(1, Carried("Medicine"), Gold("gold", gold, Role.Loose), Button("ARCHIVES"));
+            Window before = Panel(20), after = Panel(15), behind = Panel(15);
+            behind.TakesClick = false;
+            Window side = Of(2, Gold("message", -5, Role.Row));
+            Enter(true, "Audry", "Throne");
+            Frames(5, before);
+            foreach (Key key in new[] { Key.Aside, Key.Press }) Frames(1, before, key);
+            Assert.Equal("Press Medicine", heard.Last());
+            Enter(false, "Audry", "Throne");
+            for (int time = 0; time < 5; time++) Frame(new List<Window> { behind, side });
+            Assert.Equal("-5 gold", heard.Last());
+            Enter(true, "Audry", "Throne");
+            Told(new List<Window> { after, side }, "Medicine");
+        }
+
+        [Fact]
+        public void What_changed_in_silence_waits_until_no_scene_and_no_window_goes_before_the_room()
+        {
+            Window Panel(int gold) => Beside(1, Text("Week: 1"), Gold("gold", gold, Role.Loose), Button("ARCHIVES"));
+            Window before = Panel(20), after = Panel(15);
+            Enter(true, "Audry", "Throne");
+            Frames(5, before);
+            Frames(1, before, Key.Press);
+            Enter(false, "Audry", "Throne");
+            heard.Clear();
+            Frames(20, after);
+            Assert.Empty(heard);
+            var both = new List<Window> { after, Of(2, Button("Gardens"), Button("Close")) };
+            Enter(true, "Audry", "Throne");
+            for (int time = 0; time < 5; time++) Frame(both);
+            Assert.Equal(new[] { "Gardens" }, heard);
+            Told(new List<Window> { after }, "15 gold");
+            Told(new List<Window> { after }, "Audry");
+        }
+
+        [Fact]
+        public void What_changed_in_silence_during_a_talk_comes_after_where_one_stands()
+        {
+            Window Panel(int gold) => Beside(1, Text("Week: 1"), Gold("gold", gold, Role.Loose), Button("ARCHIVES"));
+            Window before = Panel(20), after = Panel(15);
+            Enter(true, "Audry", "Throne");
+            Frames(5, before);
+            Frames(1, before, Key.Press);
+            Enter(false, "Audry", "Throne");
+            Frames(20, after);
+            Enter(true, "Audry", "Throne");
+            heard.Clear();
+            Frames(5, after);
+            Assert.Equal(new[] { "Audry" }, heard);
+            Told(new List<Window> { after }, "15 gold");
         }
 
         // With one button left between its numbers it is no message, which Enter would answer from any of them.
@@ -1035,6 +1094,11 @@ namespace YesYourGraceAccess.Tests
         private static Part Text(string text)
         {
             return new Part { Thing = text, Text = text };
+        }
+
+        private static Part Gold(string thing, int amount, Role role)
+        {
+            return new Part { Thing = thing, Text = amount.ToString(CultureInfo.InvariantCulture), Role = role, Words = { "Gold" } };
         }
 
         private static Part Carried(string text)

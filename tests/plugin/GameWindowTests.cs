@@ -297,6 +297,19 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "ARCHIVES", "MAP", "ALLIES", "OPTIONS" }, AsPlayed("Resource Panel", root => GameWindow.Remove(root, "Inventory", "ShigtLeft", "ShigtRight", "AgentsButton")));
         }
 
+        // The flower glows, in pictures that follow each other.
+        [Theory]
+        [InlineData("NextTurnActive_0")]
+        [InlineData("NextTurnActive_3")]
+        public void The_button_that_ends_the_week_has_its_name_whatever_picture_it_shows(string picture)
+        {
+            Assert.Equal("end the week", AsPlayed("Resource Panel", root =>
+            {
+                GameWindow.Remove(root, "ResourceCover", "NextTurnButtonInactive");
+                root.Named("NextTurnButton").Picture = picture;
+            }).Last());
+        }
+
         // The heading hangs under the picture it belongs to.
         [Fact]
         public void The_credits_name_each_maker_with_what_they_did()
