@@ -16,7 +16,7 @@ A line begins with what is the matter:
                   which mean something is for the reader to judge
     told          on a tour: so many times it was said by itself as it opened, its title with as much of its list as
                   the layer means to say then, where that should be once; or not at all, when it is empty,
-                  lies beside the room or lets the click through
+                  lies beside the room with something to press, or lets the click through
     cut off       on a tour: so many times something was cut off, though no key was pressed
 
 On a tour what was said by itself stands under the list, whichever window it came from. The game explains some

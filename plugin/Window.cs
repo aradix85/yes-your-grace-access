@@ -58,6 +58,9 @@ namespace YesYourGraceAccess
 
         public bool HasControl { get; }
 
+        // One can go through what is to be pressed, and through all that lies beside the room.
+        public bool HasList => HasControl || (IsBeside && Items.Count > 0);
+
         // Something to read and one thing to press: there is nothing to choose. What lies beside the room is none, since it
         // waits for no answer, and a line with one answer neither, or the Enter that goes on would give that.
         public bool IsMessage { get; }

@@ -49,13 +49,13 @@ namespace YesYourGraceAccess
         private Item At => path.Select(stand => Window.Items.Find(stand.Item.Equals)).OfType<Item>().FirstOrDefault() ?? path.Last().Near(Window.Items) ?? Window.Items[0];
 
         // The same window, read again. A message that shows something else has to be heard again when it is back. An item
-        // that has gone stays the place until the next key, since it may be back by then.
+        // that has gone stays the place until the next key, since it may be back by then. As long as the player can do nothing
+        // with the list it also stays between those it stood between: who is sent out passes the others on the way.
         public void Read(Window window)
         {
-            if (window == Window) return;
             Window = window;
             if (heard != window.AllText) heard = null;
-            if (window.Items.Find(path[0].Item.Equals) is Item still) StandAt(still);
+            if (window.TakesClick && !path[0].IsIn(window.Items) && window.Items.Find(path[0].Item.Equals) is Item still) StandAt(still);
         }
 
         // What is said by itself, once: as the window opens its title and what stands on top, and after that what
@@ -277,6 +277,11 @@ namespace YesYourGraceAccess
             }
 
             public Item Item { get; }
+
+            public bool IsIn(List<Item> now)
+            {
+                return now == list;
+            }
 
             // When it has gone: what it lay in, or else what comes after it, and at the end what was before it.
             // Null when nothing of that is left.

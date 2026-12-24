@@ -88,6 +88,35 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Resource Panel", Front);
         }
 
+        // A change of them is news of its own.
+        [Fact]
+        public void In_a_battle_one_goes_from_the_room_to_the_two_armies_and_back()
+        {
+            void Fight(string ours, string theirs) => played["Battle GUI"] = root =>
+            {
+                GameWindow.Remove(root, "AtanaSymbol");
+                (root.Named("DavernArmy").Text, root.Named("EnemyArmy").Text) = (ours, theirs);
+            };
+            Fight("500", "1000");
+            Open("Battle GUI, Notification Panel");
+            Look();
+            Assert.Equal("Throne Room", Front);
+            Assert.Equal("against Radovia", attention.Aside()!.Arrive().Text);
+            Look();
+            Assert.Equal(new[] { "500 in the army of Davern", "1000 in the enemy army", null }, new[] { 1, 1, 1 }.Select(by => attention.Front!.Move(by)?.Text));
+            Assert.Null(attention.Front!.Press());
+            Fight("490", "960");
+            Look();
+            Assert.Equal("", Told());
+            Assert.Equal(new[] { "960 in the enemy army" }, Here());
+            attention.Aside();
+            Assert.Equal("Throne Room", Front);
+            attention.Aside();
+            Close("Battle GUI");
+            Look();
+            Assert.Equal("Throne Room", Front);
+        }
+
         [Fact]
         public void What_lies_beside_the_room_is_left_when_it_goes_away_or_another_room_comes()
         {

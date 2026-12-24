@@ -14,7 +14,7 @@ namespace YesYourGraceAccess.Tests
         private readonly Dictionary<string, string> beside = new() { ["WeekLabel"] = "Week: 3", ["GoldLabel"] = "20", ["SuppliesLabel"] = "8", ["GeneralsLabel"] = "2", ["WitchesLabel"] = "2", ["HuntersLabel"] = "2", ["PigeonsLabel"] = "2" };
         private readonly List<KeyValuePair<string, string>> messages = new();  // picture and text
         private bool isOpen = true, isFree = true;
-        private Window? panel;  // as long as nothing in it changes the same one, as in the game
+        private Window? panel, fight;  // as long as nothing in it changes the same one, as in the game; the armies of a battle
 
         public NumbersTests()
         {
@@ -183,6 +183,17 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
+        public void The_armies_of_a_battle_are_news_at_once_and_are_not_told_again_when_the_king_is_free()
+        {
+            fight = Armies("1000");
+            Assert.Equal(new[] { "against Radovia", "500 in the army of Davern", "1000 in the enemy army" }, Heard());
+            (fight, isFree) = (Armies("960"), false);
+            Assert.Equal(new[] { "960 in the enemy army" }, Heard());
+            isFree = true;
+            Assert.Empty(Heard());
+        }
+
+        [Fact]
         public void Every_number_beside_the_room_has_the_word_of_a_message()
         {
             HashSet<string> told = new(DataFile.Lines(GameWindow.Lines(Meanings.File)).SkipWhile(line => line != "[Notification Panel]").Skip(1).TakeWhile(line => line[0] != '[').Where(line => line.Contains('=')).Select(line => line.Split('=')[1].Trim()));
@@ -203,6 +214,7 @@ namespace YesYourGraceAccess.Tests
             var now = new Window(Panel(), Of("Resource Panel").Meanings, GameWindow.Words);
             if (panel?.AllText != now.AllText) panel = now;
             if (isOpen) open.Add(panel);
+            if (fight != null) open.Add(fight);
             var heard = new List<Item>();
             for (int frame = 0; frame < frames; frame++)
             {
@@ -212,6 +224,14 @@ namespace YesYourGraceAccess.Tests
             }
 
             return heard.Select(item => item.Text).ToArray();
+        }
+
+        private static Window Armies(string theirs)
+        {
+            Part root = Of("Battle GUI").Root;
+            GameWindow.Remove(root, "AtanaSymbol");
+            (root.Named("DavernArmy").Text, root.Named("EnemyArmy").Text) = ("500", theirs);
+            return new Window(root, Of("Battle GUI").Meanings, GameWindow.Words) { Opened = 1 };
         }
 
         private Part Panel()

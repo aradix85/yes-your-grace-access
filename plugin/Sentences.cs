@@ -1,6 +1,7 @@
 // A text cut into its sentences, and texts joined to one. Three dots are a hesitation and not an end, and neither is a mark with
 // a small letter after it, nor an abbreviation; a new line always is one. Chinese and Japanese put no
-// space after a sentence.
+// space after a sentence. Marks alone, as the dashes under a letter without a name, go with the sentence before them, since
+// nobody would hear them.
 using System.Collections.Generic;
 using System.Linq;
 
@@ -20,7 +21,8 @@ namespace YesYourGraceAccess
                 if (at < text.Length - 1 && !IsEnd(text, at)) continue;
                 string sentence = text.Substring(start, at + 1 - start).Trim();
                 if (at < text.Length - 1 && text[at] != '\n' && abbreviations.Contains(sentence.Substring(sentence.LastIndexOf(' ') + 1))) continue;
-                if (sentence.Length > 0) sentences.Add(sentence);
+                if (sentence.Length > 0 && (sentences.Count == 0 || sentence.Any(char.IsLetterOrDigit))) sentences.Add(sentence);
+                else if (sentence.Length > 0) sentences[sentences.Count - 1] += " " + sentence;
                 start = at + 1;
             }
             return sentences;

@@ -41,7 +41,7 @@ namespace YesYourGraceBridge
                 Dictionary<string, object?> told = Told(window);
                 Traverse one = Traverse.Create(window);
                 told["window"] = names[one.Property("Opened").GetValue<int>()];
-                told["speaks"] = !one.Property("IsBeside").GetValue<bool>() && !one.Property("PassesClick").GetValue<bool>();
+                told["speaks"] = !(one.Property("IsBeside").GetValue<bool>() && one.Property("HasControl").GetValue<bool>()) && !one.Property("PassesClick").GetValue<bool>();
                 told["opening"] = one.Property("Opening").Property("Count").GetValue();
                 return told;
             }).ToList();

@@ -865,7 +865,7 @@ namespace YesYourGraceAccess.Tests
         {
             var root = new Part();
             root.Parts.AddRange(parts);
-            return new Window(root, new Meanings(new[] { "[*]", "title Title", "object New = New", "tells Entry = Description", "covers Cover" }, ""), words);
+            return new Window(root, new Meanings(new[] { "[*]", "title Title", "object New = New", "tells Entry = Description", "covers Cover" }, ""), words) { TakesClick = true };
         }
 
         private static Window Titled(string title, params string[] controls)

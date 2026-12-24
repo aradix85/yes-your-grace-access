@@ -1,6 +1,7 @@
 // The numbers that lie beside the room, such as the gold. When one changes, the game mostly shows that by a
 // message at the side of the screen, which is news already. A number that is not what its messages add up to, or that
-// changed without one, is told itself, as soon as the king is free and no message is still to come.
+// changed without one, is told itself, as soon as the king is free and no message is still to come. Those of a battle lie in
+// a window with nothing to press, and each change of that is news at once.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -24,7 +25,7 @@ namespace YesYourGraceAccess
         public List<Item> Look(List<Window> open, IEnumerable<Item> news, bool isFree)
         {
             messages.AddRange(news);
-            Window[] beside = open.Where(window => window.IsBeside).ToArray();
+            Window[] beside = open.Where(window => window is { IsBeside: true, HasControl: true }).ToArray();
             bool rests = beside.SequenceEqual(before), isSame = messages.Count == 0 && beside.SequenceEqual(known);
             before = beside;
             if (!isFree || !rests || isSame || open.Exists(window => window.Items.Exists(item => item.Part.Role == Role.Row))) return new List<Item>();

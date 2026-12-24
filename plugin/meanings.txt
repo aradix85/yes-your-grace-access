@@ -120,6 +120,9 @@ called = CastleWall
 [CastleWallSiege]
 called = CastleWall
 
+[Mountains]
+called = Mountains
+
 [Game Options]
 title MenuLabel
 label Resolution = ResolutionLabel
@@ -289,6 +292,7 @@ last Cancel
 called = GameMenu
 
 [Battle GUI]
+beside
 object DavernArmy = ArmyOfDavern
 object EnemyArmy = EnemyArmy
 picture RadoviaSymbol_0 = Radovia

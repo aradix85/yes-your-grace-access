@@ -470,6 +470,27 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Peasant", heard.Last());
         }
 
+        // As a unit in the battle that is sent out: it passes the others on its way, while the player cannot go through the list.
+        [Fact]
+        public void When_who_was_used_walks_off_past_the_others_one_stands_on_who_came_after_them_in_the_list_as_it_was()
+        {
+            Enter(true, "Archer", "Cook", "Miller", "Throne");
+            Frames(5);
+            foreach (Key key in new[] { Key.Down, Key.Press }) Frames(1, key);
+            Assert.Equal("Press Archer", heard.Last());
+            foreach (string[] around in new[] { new[] { "Archer", "Cook", "Miller", "Throne" }, new[] { "Cook", "Archer", "Miller", "Throne" }, new[] { "Cook", "Miller", "Archer", "Throne" } })
+            {
+                Enter(false, around);
+                Frames(3);
+            }
+
+            Enter(true, "Cook", "Miller", "Throne");
+            Done();
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "Archer gone. Cook" }, heard);
+        }
+
         [Fact]
         public void A_window_over_the_room_goes_before_it_and_the_place_in_the_room_is_kept()
         {
@@ -908,7 +929,7 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "Throne Room. Miller, first of 3 waiting. Audry", "Miller, first of 3 waiting", "Audry", "Miller, first of 3 waiting", "Cook, waiting", "Press Cook" }, heard.Where(one => one != "cut"));
         }
 
-        // The one who was called has left; the last one says that nobody waits behind them.
+        // The one who was called came forward, past the advisor, and has left; the last one says that nobody waits behind them.
         [Theory]
         [InlineData("Miller gone. Cook, first of 2 waiting. Audry", "Miller", "Cook", "Peasant")]
         [InlineData("Miller gone. Cook, alone waiting. Audry", "Miller", "Cook")]
@@ -922,6 +943,8 @@ namespace YesYourGraceAccess.Tests
             foreach (Key key in new[] { Key.Down, Key.Press }) Frames(1, key);
             line = waiting.Skip(1).ToArray();
             Enter(false, left.Append("Miller").Concat(around).ToArray());
+            Frames(5);
+            Enter(false, left.Concat(new[] { "Audry", "Miller", "Throne" }).ToArray());
             Frames(5);
             Enter(true, left.Concat(around).ToArray());
             heard.Clear();
@@ -1590,7 +1613,7 @@ namespace YesYourGraceAccess.Tests
         private static Window Flower(int opened, bool isOpen)
         {
             var root = new Part();
-            root.Parts.AddRange(new[] { Text("Week: 1"), new Part { Thing = isOpen, Name = isOpen ? "Open" : "Closed", Role = isOpen ? Role.Button : Role.Loose } });
+            root.Parts.AddRange(new[] { Text("Week: 1"), Button("ARCHIVES"), new Part { Thing = isOpen, Name = isOpen ? "Open" : "Closed", Role = isOpen ? Role.Button : Role.Loose } });
             return new Window(root, new Meanings(new[] { "[Beside]", "beside", "comes Open = Opened", "comes Closed = Closed" }, "Beside"), words) { Opened = opened, TakesClick = true };
         }
 

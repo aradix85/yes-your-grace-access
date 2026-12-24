@@ -28,7 +28,7 @@ namespace YesYourGraceAccess
 
         private static bool IsWatched(Window window)
         {
-            return !window.IsBeside && !window.PassesClick && !window.HasControl;
+            return !window.PassesClick && !window.HasControl;
         }
 
         private List<Item> New(Window window)

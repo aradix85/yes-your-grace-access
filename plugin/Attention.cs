@@ -1,6 +1,6 @@
 // Which list the keys go through. In front is the window opened last of those that take a click and have
 // something to press. Without one it is the room, which is read as a window too, or what lies beside the
-// room once the player went there; that never comes in front by itself, and no more than the room as long as the king is
+// room once the player went there, with something to press or without; that never comes in front by itself, and no more than the room as long as the king is
 // not free, though the game lets it be clicked for some frames around a choice. When nothing takes a click, as between
 // two steps of a scene, no list is in front and every place is kept.
 using System;
@@ -24,10 +24,10 @@ namespace YesYourGraceAccess
         {
             Window[] all = new[] { room, ours }.OfType<Window>().Concat(open).ToArray();
             foreach (int closed in places.Keys.Except(all.Select(window => window.Opened)).ToArray()) places.Remove(closed);
-            foreach (Window window in all.Where(window => window.HasControl && places.ContainsKey(window.Opened))) places[window.Opened].Read(window);
+            foreach (Window window in all.Where(window => window.HasList && places.ContainsKey(window.Opened))) places[window.Opened].Read(window);
 
             if (room != null && (room.Opened != entered || all.All(window => window.Opened != went))) went = entered = room.Opened;
-            clicked = all.Where(window => window != ours && window.TakesClick && window.HasControl).ToArray();
+            clicked = all.Where(window => window != ours && window.TakesClick && window.HasList).ToArray();
             Window? before = clicked.Where(window => window != room && !window.IsBeside).OrderBy(window => window.Opened).LastOrDefault();
             around = before == null && room?.TakesClick == true ? clicked : new Window[0];
             Show(ours ?? before ?? around.FirstOrDefault(window => window.Opened == went));

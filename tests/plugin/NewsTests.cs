@@ -48,12 +48,19 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("", Heard(Of(Row(Text("week", "week 5")))));
         }
 
+        // As the two armies of a battle, which lie beside the room too, but with nothing to press.
         [Fact]
-        public void What_lies_beside_the_room_or_lets_the_click_through_is_no_news()
+        public void What_lies_beside_the_room_is_news_when_it_has_nothing_to_press_and_what_lets_the_click_through_is_none()
         {
-            var root = new Part();
-            root.Parts.Add(Text("one", "Gold"));
-            Assert.Equal("", Heard(new Window(root, new Meanings(new[] { "[*]", "beside" }, ""), words)));
+            Window Beside(params Part[] parts)
+            {
+                var root = new Part();
+                root.Parts.AddRange(parts);
+                return new Window(root, new Meanings(new[] { "[*]", "beside" }, ""), words);
+            }
+
+            Assert.Equal("", Heard(Beside(Text("one", "Gold"), Button("Archives"))));
+            Assert.Equal("1500", Heard(Beside(Text("one", "1500"))));
             Window passed = Of(Text("one", "Gold"));
             passed.PassesClick = true;
             Assert.Equal("", Heard(passed));

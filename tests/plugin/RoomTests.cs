@@ -227,9 +227,9 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
-        public void The_rooms_of_the_castle_have_the_name_the_game_gives_them()
+        public void The_rooms_he_walks_in_have_a_name_of_the_game()
         {
-            Assert.Equal(new[] { "ThroneRoom Throne Room", "CastleWallSiege Castle Wall", "Gardens Gardens", "Dungeon Dungeon", "BedChamber Bed Chamber", "CastleWallDay Castle Wall", "CouncilChamber Council Chamber", "CastleWallIntro Castle Wall" },
+            Assert.Equal(new[] { "ThroneRoom Throne Room", "Mountains Mountains", "CastleWallSiege Castle Wall", "Gardens Gardens", "Dungeon Dungeon", "BedChamber Bed Chamber", "CastleWallDay Castle Wall", "CouncilChamber Council Chamber", "CastleWallIntro Castle Wall" },
                 GameWindow.Rooms.Where(room => Whole(room).Title.Length > 0).Select(room => room.Title + " " + Whole(room).Title));
         }
 

@@ -32,8 +32,8 @@ namespace YesYourGraceAccess
             Scene now = SceneManager.GetActiveScene();
             if (room == null || now != scene) room = new Room(new Meanings(lines, now.name, nameof(Room)), words, --last);
             scene = now;
-            Camera eye = Camera.main;
-            Vector2 low = eye.ViewportToWorldPoint(Vector3.zero), high = eye.ViewportToWorldPoint(Vector3.one);
+            Camera eye = Eye();
+            Vector2 middle = eye.transform.position, half = new Vector2(Camera.main.aspect, 1) * eye.orthographicSize, low = middle - half, high = middle + half;
             var view = new View
             {
                 King = new Part { Thing = KickStarter.player.gameObject, Name = KickStarter.player.name, Picture = KickStarter.player.idleAnimSprite, Left = KickStarter.player.transform.position.x },
@@ -54,6 +54,14 @@ namespace YesYourGraceAccess
         public string NameOf(Char somebody)
         {
             return room?.NameOf(somebody.gameObject) ?? Called(somebody);
+        }
+
+        // What shows the room, or will in a moment: the picture slides and shakes on its way there, and who can be seen only
+        // then has not come in. Some rooms have one fixed picture and nothing to go to.
+        private static Camera Eye()
+        {
+            _Camera next = KickStarter.mainCamera.attachedCamera;
+            return next == null ? Camera.main : next.Camera;
         }
 
         // Whatever has its middle between those corners; what is switched off has nothing there for the pointer to find. And
