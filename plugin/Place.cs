@@ -72,13 +72,20 @@ namespace YesYourGraceAccess
             return text;
         }
 
-        // The player comes here by a key, and where one stands is the answer to that. What changed in the room meanwhile is
-        // told after it; beside the room that are numbers and what is carried, of which the change is news of its own.
-        public Item Arrive()
+        // The player comes here by a key, one that goes straight to something or else to where one stood, and that is the answer.
+        // What changed in the room meanwhile is told after it; beside the room that are numbers and what is carried, of which the
+        // change is news of its own.
+        public Item Arrive(Item? at = null)
         {
             if (Window.IsBeside) SetKnown();
             isBack = false;
-            return Say(At);
+            return Say(at ?? At);
+        }
+
+        // Whether one stands there and heard that.
+        public bool IsAt(Item item)
+        {
+            return IsSaid() && At.Equals(item);
         }
 
         // The list was away: what stands in it has to be heard again. The room and what lies beside it say by themselves where

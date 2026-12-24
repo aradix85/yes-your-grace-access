@@ -9,6 +9,7 @@ namespace YesYourGraceAccess
         // Who, what and which ways out lie in the picture or in what it can still show, and who waits in the line, in any order.
         public List<Part> Found { get; } = new();
 
+        // He stands somewhere too, also when he is not told himself.
         public Part King { get; set; } = new();
 
         // The edges of the picture.

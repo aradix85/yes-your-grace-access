@@ -23,6 +23,7 @@
 #   covers NAME            lies over all the rest of the window as long as it is there
 #   covers NAME = OTHER    the same, but for OTHER, which lies on top as well and is told only then
 #   beside                 the window lies beside the room and not over it
+#   key NAME = KEY         that key goes straight to it; KEY is its name in the settings file
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
 # Under [Talk] stand no windows but people: those who have no name under the mouse, or one from inside the game.
@@ -76,6 +77,15 @@ last LeaveRightTop
 last DoorsHotspot
 last BottomDoors
 last TopDoors
+# All that lead to the castle map.
+key Trigger2D Left = CastleMap
+key Trigger2D Right = CastleMap
+key LeaveLeft = CastleMap
+key LeaveRight = CastleMap
+key LeaveLeftBottom = CastleMap
+key LeaveRightBottom = CastleMap
+key LeaveRightTop = CastleMap
+key DoorsHotspot = CastleMap
 # Not of the game but made by us, where a room is wider than the picture.
 last FurtherLeft
 last FurtherRight
@@ -83,6 +93,7 @@ last FurtherRight
 [ThroneRoom]
 called = ThroneRoom
 mark King Eryk = ThroneHotspot
+key ThroneHotspot = Throne
 picture ErykIdle = Standing
 picture ErykIdleNoCrown = Standing
 picture ThroneIdle = Sitting
@@ -158,6 +169,11 @@ nothing ResourceCover
 # After what is carried: when the last of that is used one stands on what comes next, and that may not be the end of the week.
 last Buttons
 hides ResourceCover = Labels, NextTurnButton, NextTurnButtonInactive
+key ArchivesButton = Archives
+key MapButton = Map
+key AlliesButton = Allies
+key NextTurnButton = EndWeek
+key NextTurnButtonInactive = EndWeek
 
 [Castle Map]
 called = CastleMap
@@ -183,6 +199,7 @@ mark ThroneRoomOpt = ThroneRoom
 mark BedChamberOpt = BedChamber
 mark DungeonOpt = Dungeon
 last CloseCastleMap
+key CloseCastleMap = CastleMap
 
 [Map]
 title MapBorder

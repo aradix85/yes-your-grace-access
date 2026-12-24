@@ -94,7 +94,7 @@ namespace YesYourGraceAccess.Tests
             Window read = room.Read(view);
             Assert.Equal(new[] { "Cook, waiting", "Miller, waiting", "General, first of 3 waiting", "Audry", "Crown", "further left" }, read.Items.Select(item => item.Text));
             Assert.Equal(new[] { "General, first of 3 waiting", "Audry" }, read.Opening.Select(item => item.Text));
-            Assert.Equal(new[] { soldier.Thing }, read.Beyond);
+            Assert.Equal(new[] { soldier }, read.Beyond);
             Assert.Equal(soldier.Left, read.Items.Last().Part.Left);
             view.Found.Remove(soldier);
             Assert.DoesNotContain("further left", room.Read(view).Items.Select(item => item.Text));
@@ -107,6 +107,33 @@ namespace YesYourGraceAccess.Tests
             Part cook = Person("Cook", -2), miller = Person("Miller", -1);
             (miller.InLine, cook.InLine) = (2, 3);
             Assert.Equal(new[] { "Cook, waiting", "Miller, first of 2 waiting" }, Read(cook, miller).Take(2));
+        }
+
+        // The Gardens have one door, which can lie beside the picture; he walks to it all the same.
+        [Fact]
+        public void A_key_goes_to_the_way_out_that_is_nearest_to_the_king_and_to_a_door_beside_the_picture()
+        {
+            string? Goes(Room room, float king, params Part[] found)
+            {
+                View view = See(found, new Part { Left = king }, true);
+                (view.Left, view.Right) = (-3, 3);
+                return room.Read(view).For(Key.CastleMap)?.Name;
+            }
+
+            Part[] both = { Way("Trigger2D Left", -2.4f), Way("Trigger2D Right", 2.7f), Thing("ThroneHotspot", 0) };
+            Assert.Equal(new[] { "Trigger2D Left", "Trigger2D Right" }, new[] { -1f, 1f }.Select(king => Goes(room, king, both)));
+            Assert.Equal("DoorsHotspot", Goes(Of("Gardens"), -3, Thing("Bench", 1), Thing("DoorsHotspot", 3.4f, "Door")));
+            Assert.Null(Goes(Of("CastleWallDay"), 0, Thing("BottomDoors", 1, "Door")));
+        }
+
+        // Who walks about is nearer or farther without another word in the list.
+        [Fact]
+        public void Which_way_out_is_nearest_goes_by_where_the_king_is_now()
+        {
+            View At(float king) => See(new[] { Way("Trigger2D Left", -2.4f), Way("Trigger2D Right", 2.7f) }, new Part { Thing = room, Left = king }, true);
+            Window left = room.Read(At(-1));
+            Assert.Equal(-2.4f, left.For(Key.CastleMap)?.Left);
+            Assert.Equal(2.7f, room.Read(At(1)).For(Key.CastleMap)?.Left);
         }
 
         [Fact]

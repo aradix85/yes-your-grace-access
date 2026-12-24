@@ -24,6 +24,12 @@ Tab goes from the room to what lies beside it and back: first your resources, wi
 
 Some of what you carry goes into your hand, and you hear that it does. Enter then uses it on who or what was last read out, in the room or among what you carry, and after that it goes back by itself, which you hear as well, unless it was used up. Backspace puts it back unused. With nothing in your hand Backspace looks at what you carry, though most things have nothing to say then.
 
+Some keys go straight to something, whether you stand in the room or beside it. P calls the first of those who wait, who comes forward only when you sit on your throne. T sits down on the throne or stands up. C lets the king walk to the castle map, by the nearest way out, and closes that map again. N goes to the end of the week: you hear that you are there, and N once more, right after that, ends it. As long as people wait for you it says that the week cannot end yet.
+
+A opens the archives, M the map and L the allies, also from one to the other, and the same key closes them again. As long as one of these is open, the keys for the room and for the week do nothing. No key does anything when what it goes to is not there, or when something lies over it.
+
+F1 reads out all keys with what they do, and you can go through that list with the arrows. F1 again or Enter closes it, and so does any key that goes somewhere else. Escape closes it too, but opens the menu of the game as well, or closes the window you were in. You can change every key in the settings file of BepInEx, and the list then names the ones you chose.
+
 When you get something to carry or it is gone, you hear that as soon as you are free again. The game itself shows most changes of gold, supplies, army and contentment as a message, and that is what you hear. A number that changed without one, as all of them can when a new week begins, is said as it now stands.
 
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.

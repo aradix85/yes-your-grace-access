@@ -13,11 +13,13 @@ namespace YesYourGraceAccess
     {
         private const string Between = ", ", Number = "{0}";
         private readonly Words words;
+        private readonly Meanings meanings;
         private readonly List<Item> top;
 
         public Window(Part root, Meanings meanings, Words words)
         {
             this.words = words;
+            this.meanings = meanings;
             IsCovered = meanings.Apply(root);
             Title = string.Join(Between, root.All().Where(part => part.IsTitle).SelectMany(Whole).ToArray());
             Items = Read(root).Where(item => item.Text.Length > 0 || item.Part.IsControl).ToList();
@@ -77,14 +79,25 @@ namespace YesYourGraceAccess
         // Whether the king is on his way somewhere in this room.
         public bool IsWalkedIn { get; set; }
 
+        // Where he is in it.
+        public float KingAt { get; set; }
+
         // Who and what is in this room, but not in the picture now.
-        public object[] Beyond { get; set; } = new object[0];
+        public List<Part> Beyond { get; set; } = new();
 
         // What something in it is news for as long as it is there.
         public string[] Signs { get; }
 
         // Never takes a click, but lets it through to what lies behind: the subtitles and the name under the pointer.
         public bool PassesClick { get; set; }
+
+        // What a key goes straight to, if that is here. The file names it, but for who is first in the line. Of more, as the
+        // ways out, it is the one nearest to the king; he can also go to what lies beside the picture.
+        public Part? For(Key key)
+        {
+            bool IsIt(Part part) => meanings.Find(Meaning.Key, part.Name)?[0] == key.ToString() || (key == Key.Petitioner && part.InLine == 1);
+            return Items.Select(item => item.Part).Concat(Beyond).Where(IsIt).OrderBy(part => Math.Abs(part.Left - KingAt)).FirstOrDefault();
+        }
 
         // What it says that it did not say at that reading: of an item that was there its name and what is new. Of a text
         // of which one sentence is another all sentences.
@@ -99,13 +112,18 @@ namespace YesYourGraceAccess
         // Who is in this room now, of those who were and with all in the picture.
         public List<Item> With(List<Item> met)
         {
-            return Items.Where(item => item.Part.Role == Role.Person).Union(met.Where(item => Beyond.Contains(item.Part.Thing))).ToList();
+            return Items.Where(item => item.Part.Role == Role.Person).Union(met.Where(IsBeyond)).ToList();
         }
 
         // Who of those have left the room, and not only the picture.
         public IEnumerable<string> Gone(List<Item> met)
         {
-            return met.Where(item => !Items.Contains(item) && !Beyond.Contains(item.Part.Thing)).Select(item => words.With(Word.Gone, item.Since(item).Text));
+            return met.Where(item => !Items.Contains(item) && !IsBeyond(item)).Select(item => words.With(Word.Gone, item.Since(item).Text));
+        }
+
+        private bool IsBeyond(Item item)
+        {
+            return Beyond.Exists(part => part.Thing.Equals(item.Part.Thing));
         }
 
         private IEnumerable<Item> Read(Part part)

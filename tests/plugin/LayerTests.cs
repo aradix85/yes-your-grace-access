@@ -10,12 +10,12 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "Waiting = waiting", "First = first of {0} waiting", "Alone = alone waiting", "Gone = {0} gone", "Closed = the week goes on", "Opened = nobody waits", "Gold = {0} gold", "FurtherLeft = further left", "FurtherRight = further right", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "Waiting = waiting", "First = first of {0} waiting", "Alone = alone waiting", "Gone = {0} gone", "Closed = the week goes on", "Opened = nobody waits", "Gold = {0} gold", "FurtherLeft = further left", "FurtherRight = further right", "Keys = Keys", "Close = close", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
-        private bool speaks, waits, holds;  // NVDA, a line of a talk, and the hand
+        private bool speaks, waits, holds, isCovered;  // NVDA, a line of a talk, the hand, and what lies beside the room, by a window
         private int begins;  // in so many frames
-        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting", "last Exit", "last FurtherLeft", "last FurtherRight" }, nameof(Room)), words, -1);
+        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting", "last Exit", "last FurtherLeft", "last FurtherRight", "key Throne = Throne", "key Exit = CastleMap", "key Door = CastleMap" }, nameof(Room)), words, -1);
         private Window? room;
         private bool sits, walks;  // the king
         private string[] line = Array.Empty<string>();  // who waits, the first one first
@@ -24,7 +24,7 @@ namespace YesYourGraceAccess.Tests
         public LayerTests()
         {
             var nvda = new Nvda(Speak, _ => 0, Cut, () => speaks, 10);
-            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text), GoOn, PutBack);
+            layer = new Layer(nvda, (part, key) => heard.Add(key + " " + part.Text), GoOn, PutBack, part => part.Role is Role.Loose or Role.Button && !isCovered, () => Of(int.MaxValue, new Part { Text = "Keys", IsTitle = true }, Text("P: calls"), Text("A: archives"), Button("close")));
         }
 
         [Fact]
@@ -335,7 +335,7 @@ namespace YesYourGraceAccess.Tests
         {
             Say("Audry: Your Grace.");
             Frames(3);
-            foreach (Key key in Enum.GetValues(typeof(Key)).Cast<Key>().Where(key => key != Key.Press)) Frames(1, key);
+            foreach (Key key in Enum.GetValues(typeof(Key)).Cast<Key>().Where(key => key is not (Key.Press or Key.Help))) Frames(1, key);
             Assert.Equal(new[] { "Audry: Your Grace." }, heard);
         }
 
@@ -1203,6 +1203,237 @@ namespace YesYourGraceAccess.Tests
             Told(new List<Window> { Panel(false) }, "Needles put back");
         }
 
+        // From wherever one stands; what is in the hand is not for them.
+        [Fact]
+        public void A_key_calls_the_first_who_waits_and_after_the_talk_the_next()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("ARCHIVES"));
+            line = new[] { "Miller", "Cook" };
+            Enter(true, "Cook", "Miller", "Audry", "Throne");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.Last, Key.Aside }) Frames(1, panel, key);
+            holds = true;
+            Frames(1, panel, Key.Petitioner);
+            Assert.Equal(new[] { "back", "cut", "Press Miller" }, heard.Skip(heard.Count - 3));
+            line = new[] { "Cook" };
+            Enter(false, "Cook", "Audry", "Throne");
+            Frames(5);
+            Enter(true, "Cook", "Audry", "Throne");
+            heard.Clear();
+            Frames(20, panel);
+            Assert.Equal(new[] { "Miller gone. Cook, alone waiting. Audry" }, heard);
+            Frames(1, panel, Key.Petitioner);
+            Assert.Equal("Press Cook", heard.Last());
+        }
+
+        [Fact]
+        public void What_a_key_changed_in_the_room_is_the_answer_also_from_beside_it()
+        {
+            Window panel = Beside(1, Text("Week: 1"), Button("ARCHIVES"));
+            Enter(true, "Audry", "Throne", "Exit");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.Aside, Key.Throne }) Frames(1, panel, key);
+            Assert.Equal("Press Throne", heard.Last());
+            sits = true;
+            Enter(true, "Audry", "Throne", "Exit");
+            heard.Clear();
+            Frames(20, panel);
+            Assert.Equal(new[] { "sitting" }, heard);
+            Frames(1, panel, Key.CastleMap);
+            heard.Clear();
+            Frames(20, panel);
+            Assert.Equal(new[] { "sitting" }, heard);
+            Frames(1, panel, Key.Up);
+            Assert.Equal("Throne, sitting", heard.Last());
+        }
+
+        [Fact]
+        public void A_door_beside_the_picture_is_used_from_where_he_is_and_one_stays_where_one_was()
+        {
+            right = 1;
+            Enter(true, "Audry", "Bench", "", "Door");
+            Frames(5);
+            Frames(1, Key.CastleMap);
+            Assert.Equal(new[] { "Throne Room. Audry. Bench", "cut", "Press Door" }, heard);
+            Frames(1, Key.Down);
+            Assert.Equal("Audry", heard.Last());
+        }
+
+        // What it opens tells itself. Beside the room one goes nowhere either.
+        [Fact]
+        public void A_key_that_opens_a_window_leads_back_to_where_one_was()
+        {
+            Window panel = Straight("Archives"), log = Of(2, Button("Bridge"), Button("Close"));
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            holds = true;
+            foreach (Key key in new[] { Key.Last, Key.Archives }) Frames(1, panel, key);
+            Assert.Equal(new[] { "Throne", "cut", "Press Archives" }, heard.Skip(heard.Count - 3));
+            var both = new List<Window> { panel, log };
+            for (int time = 0; time < 5; time++) Frame(both);
+            Assert.Equal("Bridge", heard.Last());
+            Frame(both, Key.Archives);
+            Assert.Equal("Press Archives", heard.Last());
+            heard.Clear();
+            Frames(20, panel);
+            Assert.Equal(new[] { "Throne" }, heard);
+        }
+
+        [Fact]
+        public void The_week_ends_only_at_the_second_time_and_not_when_something_else_was_heard_since()
+        {
+            Window panel = Straight("Archives", "EndWeek");
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            heard.Clear();
+            foreach (Key key in new[] { Key.EndWeek, Key.Up, Key.EndWeek, Key.Aside, Key.EndWeek, Key.Up, Key.Down, Key.EndWeek }) Frames(1, panel, key);
+            Assert.Equal(new[] { "EndWeek", "Archives", "EndWeek", "Audry", "EndWeek", "Archives", "EndWeek", "EndWeek" }, heard.Where(one => one != "cut"));
+            Frames(1, panel, Key.EndWeek);
+            Assert.Equal("Press EndWeek", heard.Last());
+        }
+
+        [Fact]
+        public void Enter_does_it_too_once_the_end_of_the_week_was_said()
+        {
+            Window panel = Straight("Archives", "EndWeek");
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            foreach (Key key in new[] { Key.EndWeek, Key.Press }) Frames(1, panel, key);
+            Assert.Equal("Press EndWeek", heard.Last());
+        }
+
+        [Fact]
+        public void As_long_as_the_week_cannot_end_its_key_says_that_each_time()
+        {
+            var root = new Part();
+            root.Parts.AddRange(new[] { Button("ARCHIVES"), new Part { Thing = "flower", Name = "Closed", Words = { "Closed" } } });
+            Window panel = new(root, new Meanings(new[] { "[Beside]", "beside", "key Closed = EndWeek" }, "Beside"), words) { Opened = 1, TakesClick = true };
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            heard.Clear();
+            for (int time = 0; time < 2; time++) Frames(1, panel, Key.EndWeek);
+            Assert.Equal(new[] { "cut", "the week goes on", "cut", "the week goes on" }, heard);
+        }
+
+        [Fact]
+        public void A_key_does_nothing_where_the_mouse_cannot_click_or_what_it_goes_to_is_not_there()
+        {
+            Window panel = Straight("Archives", "EndWeek"), answers = Of(2, Button("Yes"), Button("No"));
+            Key[] all = { Key.Petitioner, Key.Throne, Key.CastleMap, Key.Archives, Key.Map, Key.Allies, Key.EndWeek };
+            Enter(true, "Audry");
+            Frames(5, panel);
+            heard.Clear();
+            foreach (Key key in new[] { Key.Petitioner, Key.Throne, Key.CastleMap, Key.Map, Key.Allies }) Frames(1, panel, key);
+            Assert.Empty(heard);
+
+            isCovered = true;
+            Done();
+            line = new[] { "Audry" };
+            Enter(true, "Audry", "Throne", "Exit");
+            for (int time = 0; time < 5; time++) Frame(new List<Window> { panel, answers });
+            Done();
+            heard.Clear();
+            foreach (Key key in all) Frame(new List<Window> { panel, answers }, key);
+            Assert.Empty(heard);
+
+            panel.TakesClick = false;
+            Enter(false, "Audry", "Throne", "Exit");
+            foreach (Key key in all) Frames(1, panel, key);
+            Assert.Empty(heard);
+        }
+
+        [Fact]
+        public void Before_the_room_was_told_a_key_that_goes_straight_to_something_only_cuts_off()
+        {
+            line = new[] { "Miller" };
+            Enter(true, "Miller", "Throne");
+            foreach (Key key in new[] { Key.Petitioner, Key.Throne }) Frames(1, key);
+            Assert.Equal(new[] { "cut", "cut" }, heard);
+            Frames(5);
+            Assert.Equal("Throne Room. Miller, alone waiting", heard.Last());
+        }
+
+        [Fact]
+        public void While_one_types_a_letter_is_no_key()
+        {
+            BeginToType();
+            line = new[] { "Miller" };
+            Enter(true, "Miller", "Throne");
+            foreach (Key key in new[] { Key.Petitioner, Key.Throne, Key.Help }) Frames(1, Tasks(true), key);
+            Assert.Empty(heard);
+        }
+
+        // Also in a scene, where the line goes on waiting for its Enter.
+        [Fact]
+        public void The_list_of_keys_can_be_asked_for_at_any_time_and_is_a_message()
+        {
+            Say("Audry: Your Grace.");
+            Frames(5);
+            Frames(1, Key.Help);
+            Assert.Equal(new[] { "Audry: Your Grace.", "cut" }, heard);
+            Frames(5);
+            foreach (Key key in new[] { Key.Down, Key.Down, Key.Press }) Frames(1, key);
+            Assert.Equal(new[] { "Keys. P: calls. A: archives. close", "P: calls", "A: archives" }, heard.Skip(2).Where(one => one != "cut"));
+            heard.Clear();
+            Frames(5);
+            Frames(1, Key.Press);
+            Assert.Equal(new[] { "on", "cut" }, heard);
+        }
+
+        [Theory]
+        [InlineData(Key.Help)]
+        [InlineData(Key.Press)]
+        [InlineData(null)]
+        public void When_the_list_of_keys_is_closed_one_is_back_where_one_was(object? key)
+        {
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            foreach (Key before in new[] { Key.Last, Key.Help }) Frames(1, before);
+            Frames(5);
+            if (key == null) layer.CloseList();
+            else Frames(1, (Key)key);
+            Done();
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "Throne" }, heard);
+        }
+
+        // Who has heard what a key does tries it.
+        [Theory]
+        [InlineData(Key.Petitioner, "Press Audry")]
+        [InlineData(Key.Throne, "Press Throne")]
+        [InlineData(Key.Archives, "Press Archives")]
+        [InlineData(Key.EndWeek, "EndWeek")]
+        [InlineData(Key.Aside, "Archives")]
+        public void A_key_that_goes_elsewhere_closes_the_list_of_keys(object key, string answer)
+        {
+            Window panel = Straight("Archives", "EndWeek");
+            line = new[] { "Audry" };
+            Enter(true, "Audry", "Throne");
+            Frames(5, panel);
+            Frames(1, panel, Key.Help);
+            Frames(5, panel);
+            Assert.StartsWith("Keys.", heard.Last(), StringComparison.Ordinal);
+            Frames(1, panel, (Key)key);
+            Assert.Equal(answer, heard.Last());
+            Done();
+            Frames(20, panel);
+            heard.Clear();
+            Frames(1, panel, Key.Down);
+            Assert.DoesNotContain("P: calls", heard);
+        }
+
+        [Fact]
+        public void A_key_that_finds_nothing_leaves_the_list_of_keys_as_it_is()
+        {
+            Enter(true, "Audry", "Throne");
+            Frames(5);
+            Frames(1, Key.Help);
+            Frames(5);
+            foreach (Key key in new[] { Key.Petitioner, Key.Aside, Key.Map, Key.Down }) Frames(1, key);
+            Assert.Equal("P: calls", heard.Last());
+        }
+
         // As the right button of the mouse does.
         [Fact]
         public void One_key_looks_at_what_is_carried_and_elsewhere_puts_back_what_is_in_the_hand()
@@ -1346,6 +1577,14 @@ namespace YesYourGraceAccess.Tests
             var root = new Part();
             root.Parts.AddRange(parts);
             return new Window(root, new Meanings(new[] { "[Beside]", "beside" }, "Beside"), words) { Opened = opened, TakesClick = true };
+        }
+
+        // Beside the room, with a button for each of these keys.
+        private static Window Straight(params string[] keys)
+        {
+            var root = new Part();
+            root.Parts.AddRange(keys.Select(Button));
+            return new Window(root, new Meanings(new[] { "[Beside]", "beside" }.Concat(keys.Select(key => "key " + key + " = " + key)), "Beside"), words) { Opened = 1, TakesClick = true };
         }
 
         private static Window Flower(int opened, bool isOpen)

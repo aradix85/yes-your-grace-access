@@ -15,17 +15,23 @@ namespace YesYourGraceAccess
         private readonly Nvda nvda;
         private readonly Action<Part, Key> use;
         private readonly Func<bool> goOn, putBack;
+        private readonly Func<Part, bool> isReached;
+        private readonly Func<Window> listKeys;
         private readonly Queue<string> lines = new(), messages = new();  // of a talk, and news; not given to NVDA yet
         private bool isTyping;  // somebody, in a field, at the frame before
+        private Window? list;  // of keys, as long as it is open
+        private Key? last;  // of the keys that went down
 
-        // How a control is used, how a talk goes on, which tells whether a line was waiting for that, and how the hand is
-        // emptied, which tells whether something was in it.
-        public Layer(Nvda nvda, Action<Part, Key> use, Func<bool> goOn, Func<bool> putBack)
+        // How a control is used, how a talk goes on, which tells whether a line was waiting for that, how the hand is
+        // emptied, which tells whether something was in it, whether the mouse could click a control, and the list of keys.
+        public Layer(Nvda nvda, Action<Part, Key> use, Func<bool> goOn, Func<bool> putBack, Func<Part, bool> isReached, Func<Window> listKeys)
         {
             this.nvda = nvda;
             this.use = use;
             this.goOn = goOn;
             this.putBack = putBack;
+            this.isReached = isReached;
+            this.listKeys = listKeys;
         }
 
         public void Hear(string line)
@@ -45,18 +51,24 @@ namespace YesYourGraceAccess
             numbers.Forget();
         }
 
+        public void CloseList()
+        {
+            list = null;
+        }
+
         // A key goes before what is told in the same frame: it came before that was heard. While somebody types all keys are for
         // the field. It takes them before this looks, so with the Enter that ends the typing it has let go already: how it
         // stood at the frame before tells whose the key is.
         public void Frame(Window? room, List<Window> open, Key? key)
         {
-            attention.Look(room, open);
+            attention.Look(room, open, list);
             List<Item> shown = news.Look(open);
             Learn(TextOf(shown));
             Learn(TextOf(numbers.Look(open, shown, attention.Front?.Window.Stays == true)));
             if (room != null) Learn(Sentences.Join(signs.Look(room.Opened, open, attention.Front is { IsTold: true, Window: { Stays: true, IsWalkedIn: false } })));
             bool isQuiet = nvda.IsQuiet(), acts = key is Key down && !isTyping && Act(down);
             if (isQuiet && !acts) Tell();
+            last = key ?? last;
             isTyping = open.Exists(window => window.IsTypedIn);
         }
 
@@ -66,17 +78,54 @@ namespace YesYourGraceAccess
         {
             if (attention.Front?.Waits == true) nvda.Stop();
             else if (key == Key.Aside) return GoAside();
+            else if (key == Key.Help) TurnList();
+            else if (key >= Key.Petitioner) return GoStraight(key);
             else if (attention.Front is Place front) Answer(front, key);
             else if (key == Key.Press && (lines.Count > 0 || goOn())) nvda.Stop();
             else return false;
             return true;
         }
 
-        // Whether there was somewhere to go.
+        // Whether there was somewhere to go. As any key that leads elsewhere it closes the list of keys.
         private bool GoAside()
         {
             if (attention.Aside() is not Place there) return false;
+            CloseList();
             nvda.Replace(there.Arrive().Text);
+            return true;
+        }
+
+        private void TurnList()
+        {
+            nvda.Stop();
+            list = list == null ? listKeys() : null;
+        }
+
+        // Whether there is something that key goes straight to. In the room one stands on it from then on, and what is in the hand
+        // goes back instead of being used on it. What opens or closes a window is only pressed, and after that one is back where
+        // one was. A week that has ended cannot be taken back: one goes to where that is done and hears it, and only the same
+        // key right after that does it. As long as the week cannot end that is what is said.
+        private bool GoStraight(Key key)
+        {
+            if (attention.With(key, isReached) is not Window window) return false;
+            Part there = window.For(key)!;
+            Item? item = window.Items.Find(one => one.Part == there);
+            CloseList();
+            if (window.IsRoom) putBack();
+            if (item != null && (window.IsRoom || key == Key.EndWeek))
+            {
+                Place place = attention.To(window);
+                bool isSaidFirst = key == Key.EndWeek && !(last == key && place.IsAt(item) && there.IsControl);
+                place.Arrive(item);
+                if (isSaidFirst) nvda.Replace(item.Text);
+                else Use(place, Key.Press);
+            }
+            else
+            {
+                nvda.Stop();
+                use(there, Key.Press);
+            }
+
             return true;
         }
 
@@ -107,7 +156,8 @@ namespace YesYourGraceAccess
             else if (place.Press(only) is Item used)
             {
                 nvda.Stop();
-                use(used.Part, key);
+                if (place.Window == list) CloseList();
+                else use(used.Part, key);
             }
             else if (key == Key.LookOrPutBack && putBack())
             {

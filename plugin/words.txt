@@ -185,6 +185,41 @@ Fmod = FMOD
 # The picture that explains a controller.
 Controller = Controller: the left stick moves the cursor, the left trigger makes it fast and the right one slow, A selects, B goes back or cancels
 
+# The list of keys: what each does, in the order in which the list tells them. The last one is of the game itself.
+Keys = Keys
+KeyUp = previous item
+KeyDown = next item
+KeyFirst = first item
+KeyLast = last item
+KeyPress = uses what was read out last, or goes on in a talk
+KeyLess = a volume down
+KeyMore = a volume up
+KeyAside = to what you have and carry, to your tasks, and back to the room
+KeyLookOrPutBack = puts back what is in your hand, or looks at what you carry
+KeyPetitioner = calls the first of those who wait, when you sit on the throne
+KeyThrone = sits down on the throne or stands up
+KeyCastleMap = walks to the castle map, or closes it
+KeyArchives = opens or closes the archives
+KeyMap = opens or closes the map
+KeyAllies = opens or closes the allies
+KeyEndWeek = goes to the end of the week, and right after that once more ends it
+KeyHelp = opens or closes this list
+KeyEscape = closes a window, or opens the menu
+
+# How a key is called. One without a line here goes by the name it has in the settings file, such as F1.
+# The first is for what the player took its key away from.
+None = no key
+UpArrow = up arrow
+DownArrow = down arrow
+LeftArrow = left arrow
+RightArrow = right arrow
+Home = home
+End = end
+Return = enter
+Tab = tab
+Backspace = backspace
+Escape = escape
+
 # Not said. After these a sentence goes on, though they end in a full stop: those that the game's texts
 # use, in all its languages together. A space between each.
 Abbreviations = Mr. M. Sr.

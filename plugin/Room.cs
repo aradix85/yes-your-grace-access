@@ -37,7 +37,8 @@ namespace YesYourGraceAccess
             if (now?.Fingerprint != fingerprint) now = new Window(root, meanings, words) { Opened = entered, Fingerprint = fingerprint };
             now.TakesClick = view.TakesClick;
             now.IsWalkedIn = view.IsWalking;
-            now.Beyond = view.Found.Where(part => !IsThere(part)).Select(part => part.Thing).ToArray();
+            now.KingAt = view.King.Left;
+            now.Beyond = view.Found.FindAll(part => !IsThere(part));
             if (view.TakesClick) known = now.Items;
             return now;
         }

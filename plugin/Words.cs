@@ -7,10 +7,10 @@ using System.Linq;
 
 namespace YesYourGraceAccess
 {
-    // The words the code itself asks for; the others are named in meanings.txt.
+    // The words the code itself asks for; the others are named in meanings.txt, or go by the name of a key.
     internal enum Word
     {
-        On, Off, Percent, Of, Line, Typing, Waiting, First, Alone, InHand, PutBack, Got, Gone, FurtherLeft, FurtherRight, Abbreviations,
+        On, Off, Percent, Of, Line, Typing, Waiting, First, Alone, InHand, PutBack, Got, Gone, FurtherLeft, FurtherRight, Keys, Close, Abbreviations,
     }
 
     internal sealed class Words
@@ -30,6 +30,12 @@ namespace YesYourGraceAccess
         public string this[Word word] => this[word.ToString()];
 
         public string[] Abbreviations => this[Word.Abbreviations].Split(' ');
+
+        // A player can choose any key there is: one that has no line of its own goes by the name the settings file has for it.
+        public string Called(Enum key)
+        {
+            return words.ContainsKey(key.ToString()) ? this[key.ToString()] : key.ToString();
+        }
 
         // With what belongs in its places, {0} and so on.
         public string With(Word word, params object[] put)

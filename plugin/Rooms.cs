@@ -36,7 +36,7 @@ namespace YesYourGraceAccess
             Vector2 low = eye.ViewportToWorldPoint(Vector3.zero), high = eye.ViewportToWorldPoint(Vector3.one);
             var view = new View
             {
-                King = new Part { Thing = KickStarter.player.gameObject, Name = KickStarter.player.name, Picture = KickStarter.player.idleAnimSprite },
+                King = new Part { Thing = KickStarter.player.gameObject, Name = KickStarter.player.name, Picture = KickStarter.player.idleAnimSprite, Left = KickStarter.player.transform.position.x },
                 Left = low.x, Right = high.x, TakesClick = KickStarter.stateHandler.IsInGameplay(),
                 CanWalk = !KickStarter.playerInput.AllDirectionsLocked(), IsWalking = KickStarter.player.GetPath() != null,
             };

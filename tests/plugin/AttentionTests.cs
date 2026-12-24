@@ -108,6 +108,57 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Gardens", Front);
         }
 
+        // As it is in the running game: what the mouse reaches of the resources with another window open. The answers cover it all.
+        [Theory]
+        [InlineData("Archives", "Resource Panel, Tasks Panel", true, "Resource Panel: ArchivesButton")]
+        [InlineData("Archives", "Resource Panel, Quest Log", true, "Resource Panel: ArchivesButton")]
+        [InlineData("Map", "Resource Panel, Quest Log", true, "Resource Panel: MapButton")]
+        [InlineData("Map", "Resource Panel, Conversation", false, null)]
+        [InlineData("Allies", "Resource Panel, Lord Panel", true, "Resource Panel: AlliesButton")]
+        [InlineData("CastleMap", "Resource Panel, Castle Map", true, "Castle Map: CloseCastleMap")]
+        [InlineData("EndWeek", "Resource Panel", true, "Resource Panel: NextTurnButton")]
+        [InlineData("EndWeek", "Resource Panel", true, "Resource Panel: NextTurnButtonInactive", "NextTurnButtonInactive")]
+        [InlineData("EndWeek", "Resource Panel", true, null, "ResourceCover, NextTurnButton")]
+        [InlineData("EndWeek", "Resource Panel, Quest Log", true, null)]
+        [InlineData("Throne", "Resource Panel", false, "Throne Room: ThroneHotspot")]
+        [InlineData("Throne", "Resource Panel, Quest Log", true, null)]
+        [InlineData("Archives", "Tasks Panel", true, null)]
+        public void A_key_goes_straight_to_what_a_click_would_reach(string name, string open, bool isReached, string? there, string flower = "NextTurnButton")
+        {
+            var key = (Key)Enum.Parse(typeof(Key), name);
+            GameWindow throneRoom = GameWindow.Rooms.Single(one => one.Title == "ThroneRoom");
+            Window? With(bool scene)
+            {
+                var view = new View { Left = float.MinValue, Right = float.MaxValue, TakesClick = !scene };
+                view.Found.AddRange(throneRoom.Root.Parts.Where(part => part.IsControl));
+                attention.Look(new Room(throneRoom.Meanings, GameWindow.Words, -1).Read(view), Windows(scene));
+                return attention.With(key, _ => isReached);
+            }
+
+            // One flower at a time, and in the prologue a cover over it.
+            played["Resource Panel"] = root => GameWindow.Remove(root, new[] { "ResourceCover", "NextTurnButton", "NextTurnButtonInactive" }.Except(flower.Split(new[] { ", " }, StringSplitOptions.None)).ToArray());
+            Open(open);
+            Window? window = With(false);
+            Assert.Equal(there, window == null ? null : (window.IsRoom ? "Throne Room" : opened[window.Opened]) + ": " + window.For(key)?.Name);
+            Assert.Null(With(true));
+        }
+
+        // The game goes on under it, and its windows are there again when it goes.
+        [Fact]
+        public void The_list_of_keys_goes_before_every_window_as_long_as_it_is_open()
+        {
+            Window ours = Read(GameWindow.All.Single(window => window.Title == "Letter"), int.MaxValue, false);
+            foreach (string open in new[] { "Resource Panel, Quest Log", "Castle Map" })
+            {
+                Open(open);
+                attention.Look(null, Windows(false), ours);
+                Assert.Same(ours, attention.Front!.Window);
+            }
+
+            Look();
+            Assert.Equal("Castle Map", Front);
+        }
+
         [Fact]
         public void When_nothing_takes_a_click_no_key_does_anything_and_the_place_is_kept_but_has_to_be_heard_again()
         {

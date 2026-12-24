@@ -1,4 +1,5 @@
 // What a player does with the mouse, done without one to a control of a window or to who or what is in a room.
+using System.Collections.Generic;
 using AC;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -36,6 +37,16 @@ namespace YesYourGraceAccess
                 Slider slider = thing.GetComponent<Slider>();
                 slider.onValueChanged.Invoke(slider.value);
             }
+        }
+
+        // Whether a click in the middle of it would get there, or something lies over it.
+        public static bool Reaches(Part control)
+        {
+            RectTransform there = ((GameObject)control.Thing).GetComponent<RectTransform>();
+            Vector2 middle = RectTransformUtility.WorldToScreenPoint(there.GetComponentInParent<GraphicRaycaster>().eventCamera, there.TransformPoint(there.rect.center));
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = middle }, hits);
+            return hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(there);
         }
 
         // As the engine does at a click: what is in the hand is used on it and goes back, whatever comes of that; with an

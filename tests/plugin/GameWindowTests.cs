@@ -13,6 +13,7 @@ namespace YesYourGraceAccess.Tests
         private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
         private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
         private static readonly string[] madeWhilePlaying = { "Blocker", "Dropdown List", nameof(Word.FurtherLeft), nameof(Word.FurtherRight) };
+        private static readonly string[] keyNames = { "UpArrow", "DownArrow", "LeftArrow", "RightArrow", "Home", "End", "Return", "Tab", "Backspace", "Escape", "None" };
         private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")), number => "");
 
         [Fact]
@@ -137,8 +138,8 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void Every_word_the_meanings_name_is_in_the_file_of_words_and_none_is_there_for_nothing()
         {
-            IEnumerable<string> named = DataFile.Lines(GameWindow.Lines(Meanings.File)).Where(line => line[0] != '[' && line.Contains("=") && !NamesObjects(line))
-                .SelectMany(line => line.Split('=')[1].Split(',')).Select(word => word.Trim()).Concat(Enum.GetNames(typeof(Word))).Distinct();
+            IEnumerable<string> named = DataFile.Lines(GameWindow.Lines(Meanings.File)).Where(line => line[0] != '[' && line.Contains("=") && !NamesObjects(line) && !line.StartsWith("key", StringComparison.Ordinal))
+                .SelectMany(line => line.Split('=')[1].Split(',')).Select(word => word.Trim()).Concat(Enum.GetNames(typeof(Word))).Concat(Enum.GetNames(typeof(Key)).Append("Escape").Select(key => nameof(Key) + key)).Concat(keyNames).Distinct();
             IEnumerable<string> there = DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0].Trim());
             Assert.Equal(named.OrderBy(name => name, StringComparer.Ordinal), there.OrderBy(name => name, StringComparer.Ordinal));
         }
