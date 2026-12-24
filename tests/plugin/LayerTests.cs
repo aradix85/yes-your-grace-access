@@ -470,6 +470,28 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Peasant", heard.Last());
         }
 
+        // They are counted anew as one of them goes, and two countings in one sentence contradict each other.
+        [Fact]
+        public void Of_several_with_one_name_the_one_who_leaves_is_told_without_a_number()
+        {
+            Part Archer(int number) => new() { Thing = number, Text = "Archer", Left = number, Role = Role.Person };
+            void Stand(params int[] numbers)
+            {
+                var view = new View { King = new Part { Thing = this, Name = "King" }, Left = left, Right = right, TakesClick = true, CanWalk = true };
+                view.Found.AddRange(numbers.Select(Archer));
+                room = throneRoom.Read(view);
+            }
+
+            Stand(1, 2, 3);
+            Frames(5);
+            Frames(1, Key.Down);
+            Assert.Equal("Archer 1", heard.Last());
+            Stand(2, 3);
+            Told(new List<Window>(), "Archer gone");
+            Frames(1, Key.Down);
+            Assert.Equal("Archer 1", heard.Last());
+        }
+
         // As a unit in the battle that is sent out: it passes the others on its way, while the player cannot go through the list.
         [Fact]
         public void When_who_was_used_walks_off_past_the_others_one_stands_on_who_came_after_them_in_the_list_as_it_was()
@@ -1100,6 +1122,35 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "Miller. Cook. Door" }, heard);
             Frames(1, Key.Press);
             Assert.Equal("Press Door", heard.Last());
+        }
+
+        // As the night in the siege: the advisor and an archer are at the fire below too, and what stands on the wall is not.
+        [Fact]
+        public void He_is_in_another_part_of_the_room_too_when_only_people_came_along()
+        {
+            Enter(true, "Audry", "Miller", "Throne");
+            Frames(5);
+            Enter(false, "Audry", "Miller", "Throne");
+            Frames(5);
+            Done();
+            heard.Clear();
+            Enter(true, "Cook", "Audry", "Door");
+            Frames(20);
+            Assert.Equal(new[] { "Cook. Audry. Door" }, heard);
+        }
+
+        // Without a thing to tell the place by, as long as the game lets none of them be clicked.
+        [Fact]
+        public void With_nothing_but_people_in_the_picture_he_is_still_where_he_was()
+        {
+            Enter(true, "Audry", "Miller", "Throne");
+            Frames(5);
+            Enter(true, "Audry", "Cook");
+            Told(new List<Window>(), "Miller gone. Cook");
+            Done();
+            Enter(true, "Audry", "Cook", "Throne");
+            Frames(20);
+            Assert.Equal(new[] { "Miller gone. Cook" }, heard);
         }
 
         // As the flower that ends the week: the game shows it open or closed, and some scenes show nothing beside the room.

@@ -26,6 +26,9 @@ RadovianSoldier = 10623
 RadovianArmy = Radovian army
 Peasant = 16831
 
+# Who calls from the other side of the castle wall and is not seen. The game has one name for all of them, Messenger.
+OutsideTheWall = Voice outside the wall
+
 # A field in which the player begins to type: what stands there is selected, so the first letter takes its place.
 Typing = typing replaces it
 
@@ -195,7 +198,7 @@ KeyLast = last item
 KeyPress = uses what was read out last, or goes on in a talk
 KeyLess = a volume down
 KeyMore = a volume up
-KeyAside = to what you have and carry, to your tasks, in a battle to the two armies, and back to the room
+KeyAside = to what you have and carry, to your tasks, in a battle or a siege to the two armies, and back to the room
 KeyLookOrPutBack = puts back what is in your hand, or looks at what you carry
 KeyPetitioner = calls the first of those who wait, when you sit on the throne
 KeyThrone = sits down on the throne or stands up

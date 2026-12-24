@@ -88,6 +88,9 @@ namespace YesYourGraceAccess
         // Who and what is in this room, but not in the picture now.
         public List<Part> Beyond { get; set; } = new();
 
+        // What has its place in this room: people walk about in it.
+        public IEnumerable<object> Fixed => Items.Select(item => item.Part).Concat(Beyond).Where(part => part.Role != Role.Person).Select(part => part.Thing);
+
         // What something in it is news for as long as it is there.
         public string[] Signs { get; }
 
@@ -121,7 +124,7 @@ namespace YesYourGraceAccess
         // Who of those have left the room, and not only the picture.
         public IEnumerable<string> Gone(List<Item> met)
         {
-            return met.Where(item => !Items.Contains(item) && !IsBeyond(item)).Select(item => words.With(Word.Gone, item.Since(item).Text));
+            return met.Where(item => !Items.Contains(item) && !IsBeyond(item)).Select(item => words.With(Word.Gone, item.Name));
         }
 
         private bool IsBeyond(Item item)

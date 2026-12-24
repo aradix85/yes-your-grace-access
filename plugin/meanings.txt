@@ -55,6 +55,7 @@ object Peasant1 = Peasant
 object Peasant2 = Peasant
 object Peasant3 = Peasant
 object AureleaInvisible = Aurelea
+object OutsideTheWallCharacter = OutsideTheWall
 
 [Room]
 object AdvisorTip = Advice

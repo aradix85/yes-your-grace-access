@@ -40,8 +40,9 @@ namespace YesYourGraceAccess
         // there is nothing yet a key can do with it.
         public bool Waits => known == null || pressed != null || isBack || known.IsTypedIn;
 
-        // Nothing is left of the room as it was last told, as behind a door on the castle wall: he is in another part of it.
-        private bool IsElsewhere => known != null && Window.IsRoom && !Window.Items.Exists(known.Items.Contains);
+        // Of what has its place in the room as it was last told nothing is here, in the picture or beside it, as behind a door on
+        // the castle wall: he is in another part of it, also when some people came along.
+        private bool IsElsewhere => known != null && Window.IsRoom && known.Fixed.Any() && Window.Fixed.Any() && !Window.Fixed.Intersect(known.Fixed).Any();
 
         // As long as he walks the picture can move, and what changes in it is told when he stands still.
         private bool Holds => Window.IsWalkedIn && !IsElsewhere;
@@ -168,12 +169,12 @@ namespace YesYourGraceAccess
         // what is carried, which a button brings; the other items by their name and what is new of them. The one that was
         // pressed answers first. When one stands elsewhere, or the panel one stood in has gone, or a room is back, or the
         // typing is done, that comes last. In a room who left and who came is said, and as long as he walks no change at all. When he
-        // walked further into it, or nothing of the picture is left, as behind a door on the wall, all that came into the picture is
+        // walked further into it, or is in another part of it, as behind a door on the wall, all that came into the picture there is
         // said, and who still stood on the way there stands on the last of it. What lies beside the room and cannot be
         // pressed is not said here: its numbers and the flower are news of their own.
         private IEnumerable<string> Changes(Window before)
         {
-            List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
+            List<Item> since = Window.Since(IsElsewhere ? null : before), came = since.FindAll(item => !before.Items.Contains(item));
             bool leaves = path.Length > 1 && !Window.Items.Contains(path[0].Item);
             if (pressed?.Part.Role > Role.Way) Bring(pressed, came.FindAll(item => item.Part.Role != Role.Carried && !offered.Contains(item)), since);
             if (Window.IsMessage)

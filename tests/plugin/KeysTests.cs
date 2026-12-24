@@ -46,7 +46,7 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[]
             {
                 "up arrow: previous item", "down arrow: next item", "home: first item", "end: last item", "enter: uses what was read out last, or goes on in a talk", "left arrow: a volume down", "right arrow: a volume up",
-                "tab: to what you have and carry, to your tasks, in a battle to the two armies, and back to the room", "backspace: puts back what is in your hand, or looks at what you carry",
+                "tab: to what you have and carry, to your tasks, in a battle or a siege to the two armies, and back to the room", "backspace: puts back what is in your hand, or looks at what you carry",
                 "P: calls the first of those who wait, when you sit on the throne", "T: sits down on the throne or stands up", "C: walks to the castle map, or closes it",
                 "A: opens or closes the archives", "M: opens or closes the map", "L: opens or closes the allies", "N: goes to the end of the week, and right after that once more ends it",
                 "F1: opens or closes this list", "escape: closes a window, or opens the menu", "close",

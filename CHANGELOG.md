@@ -20,7 +20,7 @@ Enter uses who or what was last read out in a room: you call somebody who waits,
 
 Enter on a way out lets the king walk there, and the castle map opens. As long as he sits on his throne he cannot, and you hear that he sits. The Gardens are wider than the picture: there further left and further right let him walk on, and when he is there you hear who and what came into the picture. As long as he walks you can go through the list, and Enter on something else ends his walk.
 
-Tab goes from the room to what lies beside it and back: first your resources, with the archives, the map, the allies and what you carry, then your tasks, and in a battle the two armies. You hear where you stand there, and the arrows and Enter work as everywhere. What you carry is called by its name, and Enter does with it what a click does. The end of the week is the last of the list. When a window you opened from there is closed, you are back there and hear where you stand.
+Tab goes from the room to what lies beside it and back: first your resources, with the archives, the map, the allies and what you carry, then your tasks, and in a battle or a siege the two armies. You hear where you stand there, and the arrows and Enter work as everywhere. What you carry is called by its name, and Enter does with it what a click does. The end of the week is the last of the list. When a window you opened from there is closed, you are back there and hear where you stand.
 
 Some of what you carry goes into your hand, and you hear that it does. Enter then uses it on who or what was last read out, in the room or among what you carry, and after that it goes back by itself, which you hear as well, unless it was used up. Backspace puts it back unused. With nothing in your hand Backspace looks at what you carry, though most things have nothing to say then.
 
@@ -32,7 +32,7 @@ F1 reads out all keys with what they do, and you can go through that list with t
 
 When you get something to carry or it is gone, you hear that as soon as you are free again. The game itself shows most changes of gold, supplies, army and contentment as a message, and that is what you hear. A number that changed without one, as all of them can when a new week begins, is said as it now stands.
 
-In a battle you hear how many men each army has, and every change of that as it comes, also while people talk.
+In a battle, and by day in a siege, you hear how many men each army has, and every change of that as it comes, also while people talk.
 
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.
 
