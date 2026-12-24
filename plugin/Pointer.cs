@@ -14,6 +14,12 @@ namespace YesYourGraceAccess
         // voices leaves out the first time. The right button looks at what is carried, or puts back what is in the hand.
         public static void Use(Part control, Key key)
         {
+            if (control.Role == Role.Way)
+            {
+                Walk(control);
+                return;
+            }
+
             var thing = (GameObject)(control.Slot ?? control.Thing);
             if (control.Role is Role.Person or Role.Thing)
             {
@@ -33,10 +39,9 @@ namespace YesYourGraceAccess
         }
 
         // As the engine does at a click: what is in the hand is used on it and goes back, whatever comes of that; with an
-        // empty hand who or what has no use for a click is left alone. A place to walk into has nothing here.
+        // empty hand who or what has no use for a click is left alone.
         private static void Use(Hotspot there)
         {
-            if (there == null) return;
             if (KickStarter.runtimeInventory.SelectedItem is InvItem held)
             {
                 KickStarter.playerInteraction.UseInventoryOnHotspot(there, held.id);
@@ -46,6 +51,20 @@ namespace YesYourGraceAccess
             {
                 KickStarter.playerInteraction.UseHotspot(there);
             }
+        }
+
+        // As the engine does at a click on the floor: whom he was on his way to is let go, and what is in the hand goes back.
+        // A way out acts when he comes into it. When the castle map closes he still stands there for a while, and then no
+        // walking would bring him in.
+        private static void Walk(Part way)
+        {
+            if (KickStarter.playerInput.AllDirectionsLocked()) return;
+            KickStarter.playerInteraction.StopMovingToHotspot();
+            KickStarter.runtimeInventory.SetNull();
+            Player king = KickStarter.player;
+            Vector3 stands = king.transform.position;
+            if (way.Thing is GameObject there && there.GetComponent<Collider2D>().IsTouching(king.GetComponent<Collider2D>())) there.GetComponent<AC_Trigger>().Interact();
+            else king.MoveToPoint(new Vector3(way.Left, stands.y, stands.z), usePathfinding: true);
         }
     }
 }

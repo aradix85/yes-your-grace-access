@@ -81,6 +81,7 @@ namespace YesYourGraceAccess.Tests
                 "InputField" => Role.Field,
                 "Person" => Role.Person,
                 "Thing" => Role.Thing,
+                "Way" => Role.Way,
                 _ => Role.Button,
             };
             var part = new Part

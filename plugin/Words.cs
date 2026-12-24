@@ -10,7 +10,7 @@ namespace YesYourGraceAccess
     // The words the code itself asks for; the others are named in meanings.txt.
     internal enum Word
     {
-        On, Off, Percent, Of, Line, Typing, Waiting, InHand, PutBack, Abbreviations,
+        On, Off, Percent, Of, Line, Typing, Waiting, InHand, PutBack, FurtherLeft, FurtherRight, Abbreviations,
     }
 
     internal sealed class Words

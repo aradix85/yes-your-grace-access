@@ -58,6 +58,10 @@ Standing = you are standing
 WayLeft = way out on the left
 WayRight = way out on the right
 
+# Where a room goes on beyond the picture.
+FurtherLeft = further left
+FurtherRight = further right
+
 # Windows without a title.
 MainMenu = 10848
 CastleMap = Castle map

@@ -69,6 +69,9 @@ namespace YesYourGraceAccess
         // Whether the game lets it be clicked now.
         public bool TakesClick { get; set; }
 
+        // Whether the king is on his way somewhere in this room.
+        public bool IsWalkedIn { get; set; }
+
         // Never takes a click, but lets it through to what lies behind: the subtitles and the name under the pointer.
         public bool PassesClick { get; set; }
 
@@ -85,7 +88,7 @@ namespace YesYourGraceAccess
         private IEnumerable<Item> Read(Part part)
         {
             if (part.IsTitle) return new Item[0];
-            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) { State = part.Role == Role.Choice ? Stands(part) : State(part) } }.Concat(Inside(part).SelectMany(Read));
+            if (part.Role != Role.Loose || IsNumber(part.Text)) return new[] { new Item(part, Whole(part)) { State = part.Refusal is string why ? words[why] : part.Role == Role.Choice ? Stands(part) : State(part) } }.Concat(Inside(part).SelectMany(Read));
             return new[] { new Item(part, Join(Counting(part).Concat(Marks(part)))) }.Concat(Sentences.Cut(part.Text, words.Abbreviations).Select((text, at) => new Item(part, text) { Nth = at + 1 })).Concat(part.Parts.SelectMany(Read));
         }
 

@@ -16,6 +16,8 @@ In a room the arrows go through all that is in the picture: the people first, th
 
 Enter uses who or what was last read out in a room: you call somebody who waits, talk to somebody, sit down on your throne or stand up, look at a thing, go through a door on the wall. When that is over, or a window over the room is closed, you hear where you stand in the list, so you know that you are free again.
 
+Enter on a way out lets the king walk there, and the castle map opens. As long as he sits on his throne he cannot, and you hear that he sits. The Gardens are wider than the picture: there further left and further right let him walk on, and when he is there you hear who and what came into the picture. As long as he walks you can go through the list, and Enter on something else ends his walk.
+
 Tab goes from the room to what lies beside it and back: first your resources, with the archives, the map, the allies and what you carry, then your tasks. You hear where you stand there, and the arrows and Enter work as everywhere. What you carry is called by its name, and Enter does with it what a click does. The end of the week is the last of the list. When a window you opened from there is closed, you are back there and hear where you stand.
 
 Some of what you carry goes into your hand, and you hear that it does. Enter then uses it on who or what was last read out, in the room or among what you carry, and after that it goes back by itself, which you hear as well, unless it was used up. Backspace puts it back unused. With nothing in your hand Backspace looks at what you carry, though most things have nothing to say then.

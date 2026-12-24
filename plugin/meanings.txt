@@ -73,6 +73,9 @@ last LeaveRightTop
 last DoorsHotspot
 last BottomDoors
 last TopDoors
+# Not of the game but made by us, where a room is wider than the picture.
+last FurtherLeft
+last FurtherRight
 
 [ThroneRoom]
 called = ThroneRoom

@@ -73,7 +73,7 @@ namespace YesYourGraceBridge
             {
                 ["scene"] = Scene,
                 ["list"] = Layer.Room(),
-                ["king_x"] = king == null ? null : king.transform.position.x,
+                ["king_x"] = king == null ? null : king.transform.position.x, ["walking"] = king != null && king.GetPath() != null,
                 ["things"] = Object.FindObjectsOfType<Hotspot>().Select(thing => new Facts
                 {
                     ["name"] = thing.GetName(Language), ["object"] = thing.name, ["x"] = thing.GetIconPosition().x,

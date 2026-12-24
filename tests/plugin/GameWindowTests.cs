@@ -12,7 +12,7 @@ namespace YesYourGraceAccess.Tests
         // What the makers left standing where the game writes something else while it is played.
         private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
         private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
-        private static readonly string[] madeByTheEngine = { "Blocker", "Dropdown List" };
+        private static readonly string[] madeWhilePlaying = { "Blocker", "Dropdown List", nameof(Word.FurtherLeft), nameof(Word.FurtherRight) };
         private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")), number => "");
 
         [Fact]
@@ -115,7 +115,7 @@ namespace YesYourGraceAccess.Tests
                 List<GameWindow> windows = section == nameof(Room) ? GameWindow.Rooms : GameWindow.All.Concat(GameWindow.Rooms).Where(window => section == "*" || window.Title == section).ToList();
                 HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
                 IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides.Skip(1).SelectMany(side => side.Split(',')).Select(name => name.Trim()) : Array.Empty<string>());
-                if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeByTheEngine.Contains(name))) absent.Add(section + ": " + line);
+                if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeWhilePlaying.Contains(name))) absent.Add(section + ": " + line);
             }
 
             Assert.Empty(absent);

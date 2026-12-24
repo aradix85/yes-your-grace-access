@@ -1,5 +1,5 @@
 // A room the king is in, read as a window: first who is there, then the things, each from left to right, and at the end
-// the ways out, which the file names. New each time he comes in. Nothing of the engine is in it.
+// the ways out, which the file names, and those further into it. New each time he comes in. Nothing of the engine is in it.
 using System.Collections.Generic;
 using System.Linq;
 
@@ -21,16 +21,19 @@ namespace YesYourGraceAccess
             this.entered = entered;
         }
 
-        // What is in the picture, in any order, and the king: the file says at which thing it is told how he stands.
-        public Window Read(IEnumerable<Part> found, Part king, bool takesClick)
+        // What is in the picture, and the king: the file says at which thing it is told how he stands. That is also what keeps
+        // him from walking.
+        public Window Read(View view)
         {
             var root = new Part { Thing = this };
-            root.Parts.AddRange(found.OrderBy(part => part.Role).ThenBy(part => part.Left));
-            root.Parts.Add(king);
+            root.Parts.AddRange(view.Found.Where(part => part.Left >= view.Left && part.Left <= view.Right).Concat(Further(view)).OrderBy(part => part.Role != Role.Person).ThenBy(part => part.Left));
+            foreach (Part way in root.Parts.Where(part => part.Role == Role.Way && !view.CanWalk)) way.Refusal = meanings.Find(Meaning.Picture, view.King.Picture)?[0];
+            root.Parts.Add(view.King);
             long fingerprint = root.Fingerprint();
             if (now?.Fingerprint != fingerprint) now = new Window(root, meanings, words) { Opened = entered, Fingerprint = fingerprint };
-            now.TakesClick = takesClick;
-            if (takesClick) known = now.Items;
+            now.TakesClick = view.TakesClick;
+            now.IsWalkedIn = view.IsWalking;
+            if (view.TakesClick) known = now.Items;
             return now;
         }
 
@@ -44,6 +47,19 @@ namespace YesYourGraceAccess
             List<Item> names = known.Select(item => new Item(item.Part, item.Name)).ToList();
             Item.Number(names);
             return names.Find(IsIt)?.Text;
+        }
+
+        // What lies beside the picture comes into it when he walks to what is farthest on that side.
+        private static IEnumerable<Part> Further(View view)
+        {
+            Part[] row = view.Found.OrderBy(part => part.Left).ToArray();
+            if (row.Length > 0 && row[0].Left < view.Left) yield return Way(nameof(Word.FurtherLeft), row[0].Left);
+            if (row.Length > 0 && row.Last().Left > view.Right) yield return Way(nameof(Word.FurtherRight), row.Last().Left);
+        }
+
+        private static Part Way(string name, float to)
+        {
+            return new Part { Thing = name, Name = name, Words = { name }, Left = to, Role = Role.Way };
         }
     }
 }

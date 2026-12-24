@@ -9,14 +9,15 @@ namespace YesYourGraceAccess.Tests
 {
     public class LayerTests
     {
-        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "Abbreviations = Mr." }, number => "");
+        private static readonly Words words = new(new[] { "On = on", "Off = off", "Percent = {0} percent", "Typing = typing", "Line = {0}: {1}", "Here = Throne Room", "Sitting = sitting", "InHand = in your hand", "FurtherLeft = further left", "FurtherRight = further right", "Abbreviations = Mr." }, number => "");
         private readonly List<string> heard = new();  // what was said, "cut" where something was cut off, and what was pressed
         private readonly Layer layer;
         private bool speaks, waits, holds;  // NVDA, a line of a talk, and the hand
         private int begins;  // in so many frames
-        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting" }, nameof(Room)), words, -1);
+        private readonly Room throneRoom = new(new Meanings(new[] { "[Room]", "called = Here", "mark King = Throne", "picture Sits = Sitting", "last Exit", "last FurtherLeft", "last FurtherRight" }, nameof(Room)), words, -1);
         private Window? room;
-        private bool sits;
+        private bool sits, walks;  // the king
+        private float left, right = 9;  // the edges of the picture
 
         public LayerTests()
         {
@@ -714,6 +715,135 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("Press Enter text...", heard.Last());
         }
 
+        // The arrows go on meanwhile, and so does Tab; who came into the picture in between is not told before he is there.
+        [Theory]
+        [InlineData(null, "Audry. Cook")]
+        [InlineData(Key.Last, "Audry. Cook")]
+        [InlineData(Key.Aside, "Exit", "Audry. Cook")]
+        public void Who_walks_further_into_a_room_hears_on_arrival_what_came_into_the_picture(object? meanwhile, params string[] said)
+        {
+            var beside = new List<Window> { Beside(1, Text("Week: 1"), Button("ARCHIVES")) };
+            void Go(int times, int edge, bool isWalking, Key? key = null)
+            {
+                (left, walks) = (edge, isWalking);
+                Enter(true, "Audry", "Cook", "Miller", "Throne", "Exit");
+                for (int time = 0; time < times; time++) Frame(beside, key);
+            }
+
+            Go(5, 2, false);
+            foreach (Key key in new[] { Key.First, Key.Down, Key.Down, Key.Press }) Go(1, 2, false, key);
+            Assert.Equal(new[] { "Throne", "further left", "Press " }, heard.Where(one => one != "cut").Skip(2));
+            Go(5, 2, true);
+            Go(5, 1, true);
+            if (meanwhile is Key pressed) Go(1, 1, true, pressed);
+            Go(5, 0, true);
+            Done();
+            heard.Clear();
+            Go(50, 0, true);
+            Assert.Empty(heard);
+            Go(50, 0, false);
+            if (meanwhile is Key.Aside) Go(1, 0, false, Key.Aside);
+            Done();
+            Go(50, 0, false);
+            Assert.Equal(said, heard.Where(one => one != "cut"));
+        }
+
+        // As the Gardens on the way back to the door.
+        [Fact]
+        public void That_the_room_goes_on_where_he_came_from_is_not_told_on_arrival_and_one_stands_on_what_is()
+        {
+            right = 2;
+            Enter(true, "Audry", "Cook", "Miller", "Throne");
+            Frames(5);
+            foreach (Key key in new[] { Key.Last, Key.Press }) Frames(1, key);
+            Assert.Equal("Press ", heard.Last());
+            walks = true;
+            Enter(true, "Audry", "Cook", "Miller", "Throne");
+            Frames(5);
+            (left, right) = (1, 3);
+            Enter(true, "Audry", "Cook", "Miller", "Throne");
+            Frames(5);
+            walks = false;
+            heard.Clear();
+            Enter(true, "Audry", "Cook", "Miller", "Throne");
+            Frames(20);
+            Assert.Equal(new[] { "Throne" }, heard);
+            Frames(1, Key.Press);
+            Assert.Equal("Press Throne", heard.Last());
+        }
+
+        [Fact]
+        public void Who_sends_him_elsewhere_on_the_way_does_not_hear_of_an_arrival()
+        {
+            string[] all = { "Audry", "Cook", "Miller", "Throne" };
+            left = 2;
+            Enter(true, all);
+            Frames(5);
+            foreach (Key key in new[] { Key.Last, Key.Press }) Frames(1, key);
+            walks = true;
+            Enter(true, all);
+            Frames(5);
+            foreach (Key key in new[] { Key.First, Key.Down, Key.Press }) Frames(1, key);
+            Assert.Equal("Press Throne", heard.Last());
+            heard.Clear();
+            (left, walks) = (0, false);
+            Enter(true, all);
+            Frames(50);
+            Assert.Empty(heard);
+        }
+
+        [Fact]
+        public void Who_comes_in_as_he_begins_to_walk_was_not_brought_by_that()
+        {
+            Enter(true, "Audry", "Exit");
+            Frames(5);
+            foreach (Key key in new[] { Key.Last, Key.Press }) Frames(1, key);
+            Enter(true, "Miller", "Soldier", "Audry", "Exit");
+            Frames(5);
+            Frames(1, Key.First);
+            Assert.Equal("Miller", heard.Last());
+            Enter(true, "Soldier", "Audry", "Exit");
+            Done();
+            Frames(5);
+            Assert.Equal("Miller", heard.Last());
+            Frames(1, Key.Up);
+            Assert.Equal("Soldier", heard.Last());
+        }
+
+        // The game itself lets him walk back into the room then.
+        [Fact]
+        public void When_the_castle_map_is_closed_one_hears_once_that_one_is_back_at_the_way_out()
+        {
+            Enter(true, "Audry", "Exit");
+            Frames(5);
+            foreach (Key key in new[] { Key.Last, Key.Press }) Frames(1, key);
+            walks = true;
+            Enter(true, "Audry", "Exit");
+            Frames(20);
+            Frames(5, Of(1, Button("Gardens"), Button("Close")));
+            Assert.Equal("Gardens", heard.Last());
+            Done();
+            heard.Clear();
+            Frames(20);
+            walks = false;
+            Enter(true, "Audry", "Exit");
+            Done();
+            Frames(20);
+            Assert.Equal(new[] { "Exit" }, heard);
+        }
+
+        [Fact]
+        public void Who_wants_to_walk_while_he_sits_hears_that_he_sits()
+        {
+            sits = true;
+            Enter(true, "Audry", "Throne", "Exit");
+            Frames(5);
+            foreach (Key key in new[] { Key.Last, Key.Press }) Frames(1, key);
+            heard.Clear();
+            Frames(20);
+            Assert.Equal(new[] { "sitting" }, heard);
+        }
+
         // As the needles: Enter takes them and Enter puts them back, and used on somebody they go back as well.
         [Fact]
         public void What_is_taken_in_the_hand_says_so_and_that_it_is_back_comes_after_the_answer()
@@ -803,7 +933,9 @@ namespace YesYourGraceAccess.Tests
         // The Throne Room with these in it, from left to right.
         private void Enter(bool isFree, params string[] names)
         {
-            room = throneRoom.Read(names.Select((name, at) => new Part { Thing = name, Name = name, Text = name, Left = at, Role = name == "Throne" ? Role.Thing : Role.Person }), new Part { Thing = this, Name = "King", Picture = sits ? "Sits" : "" }, isFree);
+            var view = new View { King = new Part { Thing = this, Name = "King", Picture = sits ? "Sits" : "" }, Left = left, Right = right, TakesClick = isFree, CanWalk = !sits, IsWalking = walks };
+            view.Found.AddRange(names.Select((name, at) => new Part { Thing = name, Name = name, Text = name, Left = at, Role = name == "Throne" ? Role.Thing : name == "Exit" ? Role.Way : Role.Person }));
+            room = throneRoom.Read(view);
         }
 
         private void Say(string line)

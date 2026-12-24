@@ -75,7 +75,7 @@ def rooms(files: assets.Files) -> Iterator[ElementTree.Element]:
             named = thing["hotspotName"] or files.owner(at, thing)
             _stand(files, root, "Thing" if somebody is None else "Person", at if somebody is None else somebody, named)
         for at, _ in files.of_class(file, "AC.AC_Trigger"):
-            _stand(files, root, "Thing", at, "")
+            _stand(files, root, "Way", at, "")
         ElementTree.SubElement(root, "part", name=files.owner(place, player))
         moves = [step for _, step in files.of_class(file, "AC.ActionCharAnim") if step["isPlayer"]]
         stands = {step["clip2D"] for step in moves if (step["method"], step["standard"]) == (STANDS, IDLE)}

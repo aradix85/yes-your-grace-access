@@ -1,6 +1,7 @@
 // The list of a room: on small ones made here, and on all rooms as the game's files hold them.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -15,8 +16,42 @@ namespace YesYourGraceAccess.Tests
         [Fact]
         public void People_come_first_then_things_then_the_ways_out_each_from_left_to_right()
         {
-            Part[] found = { Thing("Trigger2D Right", 2.7f, ""), Thing("Window", -1), Thing("Trigger2D Left", -2.4f, ""), Person("Audry", 2), Thing("Crown", 0.9f), Person("Aurelea", -2) };
+            Part[] found = { Way("Trigger2D Right", 2.7f), Thing("Window", -1), Way("Trigger2D Left", -2.4f), Person("Audry", 2), Thing("Crown", 0.9f), Person("Aurelea", -2) };
             Assert.Equal(new[] { "Aurelea", "Audry", "Window", "Crown", "way out on the left", "way out on the right" }, Read(found).Where(text => text != "you are standing"));
+        }
+
+        // As the Gardens, from the door and from the other end.
+        [Fact]
+        public void What_lies_beside_the_picture_is_not_told_but_that_the_room_goes_on_there_is()
+        {
+            string[] Seen(float left, float right)
+            {
+                View view = See(new[] { Person("Cedani", -2.8f), Person("Asalia", -1), Thing("Bench", 1), Thing("DoorsHotspot", 3.4f, "Door") }, new Part(), true);
+                (view.Left, view.Right) = (left, right);
+                return Of("Gardens").Read(view).Items.Select(item => item.Text + (item.Part.Role == Role.Way ? " to " + item.Part.Left.ToString(CultureInfo.InvariantCulture) : "")).ToArray();
+            }
+
+            Assert.Equal(new[] { "Asalia", "Bench", "further left to -2.8", "Door" }, Seen(-2.5f, 3.9f));
+            Assert.Equal(new[] { "Cedani", "Asalia", "Bench", "further right to 3.4" }, Seen(-3.9f, 2.5f));
+            Assert.Equal(new[] { "Asalia", "Bench", "further left to -2.8", "further right to 3.4" }, Seen(-2.7f, 2.7f));
+            Assert.Equal(new[] { "Cedani", "Asalia", "Bench", "Door" }, Seen(-3.9f, 3.9f));
+        }
+
+        // Only from there; the throne is what sets him on his feet.
+        [Fact]
+        public void As_long_as_the_king_sits_a_way_answers_that_he_does()
+        {
+            string[] States(bool canWalk, string picture)
+            {
+                View view = See(new[] { Thing("ThroneHotspot", 0, "Throne"), Way("Trigger2D Left", -2) }, new Part { Name = "King Eryk", Picture = picture }, true);
+                view.CanWalk = canWalk;
+                List<Item> items = room.Read(view).Items;
+                Assert.Equal("way out on the left", items[1].Text);
+                return items.Select(item => item.Answer(item)).ToArray();
+            }
+
+            Assert.Equal(new[] { "", "you are sitting" }, States(false, "ThroneIdle"));
+            Assert.Equal(new[] { "", "" }, States(true, "ErykIdle"));
         }
 
         [Fact]
@@ -142,7 +177,7 @@ namespace YesYourGraceAccess.Tests
         // As the game does it, with new parts each time: who reads them changes them.
         private Window Read(bool isFree, params Part[] found)
         {
-            return room.Read(found.Select(Copy), new Part { Thing = room, Name = "King Eryk", Picture = stands }, isFree);
+            return room.Read(See(found.Select(Copy), new Part { Thing = room, Name = "King Eryk", Picture = stands }, isFree));
         }
 
         private static Part Copy(Part part)
@@ -160,7 +195,15 @@ namespace YesYourGraceAccess.Tests
             root.Parts.ForEach(part => part.Left = -root.Parts.IndexOf(part));
             var talk = new Talk(new Meanings(GameWindow.Lines(Meanings.File), nameof(Talk)), GameWindow.Words);
             foreach (Part person in root.Parts.Where(part => part.Role == Role.Person)) person.Text = talk.Called(person.Name, () => person.Text);
-            return Of(scene.Title).Read(root.Parts.Where(part => part.IsControl), root.Parts.Last(), true);
+            return Of(scene.Title).Read(See(root.Parts.Where(part => part.IsControl), root.Parts.Last(), true));
+        }
+
+        // A picture that shows all of the room.
+        private static View See(IEnumerable<Part> found, Part king, bool isFree)
+        {
+            var view = new View { King = king, Left = float.MinValue, Right = float.MaxValue, TakesClick = isFree, CanWalk = true };
+            view.Found.AddRange(found);
+            return view;
         }
 
         private static Room Of(string scene)
@@ -171,6 +214,11 @@ namespace YesYourGraceAccess.Tests
         private static Part Person(string name, float left)
         {
             return new Part { Name = name, Text = name, Left = left, Role = Role.Person };
+        }
+
+        private static Part Way(string name, float left)
+        {
+            return new Part { Name = name, Left = left, Role = Role.Way };
         }
 
         private static Part Thing(string name, float left, string? shown = null)
