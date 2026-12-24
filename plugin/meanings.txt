@@ -5,6 +5,7 @@
 #   text TEXT = WORD       what this text means, when it cannot be said as it stands
 #   colour RRGGBB = WORD   what a text in this colour tells
 #   object NAME = WORD     what this object says of itself, beside its text
+#   comes NAME = WORD      what is news when this object comes to lie beside the room
 #   title NAME             the texts under this object are the title of the window
 #   called = WORD          the window shows no title: this is it
 #   nothing NAME           looks like a control and does nothing at a click; its picture is not told
@@ -63,6 +64,8 @@ object LeaveRight = WayRight
 object LeaveLeftBottom = WayLeft
 object LeaveRightBottom = WayRight
 object LeaveRightTop = WayRight
+object BottomDoors = LeadsUp
+object TopDoors = LeadsDown
 last Trigger2D Left
 last Trigger2D Right
 last LeaveLeft
@@ -144,6 +147,8 @@ object PigeonsLabel = Pigeons
 # Its picture is one that moves.
 object NextTurnButton = EndWeek
 object NextTurnButtonInactive = WeekGoesOn
+comes NextTurnButton = NobodyWaits
+comes NextTurnButtonInactive = WeekGoesOn
 object ShigtLeft = ItemsBefore
 object ShigtRight = ItemsAfter
 nothing NextTurnButtonInactive

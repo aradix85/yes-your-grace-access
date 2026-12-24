@@ -15,10 +15,12 @@ namespace YesYourGraceAccess
         private string? heard;  // a message as a whole
         private Item? pressed;  // until what that brought about was told
         private List<Item> offered = new();  // the list in which that was pressed
-        private Item? onward;  // the way on which he was last sent, until he is there
-        private Window? known;  // as it was last told, but for what covered it for a while
+        private Item? onward;  // the way on which he was last sent, until he stands still and that was told
+        private Window? known;  // as it was last told, but for what covered it for a while or changed while he walks
         private string? told, shown;  // all its words when it was last told, and at the frame before
         private bool isBack;  // the room, or what lies beside it, was away, and nothing was told of it since
+        private bool isBehind;  // he walks, and what changes in the picture meanwhile is told when he stands still
+        private List<Item> met = new();  // who is in the room as far as the player was told, in the picture or beside it
 
         public Place(Window window)
         {
@@ -28,8 +30,8 @@ namespace YesYourGraceAccess
 
         public Window Window { get; private set; }
 
-        // Whether there is nothing to tell by itself.
-        public bool IsTold => pressed == null && !isBack && !IsThere && told == Window.AllText;
+        // Whether there is nothing to tell by itself. Who leaves the room from beside the picture changes no word of the list.
+        public bool IsTold => pressed == null && !isBack && told == Window.AllText && (Window.IsWalkedIn || !(isBehind || Window.Gone(met).Any()));
 
         // What the last key brought about was not told yet.
         public bool IsAnswering => pressed != null;
@@ -38,8 +40,11 @@ namespace YesYourGraceAccess
         // there is nothing yet a key can do with it.
         public bool Waits => known == null || pressed != null || isBack || known.IsTypedIn;
 
-        // He has walked as far as that way led, so it is there no more.
-        private bool IsThere => onward != null && !Window.IsWalkedIn && !Window.Items.Contains(onward);
+        // Nothing is left of the room as it was last told, as behind a door on the castle wall: he is in another part of it.
+        private bool IsElsewhere => known != null && Window.IsRoom && !Window.Items.Exists(known.Items.Contains);
+
+        // As long as he walks the picture can move, and what changes in it is told when he stands still.
+        private bool Holds => Window.IsWalkedIn && !IsElsewhere;
 
         private Item At => path.Select(stand => Window.Items.Find(stand.Item.Equals)).OfType<Item>().FirstOrDefault() ?? path.Last().Near(Window.Items) ?? Window.Items[0];
 
@@ -122,7 +127,7 @@ namespace YesYourGraceAccess
             Item at = Window.IsMessage ? Window.Items.Single(item => item.Part.IsControl) : At;
             if (!at.Part.IsControl || (only != null && at.Part.Role != only)) return null;
             pressed = at;
-            onward = at.Part.Role == Role.Way ? at : null;
+            if (at.Part.Role == Role.Way) onward = at;
             offered = Window.Items;
             shown = null;
             return at;
@@ -131,15 +136,23 @@ namespace YesYourGraceAccess
         private void SetKnown()
         {
             told = Window.AllText;
-            if (known == null || !Window.IsCovered) known = Window;
+            isBehind = Holds;
+            if (!isBehind)
+            {
+                onward = null;
+                met = Window.With(met);
+            }
+
+            if (known == null || !(Window.IsCovered || isBehind)) known = Window;
             pressed = null;
             isBack = false;
         }
 
-        // A message can be answered then and a first item pressed; a text of more sentences is gone through from its first.
+        // A message can be answered then and a first item pressed; a text of more sentences is gone through from its first, and
+        // so are more people in a room.
         private IEnumerable<string> Opening(Window? news)
         {
-            StandAt(Window.Items[0]);
+            StandAt(Window.Opening.FirstOrDefault() ?? Window.Items[0]);
             if (Window.IsMessage || Window.Opening.Count == 1) Here();
             return news == null ? new[] { Window.Title }.Concat(Window.Opening.Select(item => item.Text)) : Window.Since(news).Where(Window.Opening.Contains).Select(item => item.Text);
         }
@@ -147,9 +160,10 @@ namespace YesYourGraceAccess
         // What can be pressed anew is in the list and not said, but for the one where one stands and for the next page of
         // what is carried, which a button brings; the other items by their name and what is new of them. The one that was
         // pressed answers first. When one stands elsewhere, or the panel one stood in has gone, or a room is back, or the
-        // typing is done, that comes last. When he walked further into a room, all that came into the picture is said, and
-        // who still stood on the way there stands on the last of it. What lies beside the room and cannot be
-        // pressed is not said here: its numbers are news of their own, and the rest goes with the week and with who waits.
+        // typing is done, that comes last. In a room who left and who came is said, and as long as he walks no change at all. When he
+        // walked further into it, or nothing of the picture is left, as behind a door on the wall, all that came into the picture is
+        // said, and who still stood on the way there stands on the last of it. What lies beside the room and cannot be
+        // pressed is not said here: its numbers and the flower are news of their own.
         private IEnumerable<string> Changes(Window before)
         {
             List<Item> since = Window.Since(before), came = since.FindAll(item => !before.Items.Contains(item));
@@ -161,13 +175,12 @@ namespace YesYourGraceAccess
                 return Here().Select(item => item.Text);
             }
 
-            List<Item> sight = Window.Items.FindAll(item => IsThere && item.Part.Role != Role.Way && !offered.Contains(item));
-            bool arrives = IsThere && path[0].Item.Equals(onward);
-            if (IsThere) onward = null;
+            bool arrives = IsElsewhere || (!Holds && path[0].Item.Equals(onward) && !Window.Items.Contains(path[0].Item));
+            List<Item> sight = came.FindAll(item => item.Part.Role == Role.Person || (item.Part.Role == Role.Thing && (IsElsewhere || onward != null)));
             bool answers = pressed != null || isBack || leaves || arrives || (before.IsTypedIn && !Window.IsTypedIn);
-            Item? at = answers ? Say((arrives ? sight.LastOrDefault() : null) ?? At) : IsSaid() ? At : null;
-            bool IsNews(Item item) => item.Part.IsControl ? !came.Contains(item) || (item.Part.Role == Role.Carried && pressed?.Part.Role == Role.Button) : !Window.IsBeside;
-            IEnumerable<string> others = sight.Union(since.Where(IsNews)).Where(item => !item.Equals(at)).Select(item => item.Text);
+            Item? at = answers ? Say((arrives ? sight.LastOrDefault() : null) ?? At) : IsSaid() && (!came.Contains(At) || met.Contains(At)) ? At : null;
+            bool IsNews(Item item) => item.Part.IsControl ? !came.Contains(item) || sight.Contains(item) || (item.Part.Role == Role.Carried && pressed?.Part.Role == Role.Button) : !Window.IsBeside;
+            IEnumerable<string> gone = IsElsewhere ? new string[0] : Window.Gone(met), others = Holds ? new string[0] : gone.Concat(since.Where(IsNews).Where(item => !item.Equals(at)).Select(item => item.Text));
             if (at == null || !answers) return others;
             if (pressed == null || !at.Equals(pressed) || (isBack && at.Answer(pressed).Length == 0)) return others.Concat(new[] { at.Text });
             return new[] { at.Answer(pressed) }.Concat(others).Concat(Window.Items.Where(item => item.Part.Name == at.Part.Tells && !since.Contains(item)).Select(item => item.Text));
@@ -218,6 +231,7 @@ namespace YesYourGraceAccess
         {
             StandAt(item);
             said = item;
+            if (item.Part.Role == Role.Person && !met.Contains(item)) met.Add(item);
             return item;
         }
 

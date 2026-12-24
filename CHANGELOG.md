@@ -12,7 +12,9 @@ What people say is read out line by line, with who says it, and Enter goes on to
 
 When there is something to answer you hear the last line again and stand on it, with the answers under it: Down goes to the first, and Enter gives the answer that was last read out. On the line Enter does nothing, so going on never gives an answer by accident. Answers that had a time limit wait for you.
 
-In a room the arrows go through all that is in the picture: the people first, then the things, then the ways out, each from left to right. Several with one name are counted from the left, such as Swords 1 and Swords 2, and in a talk people keep the number they have in the list. You hear who waits to speak to you, whether you sit on your throne, and when your advisor has advice. As you come in, the name of the room is said.
+In a room the arrows go through all that is in the picture: the people first, then the things, then the ways out, each from left to right. Several with one name are counted from the left, such as Swords 1 and Swords 2, and in a talk people keep the number they have in the list. You hear who waits to speak to you, whether you sit on your throne, and when your advisor has advice.
+
+As you come into a room you hear its name and who is there. Those who wait to speak to you are told as one, by the first of them and how many they are. After that you hear who comes and who leaves, whose turn it is next, and that nobody is waiting any more, or that somebody joined the line and the week cannot end yet. The doors on the castle wall say whether they lead up or down, and behind them you hear who and what is there.
 
 Enter uses who or what was last read out in a room: you call somebody who waits, talk to somebody, sit down on your throne or stand up, look at a thing, go through a door on the wall. When that is over, or a window over the room is closed, you hear where you stand in the list, so you know that you are free again.
 

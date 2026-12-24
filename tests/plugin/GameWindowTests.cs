@@ -310,6 +310,19 @@ namespace YesYourGraceAccess.Tests
             }).Last());
         }
 
+        // As the game switches them, and in the prologue a cover lies over both.
+        [Theory]
+        [InlineData("nobody is waiting any more", "ResourceCover", "NextTurnButtonInactive")]
+        [InlineData("the week cannot end yet", "ResourceCover", "NextTurnButton")]
+        [InlineData("", "NextTurnButton")]
+        public void The_flower_that_opens_or_closes_is_a_sign_as_long_as_it_can_be_seen(string sign, params string[] gone)
+        {
+            GameWindow panel = GameWindow.All.Single(window => window.Title == "Resource Panel");
+            Part root = panel.Root;
+            GameWindow.Remove(root, gone);
+            Assert.Equal(sign, string.Concat(new Window(root, panel.Meanings, GameWindow.Words).Signs));
+        }
+
         // The heading hangs under the picture it belongs to.
         [Fact]
         public void The_credits_name_each_maker_with_what_they_did()

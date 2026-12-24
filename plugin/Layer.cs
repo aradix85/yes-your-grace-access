@@ -11,6 +11,7 @@ namespace YesYourGraceAccess
         private readonly Attention attention = new();
         private readonly News news = new();
         private readonly Numbers numbers = new();
+        private readonly Signs signs = new();
         private readonly Nvda nvda;
         private readonly Action<Part, Key> use;
         private readonly Func<bool> goOn, putBack;
@@ -53,6 +54,7 @@ namespace YesYourGraceAccess
             List<Item> shown = news.Look(open);
             Learn(TextOf(shown));
             Learn(TextOf(numbers.Look(open, shown, attention.Front?.Window.Stays == true)));
+            if (room != null) Learn(Sentences.Join(signs.Look(room.Opened, open, attention.Front is { IsTold: true, Window: { Stays: true, IsWalkedIn: false } })));
             bool isQuiet = nvda.IsQuiet(), acts = key is Key down && !isTyping && Act(down);
             if (isQuiet && !acts) Tell();
             isTyping = open.Exists(window => window.IsTypedIn);

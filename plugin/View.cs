@@ -6,7 +6,7 @@ namespace YesYourGraceAccess
 {
     internal sealed class View
     {
-        // Who, what and which ways out lie in the picture or in what it can still show, in any order.
+        // Who, what and which ways out lie in the picture or in what it can still show, and who waits in the line, in any order.
         public List<Part> Found { get; } = new();
 
         public Part King { get; set; } = new();

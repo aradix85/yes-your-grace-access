@@ -1,5 +1,5 @@
-// The room of the running game: who and what is in the picture now, as the pointer of the mouse would find it, and what
-// comes into it when the king walks on.
+// The room of the running game: who and what is in the picture now, as the pointer of the mouse would find it, who waits in
+// the line, and what comes into the picture when the king walks on.
 using System.Collections.Generic;
 using System.Linq;
 using AC;
@@ -56,11 +56,12 @@ namespace YesYourGraceAccess
             return room?.NameOf(somebody.gameObject) ?? Called(somebody);
         }
 
-        // Whatever has its middle between those corners; what is switched off has nothing there for the pointer to find.
+        // Whatever has its middle between those corners; what is switched off has nothing there for the pointer to find. And
+        // who waits in the line, wherever they are.
         private IEnumerable<Part> Found(Vector2 low, Vector2 high)
         {
             var reach = Rect.MinMaxRect(low.x, low.y, high.x, high.y);
-            return Physics2D.OverlapAreaAll(low, high, Physics2D.AllLayers).Where(there => reach.Contains(there.bounds.center)).Select(Found).OfType<Part>();
+            return Physics2D.OverlapAreaAll(low, high, Physics2D.AllLayers).Where(there => reach.Contains(there.bounds.center)).Union(Line()).Select(Found).OfType<Part>();
         }
 
         // Somebody or something with a name under the pointer, or a place where walking leads out of the room.
@@ -74,15 +75,21 @@ namespace YesYourGraceAccess
             part.Left = there.bounds.center.x;
             if (somebody != null) part.Text = Called(somebody);
             else if (named != null) part.Text = Shows(named);
-            if (Waits(part.Thing)) part.Words.Add(nameof(Word.Waiting));
+            part.InLine = InLine(part.Thing);
             return part;
         }
 
+        // The game keeps its line in every room, but who stands in it is gone outside the Throne Room.
+        private static IEnumerable<Collider2D> Line()
+        {
+            return QueueManager.instance.queueCharacterInstance.Where(somebody => somebody != null && InLine(somebody) > 0).Select(somebody => somebody.GetComponentInChildren<Hotspot>(true).GetComponent<Collider2D>());
+        }
+
         // The game leaves the last one who was called in its line, but frees the place.
-        private static bool Waits(object somebody)
+        private static int InLine(object somebody)
         {
             int place = System.Array.IndexOf(QueueManager.instance.queueCharacterInstance, somebody);
-            return place >= 0 && QueueManager.instance.queueSlot[place];
+            return place >= 0 && QueueManager.instance.queueSlot[place] ? place + 1 : 0;
         }
 
         private string Called(Char somebody)

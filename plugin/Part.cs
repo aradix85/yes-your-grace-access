@@ -46,6 +46,9 @@ namespace YesYourGraceAccess
         // Where it stands in a room, growing to the right.
         public float Left { get; set; }
 
+        // Which one it is in the line of those who wait to speak to the king, from 1; nought for who does not wait.
+        public int InLine { get; set; }
+
         public List<Part> Parts { get; } = new();
 
         // The name of the line that answers a press when nothing can come of it now.
@@ -65,6 +68,9 @@ namespace YesYourGraceAccess
 
         // The object whose text answers a press on this one, also when it stood there already.
         public string? Tells { get; set; }
+
+        // The name of the line that is news when this comes to lie beside the room.
+        public string? Comes { get; set; }
 
         public string[] States { get; set; } = { nameof(Word.On), nameof(Word.Off) };
 

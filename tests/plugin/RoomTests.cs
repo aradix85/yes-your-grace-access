@@ -77,10 +77,36 @@ namespace YesYourGraceAccess.Tests
         public void Who_waits_in_the_line_says_so_until_the_king_has_called_them()
         {
             Part peasant = Person("Peasant", -1);
-            peasant.Words.Add(nameof(Word.Waiting));
-            Assert.Equal("Peasant, waiting", Read(peasant)[0]);
-            peasant.Words.Clear();
+            peasant.InLine = 1;
+            Assert.Equal("Peasant, the only one waiting", Read(peasant)[0]);
+            peasant.InLine = 0;
             Assert.Equal("Peasant", Read(peasant)[0]);
+        }
+
+        // They walk in from the left, and seven of them fill the picture.
+        [Fact]
+        public void The_line_is_there_as_soon_as_somebody_joins_it_and_only_its_first_is_told_on_coming_in_with_how_many_they_are()
+        {
+            Part cook = Person("Cook", -4.4f), miller = Person("Miller", -4), general = Person("General", -1), soldier = Person("Soldier", -4.2f);
+            (general.InLine, miller.InLine, cook.InLine) = (1, 2, 3);
+            View view = See(new[] { cook, miller, general, soldier, Person("Audry", 1), Thing("Crown", 0.9f) }, new Part(), true);
+            (view.Left, view.Right) = (-3.2f, 3.2f);
+            Window read = room.Read(view);
+            Assert.Equal(new[] { "Cook, waiting", "Miller, waiting", "General, first of 3 waiting", "Audry", "Crown", "further left" }, read.Items.Select(item => item.Text));
+            Assert.Equal(new[] { "General, first of 3 waiting", "Audry" }, read.Opening.Select(item => item.Text));
+            Assert.Equal(new[] { soldier.Thing }, read.Beyond);
+            Assert.Equal(soldier.Left, read.Items.Last().Part.Left);
+            view.Found.Remove(soldier);
+            Assert.DoesNotContain("further left", room.Read(view).Items.Select(item => item.Text));
+        }
+
+        // As in the Throne Room by the game's own numbers: the one who was called leaves an empty place for a moment.
+        [Fact]
+        public void The_first_of_the_line_is_who_stands_foremost_in_it_whatever_their_place_is()
+        {
+            Part cook = Person("Cook", -2), miller = Person("Miller", -1);
+            (miller.InLine, cook.InLine) = (2, 3);
+            Assert.Equal(new[] { "Cook, waiting", "Miller, first of 2 waiting" }, Read(cook, miller).Take(2));
         }
 
         [Fact]
@@ -162,6 +188,17 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(15 + 8, GameWindow.Rooms.Sum(room => Whole(room).Items.Count(item => item.Text.StartsWith("way out", StringComparison.Ordinal) || item.Part.Text == "Door")));
         }
 
+        // The one below is called BottomDoors in the game's files, and he goes up through it.
+        [Theory]
+        [InlineData("CastleWallIntro")]
+        [InlineData("CastleWallDay")]
+        [InlineData("CastleWallSiege")]
+        public void The_doors_on_the_castle_wall_say_where_they_lead(string scene)
+        {
+            IEnumerable<Item> doors = Whole(GameWindow.Rooms.Single(room => room.Title == scene)).Items.Where(item => item.Part.Text == "Door");
+            Assert.Equal(new[] { "BottomDoors, leads up", "TopDoors, leads down" }, doors.Select(item => item.Part.Name + item.Text.Substring(item.Text.IndexOf(','))).OrderBy(text => text));
+        }
+
         [Fact]
         public void The_rooms_of_the_castle_have_the_name_the_game_gives_them()
         {
@@ -182,7 +219,7 @@ namespace YesYourGraceAccess.Tests
 
         private static Part Copy(Part part)
         {
-            var copy = new Part { Thing = part.Thing, Name = part.Name, Text = part.Text, Left = part.Left, Role = part.Role };
+            var copy = new Part { Thing = part.Thing, Name = part.Name, Text = part.Text, Left = part.Left, Role = part.Role, InLine = part.InLine };
             copy.Words.AddRange(part.Words);
             copy.Parts.AddRange(part.Parts.Select(Copy));
             return copy;

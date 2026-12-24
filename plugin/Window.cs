@@ -13,6 +13,7 @@ namespace YesYourGraceAccess
     {
         private const string Between = ", ", Number = "{0}";
         private readonly Words words;
+        private readonly List<Item> top;
 
         public Window(Part root, Meanings meanings, Words words)
         {
@@ -22,13 +23,14 @@ namespace YesYourGraceAccess
             Items = Read(root).Where(item => item.Text.Length > 0 || item.Part.IsControl).ToList();
             Item.Number(Items.Where(item => item.Part.IsControl));
             AllText = string.Join("\n", new[] { Title }.Concat(Items.Select(item => item.Text)).ToArray());
+            Signs = root.All().Select(part => part.Comes).OfType<string>().Select(name => words[name]).ToArray();
             IsBeside = meanings.Find(Meaning.Beside, string.Empty) != null;
             IsTypedIn = Items.Exists(item => item.Part is { Role: Role.Field, IsOn: true });
             int controls = Items.Count(item => item.Part.IsControl);
             HasControl = controls > 0;
             IsMessage = controls == 1 && !IsBeside && Items.Exists(item => item.Part.Role == Role.Loose);
             int above = Items.TakeWhile(item => item.Part.Role == Role.Loose).Count();
-            Opening = controls == 0 || IsMessage ? Items : Items.Take(Math.Max(above, 1)).ToList();
+            top = controls == 0 || IsMessage ? Items : Items.Take(Math.Max(above, 1)).ToList();
         }
 
         public string Title { get; }
@@ -39,8 +41,9 @@ namespace YesYourGraceAccess
         public string AllText { get; }
 
         // What of the list is said as the window opens: all of it when there is nothing to choose, and else the text
-        // that stands on top, or without one the first item.
-        public List<Item> Opening { get; }
+        // that stands on top, or without one the first item. Of a room it is who is there, and of who waits in the line only the
+        // first, who says how many they are.
+        public List<Item> Opening => IsRoom ? Items.FindAll(item => item.Part.Role == Role.Person && item.Part.InLine < 2) : top;
 
         // Lies beside the room and not over it.
         public bool IsBeside { get; }
@@ -60,8 +63,10 @@ namespace YesYourGraceAccess
         // Grows with every window that opens; one that opens again gets a new number. Of a room it is below nought.
         public int Opened { get; set; }
 
+        public bool IsRoom => Opened < 0;
+
         // The room, or what lies beside it: one comes back to it whenever nothing goes before it.
-        public bool Stays => Opened < 0 || IsBeside;
+        public bool Stays => IsRoom || IsBeside;
 
         // Of what it was read from: the same number means that nothing in it changed.
         public long Fingerprint { get; set; }
@@ -71,6 +76,12 @@ namespace YesYourGraceAccess
 
         // Whether the king is on his way somewhere in this room.
         public bool IsWalkedIn { get; set; }
+
+        // Who and what is in this room, but not in the picture now.
+        public object[] Beyond { get; set; } = new object[0];
+
+        // What something in it is news for as long as it is there.
+        public string[] Signs { get; }
 
         // Never takes a click, but lets it through to what lies behind: the subtitles and the name under the pointer.
         public bool PassesClick { get; set; }
@@ -83,6 +94,18 @@ namespace YesYourGraceAccess
             bool IsNew(Item item) => !known.TryGetValue(item, out Item last) || item.SaysMoreThan(last);
             var other = new HashSet<object>(Items.Where(IsNew).Select(item => item.Part.Thing));
             return Items.Where(item => other.Contains(item.Part.Thing)).Select(item => known.TryGetValue(item, out Item last) ? item.Since(last) : item).ToList();
+        }
+
+        // Who is in this room now, of those who were and with all in the picture.
+        public List<Item> With(List<Item> met)
+        {
+            return Items.Where(item => item.Part.Role == Role.Person).Union(met.Where(item => Beyond.Contains(item.Part.Thing))).ToList();
+        }
+
+        // Who of those have left the room, and not only the picture.
+        public IEnumerable<string> Gone(List<Item> met)
+        {
+            return met.Where(item => !Items.Contains(item) && !Beyond.Contains(item.Part.Thing)).Select(item => words.With(Word.Gone, item.Since(item).Text));
         }
 
         private IEnumerable<Item> Read(Part part)

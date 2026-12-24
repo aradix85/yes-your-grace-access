@@ -50,8 +50,11 @@ Pigeons = pigeons {0}
 Crates = crates
 Page = page {0}
 
-# Somebody who stands in the line of those that want to speak to the king, and what the mark over the advisor tells.
+# Somebody who stands in the line of those that want to speak to the king; the first one says with how many they are, or that
+# nobody waits behind them. And what the mark over the advisor tells.
 Waiting = waiting
+First = first of {0} waiting
+Alone = the only one waiting
 Advice = has advice
 
 # The king himself, told at his throne.
@@ -61,6 +64,10 @@ Standing = you are standing
 # Where walking leads out of a room.
 WayLeft = way out on the left
 WayRight = way out on the right
+
+# Where the doors on the castle wall lead.
+LeadsUp = leads up
+LeadsDown = leads down
 
 # Where a room goes on beyond the picture.
 FurtherLeft = further left
@@ -88,8 +95,9 @@ Tasks = tasks
 Twitter = Twitter
 Sequel = Yes, Your Grace: Snowfall, add to wishlist
 
-# The flower that ends the week, when it is closed.
+# The flower that ends the week, when it is closed, and what is said as it opens.
 WeekGoesOn = the week cannot end yet
+NobodyWaits = nobody is waiting any more
 
 # The rooms, which show no name in themselves, and what is marked on the castle map.
 CastleWall = 10734
