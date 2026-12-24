@@ -26,9 +26,9 @@ namespace YesYourGraceBridge
         {
             string[] words = Environment.GetCommandLineArgs();
             if (!words.Contains("-bridge")) { enabled = false; return; }
-            if (Directory.Exists(Channel.Folder)) Directory.Delete(Channel.Folder, true);  // left by a game that stopped
-            Directory.CreateDirectory(Channel.Folder);
+            // Before anything that can go wrong: a trial that is not silent takes real keys.
             if (words.Contains("-silent")) Trial.Begin(harmony);
+            Directory.CreateDirectory(Channel.Folder);
             // The game may stand behind the window somebody is reading.
             harmony.Patch(AccessTools.PropertySetter(typeof(Application), nameof(Application.runInBackground)), new HarmonyMethod(typeof(Plugin), nameof(AlwaysRun)));
             Application.runInBackground = true;

@@ -39,6 +39,7 @@ do not repeat an action, ask `alive` instead.
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -132,6 +133,8 @@ def launch(*words: str, timeout_s: float = 180) -> Any:
     """Start the game with the bridge and return its first `alive` answer. One game at a time."""
     if game.running():
         sys.exit("the game is already running: quit it first")
+    # What a game that stopped has left. Not by the game itself: requests come in there already while it starts.
+    shutil.rmtree(channel.FOLDER, ignore_errors=True)
     channel.FOLDER.mkdir(parents=True, exist_ok=True)
     show = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=SHOW_NOT_ACTIVE)
     # With its app id in the environment a Steam game takes this process as started by Steam,
@@ -145,7 +148,7 @@ def launch(*words: str, timeout_s: float = 180) -> Any:
     while time.time() < deadline:
         try:
             return ask(channel.QUERY, "alive", wait_s=1)["result"]
-        except (TimeoutError, FileNotFoundError):  # the game empties the channel's folder as it starts
+        except TimeoutError:
             time.sleep(0.2)
     sys.exit(f"the game did not answer within {timeout_s} seconds; the loader writes to {game.LOADER_LOG}")
 
