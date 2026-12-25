@@ -11,7 +11,6 @@ namespace YesYourGraceAccess
 {
     internal sealed class Films
     {
-        private static readonly Harmony harmony = new(nameof(YesYourGraceAccess));
         private static Action<string> begins = null!;
         private readonly string[] lines;
         private readonly Words words;
@@ -32,7 +31,7 @@ namespace YesYourGraceAccess
 
         // Hears of each step as it begins, by the name of what it shows, in the order of the game and between the lines of a talk. The
         // engine has no event for that, but one method it calls for every step, which does nothing itself.
-        public static void Listen(Action<string> begins)
+        public static void Listen(Harmony harmony, Action<string> begins)
         {
             Films.begins = begins;
             harmony.Patch(AccessTools.Method(typeof(AC.Action), nameof(AC.Action.AssignParentList)), postfix: new HarmonyMethod(typeof(Films), nameof(Begins)));

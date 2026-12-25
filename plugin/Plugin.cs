@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using BepInEx;
+using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -11,6 +12,7 @@ namespace YesYourGraceAccess
     public sealed class Plugin : BaseUnityPlugin
     {
         private const int Patience = 30;  // frames: half a second as the game usually runs
+        private static readonly Harmony harmony = new(nameof(YesYourGraceAccess));
         private Nvda nvda = null!;
         private Layer layer = null!;
         private Windows windows = null!;
@@ -35,7 +37,7 @@ namespace YesYourGraceAccess
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnSwitchCamera += (_, to, _) => Guard(() => layer.Show(films.Sentence(to.name)));
-            Films.Listen(name => Guard(() => layer.Show(films.Sentence(name))));
+            Films.Listen(harmony, name => Guard(() => layer.Show(films.Sentence(name))));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
 
             AC.EventManager.OnFinishLoading += () => Guard(Forget);
