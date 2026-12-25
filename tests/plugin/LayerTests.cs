@@ -71,6 +71,48 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "cut", "Dear king. Continue" }, heard);
         }
 
+        [Fact]
+        public void What_is_seen_keeps_its_place_between_the_lines_and_Enter_passes_over_none_of_it()
+        {
+            Say("Audry: Archers!");
+            layer.Show("The archers draw their bows.");
+            layer.Show("");
+            Say("King Eryk: For Davern!");
+            Frames(3);
+            Assert.Equal(new[] { "Audry: Archers!" }, heard);
+            Frames(1, Key.Press);
+            Frames(3);
+            Frames(1, Key.Press);
+            Frames(3);
+            Assert.Equal(new[] { "Audry: Archers!", "cut", "The archers draw their bows.", "cut", "King Eryk: For Davern!" }, heard);
+            Frames(1, Key.Press);
+            Assert.Equal(new[] { "on", "cut" }, heard.Skip(5));
+        }
+
+        // Each archer draws a bow, which are fifteen steps of the script; the next time they do it is another.
+        [Fact]
+        public void What_is_seen_again_at_once_is_told_once_until_somebody_spoke_or_the_king_was_free()
+        {
+            for (int archer = 0; archer < 15; archer++) layer.Show("The archers draw their bows.");
+            Say("King Eryk: Again!");
+            for (int archer = 0; archer < 15; archer++) layer.Show("The archers draw their bows.");
+            for (int time = 0; time < 4; time++)
+            {
+                Frames(5);
+                Done();
+            }
+
+            Assert.Equal(new[] { "The archers draw their bows.", "King Eryk: Again!", "The archers draw their bows." }, heard);
+            Enter(true, "Audry");
+            Frames(9);
+            Done();
+            Enter(false, "Audry");
+            layer.Show("The archers draw their bows.");
+            Frames(5);
+            Assert.Equal("The archers draw their bows.", heard.Last());
+            Assert.Equal(3, heard.Count(text => text == "The archers draw their bows."));
+        }
+
         // Two that say the same are two.
         [Fact]
         public void What_waits_behind_a_line_is_not_taken_away_by_the_Enter_that_goes_on()

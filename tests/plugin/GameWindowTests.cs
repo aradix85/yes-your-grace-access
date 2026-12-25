@@ -114,12 +114,33 @@ namespace YesYourGraceAccess.Tests
 
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
                 List<GameWindow> windows = section == nameof(Room) ? GameWindow.Rooms : GameWindow.All.Concat(GameWindow.Rooms).Where(window => section == "*" || window.Title == section).ToList();
-                HashSet<string> there = new(thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
+                HashSet<string> there = new(thing[0] == "shows" ? Steps(section).Select(step => step.Name) : thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
                 IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides.Skip(1).SelectMany(side => side.Split(',')).Select(name => name.Trim()) : Array.Empty<string>());
                 if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeWhilePlaying.Contains(name))) absent.Add(section + ": " + line);
             }
 
             Assert.Empty(absent);
+        }
+
+        // Every step of a script that starts an animation, shows an object or lets the picture slide.
+        [Fact]
+        public void Every_step_that_shows_something_has_a_sentence_or_is_known_to_mean_nothing()
+        {
+            string[] ours = GameWindow.Lines(Meanings.File), decoration = GameWindow.Lines("decoration.txt");
+            foreach (string scene in GameWindow.Steps.Select(steps => steps.Key))
+            {
+                Meanings told = new(ours, scene, nameof(Room)), nothing = new(decoration, scene, nameof(Room));
+                foreach (string name in GameWindow.Steps[scene].Where(step => step.IsSeen).Select(step => step.Name))
+                    Assert.True(told.Find(Meaning.Shows, name) == null != (nothing.Find(Meaning.Shows, name) == null), scene + ": " + name);
+            }
+        }
+
+        // Each is told by itself, in the order in which the game shows them, so none points back to another.
+        [Fact]
+        public void What_is_seen_is_told_in_whole_sentences()
+        {
+            IEnumerable<string> sentences = DataFile.Lines(GameWindow.Lines(Meanings.File)).Where(line => line.StartsWith("shows", StringComparison.Ordinal)).Select(line => GameWindow.Words[line.Split('=')[1].Trim()]);
+            Assert.DoesNotContain(sentences, sentence => !Regex.IsMatch(sentence, @"^(?!(He|She|They|Then|It) )\p{Lu}.*\.$"));
         }
 
         // One from inside the game has a number in it, or a capital in the middle of a word.
@@ -415,6 +436,11 @@ namespace YesYourGraceAccess.Tests
         }
 
         // Whether what stands after the equals sign is an object too, and no word.
+        private static IEnumerable<(string Name, bool IsSeen)> Steps(string section)
+        {
+            return section == nameof(Room) ? GameWindow.Steps.SelectMany(steps => steps) : GameWindow.Steps[section].Concat(GameWindow.Steps[nameof(Room)]);
+        }
+
         private static bool NamesObjects(string line)
         {
             return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "folds" or "covers";

@@ -17,7 +17,8 @@ namespace YesYourGraceAccess
         private readonly Func<bool> goOn, putBack;
         private readonly Func<Part, bool> isReached;
         private readonly Func<Window> listKeys;
-        private readonly Queue<string> lines = new(), messages = new();  // of a talk, and news; not given to NVDA yet
+        private readonly Queue<string> lines = new(), messages = new();  // of a talk with what is seen meanwhile, and news; not given to NVDA yet
+        private string seen = string.Empty;  // what was seen last, until somebody speaks or the king is free
         private bool isTyping;  // somebody, in a field, at the frame before
         private Window? list;  // of keys, as long as it is open
         private Key? last;  // of the keys that went down
@@ -37,6 +38,16 @@ namespace YesYourGraceAccess
         public void Hear(string line)
         {
             lines.Enqueue(line);
+            seen = string.Empty;
+        }
+
+        // What the game shows and nobody says, if anything. It keeps its place between the lines. What is seen again at once, as fifteen
+        // archers who draw their bows, is told once.
+        public void Show(string sentence)
+        {
+            if (sentence.Length == 0) return;
+            if (sentence != seen) lines.Enqueue(sentence);
+            seen = sentence;
         }
 
         // News, if there is any.
@@ -61,6 +72,7 @@ namespace YesYourGraceAccess
         // stood at the frame before tells whose the key is.
         public void Frame(Window? room, List<Window> open, Key? key)
         {
+            if (room?.TakesClick == true) seen = string.Empty;
             attention.Look(room, open, list);
             List<Item> shown = news.Look(open);
             Learn(TextOf(shown));

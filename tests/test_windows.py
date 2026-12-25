@@ -88,6 +88,17 @@ def test_nearly_everybody_who_speaks_has_a_name_under_the_mouse(files: assets.Fi
     assert {name for name, shown in called.items() if not shown} == {"King Eryk", "SoldierLeft", "SoldierRight"}
 
 
+def test_a_step_that_shows_something_goes_by_the_name_of_what_it_shows(files: assets.Files) -> None:
+    steps = dict(windows.steps(files))
+    assert steps["CastleWallSiege", "GateRammed"]  # an animation
+    assert steps["Mountains", "BattleSnowedIn"]  # an object that comes; one that goes is left out
+    assert ("CastleWallSiege", "ReinforcedGateNight") in steps
+    assert ("TheRitual", "AureleaRitualIdle") not in steps  # how she lies from then on
+    assert steps["BedChamber", "ZoomLeft"]
+    assert not steps["BedChamber", "ZoomRight"]  # the picture is there at once
+    assert not steps["Room", "Flashback_Begin"]  # a sound, in a script that any scene can run
+
+
 def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: assets.Files) -> None:
     held = {
         ("QuestLogManager", "newQuestColor"),

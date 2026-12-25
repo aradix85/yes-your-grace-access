@@ -24,11 +24,14 @@
 #   covers NAME = OTHER    the same, but for OTHER, which lies on top as well and is told only then
 #   beside                 the window lies beside the room and not over it
 #   key NAME = KEY         that key goes straight to it; KEY is its name in the settings file
+#   shows NAME = SENTENCE  what is seen, and said by nobody, as a script of the game comes to that step: it starts an animation,
+#                          shows an object, plays a sound or music, or moves the picture to a camera of that name
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
 # Under [Talk] stand no windows but people: those who have no name under the mouse, or one from inside the game.
 # Under [Room] stands what holds in every room, and under the name of its scene what holds in one. A room is read as a window,
 # with who and what is in the picture for its objects. A picture is there how the king stands, and last is every way out.
+# Of what a script starts at once one step has the sentence. A step that shows nothing of its own has no line here either.
 
 [*]
 text ??? = Unknown
@@ -90,6 +93,19 @@ key DoorsHotspot = CastleMap
 # Not of the game but made by us, where a room is wider than the picture.
 last FurtherLeft
 last FurtherRight
+shows ArrowsLeft = ArrowsLeft
+shows ArcherDraw = ArcherDraw
+shows ErykFaintStanding = ErykFaintStanding
+shows PutCrownOn = PutCrownOn
+shows AdvisorStandingUp = AdvisorStandingUp
+shows AsaliaCleaning = AsaliaCleaning
+shows ErykHug = HugLorsulia
+shows BeyranThrown = BeyranThrown
+shows ByeranStandsUp = BeyranStandsUp
+shows RoosterMerchantUncover = RoosterMerchantUncover
+shows RoosterMerchantSquak = RoosterMerchantSquak
+shows Flashback_Begin = MemoryOfTheThrone
+shows Flashback_Enter = MemoryOfTheFeast
 
 [ThroneRoom]
 called = ThroneRoom
@@ -99,36 +115,148 @@ picture ErykIdle = Standing
 picture ErykIdleNoCrown = Standing
 picture ThroneIdle = Sitting
 picture ThroneIdleNoCrown = Sitting
+shows BrokenWindow = BrokenWindow
+shows ErykFaintThrone = ErykFaintThrone
+shows SirFriderickDrawSword = SirFriderickDrawSword
+shows SirFriderickSwordAttack = SirFriderickSwordAttack
+shows SirFriderickHideSword = SirFriderickHideSword
+shows MonsterHead = MonsterHead
 
 [Gardens]
 called = Gardens
+shows DrawSword = DrawSword
+shows HideSword = HideSword
+shows ErykFightAttack = AttackAsalia
+shows ErykFightDefense = AsaliaAttacks
+shows MayaSwordBlock = MayaSwordBlock
+shows ErykHugAsalia = HugAsalia
 
 [Dungeon]
 called = Dungeon
+shows LeftCellOpen = CellOpens
+shows MiddleCellOpen = CellOpens
+shows RightCellOpen = CellOpens
 
 [BedChamber]
 called = Bedchamber
+shows DoorsBang = DoorsBang
+shows NightAttackBed = NightAttackBed
+shows BedScene = BedScene
+shows BedHandDown = BedHandDown
+shows GetUpBed = GetUpBed
+shows Kneel = Kneel
+shows DoorsEnd = DoorsEnd
 
 [CouncilChamber]
 called = CouncilChamber
+shows ErykHugCedani = HugCedani
+shows ErykHugCedaniNew = HugCedani
+shows PetStabber = PetStabber
+shows CouncilChamberMess = CouncilChamberMess
+shows PetBear = PetBear
+shows PetFox = PetFox
 
 [CastleWallIntro]
 called = CastleWall
+shows KillDeserter = KillDeserter
+shows DeserterFree = DeserterFree
+shows SwordUp = SwordUp
+shows SwordDown = SwordDown
+shows WhiteFlagUp = WhiteFlagUp
+shows CameraFadeToSky = ToTheNightSky
+shows YesYourGraceLogo = YesYourGraceLogo
 
 [CastleWallDay]
 called = CastleWall
+shows LorsuliaIdle = LorsuliaIdle
+shows PetDusty = PetDusty
+shows CameraFadeToSky = ToTheSky
 
 [CastleWallSiege]
 called = CastleWall
+shows ArmyArrival = ArmyArrival
+shows ArmyDayFull = ArmyDayFull
+shows LadderGoingUp = LadderGoingUp
+shows LadderGoingDown = LadderGoingDown
+shows Heads = Heads
+shows Boulders = BouldersOverTheWall
+shows TowerExplosion = TowerExplosion
+shows BallistaFire = BallistaFire
+shows SiegeTowerExplode = SiegeTowerExplode
+shows LightRayShiningOn = LightRayShiningOn
+shows GateDayBang = GateDayBang
+shows FightTop = FightTop
+shows GateBang = GateBang
+shows GateRammed = GateRammed
+shows GateDestroyed = GateDestroyed
+shows ErykFightAttack_R = AttackSoldier
+shows ErykFightDefense = SoldierAttacks
+shows FlaresOn = FlaresOn
+shows HotOilOn = HotOilOn
+shows BombExplode = BombExplode
+shows ErykHugAurelea = HugAurelea
+shows TopZoomLeft = AlongTheWall
+shows BotZoomRight = FootOfTheWall
 
 [Mountains]
 called = Mountains
+shows BattleStart = BattleStart
+shows SmokeBomb = SmokeBomb
+shows BattleOverwhelmed = BattleOverwhelmed
+shows BisonsArrive = BisonsArrive
+shows BattleBisons = BattleBisons
+shows DarkSkyOn = DarkSkyOn
+shows FireWorks = FireWorks
+shows BattleAfterRain = BattleAfterRain
+shows Tank = Tank
+shows NewUnits = NewUnits
+shows Mountains_Blizzard = Blizzard
+shows UseHorn = UseHorn
+shows Boulders = BouldersOfSnow
+shows BackSnow = BackSnow
+shows BattleSnowedIn = BattleSnowedIn
+shows DayLight = LightAgain
 
 [TheRitual]
 called = Ritual
 object PotYoung = LittleGirl
 object PotGrown = YoungWoman
 object PotOld = ElderlyWoman
+shows KneelDown = KneelDown
+shows Ritual_Smoke = RitualSmoke
+shows Ritual = RitualRoom
+shows TakeHand = TakeHand
+shows StandUp = StandUp
+shows Kneel = KneelAgain
+shows BGColouredFlash = BGColouredFlash
+shows YellowGhostAppear = YellowGhostAppear
+shows GreenGhostAppear = GreenGhostAppear
+shows PinkGhost = PinkGhostAppear
+shows YellowOff = GhostsGone
+shows Birth = Birth
+shows Pass = Pass
+shows WakeUp = WakeUp
+
+[SiegeEnd]
+shows ArmyIdle = ArmyIdle
+shows AlliesCome = AlliesCome
+
+[WeddingScene]
+shows Flowers = Flowers
+shows Fabrics = Fabrics
+shows IvoStartToast = IvoStartToast
+shows IvoFall = IvoFall
+shows IvoGetUp = IvoGetUp
+shows ErykHandshake = ErykHandshake
+shows TalysPickUpDrink = TalysPickUpDrink
+shows TalysPreCough = TalysPreCough
+shows TalysCough = TalysCough
+shows TalysSpittingBlood = TalysSpittingBlood
+shows TalysOnGround = TalysOnGround
+shows IvoKneel = IvoKneel
+shows IvoBow = IvoBow
+shows IvoPickUpCrown = IvoPickUpCrown
+shows IvoPutOnCrown = IvoPutOnCrown
 
 [Game Options]
 title MenuLabel

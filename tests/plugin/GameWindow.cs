@@ -29,6 +29,10 @@ namespace YesYourGraceAccess.Tests
         // Who can speak: the object, and the name under the mouse, if any.
         public static ILookup<string, string> People { get; } = game.Elements("person").ToLookup(person => person.Attribute("name").Value, person => person.Attribute("called").Value);
 
+        // By its scene, or Room for a script that any can run: the name of each step that shows something, and whether something is
+        // seen then, and not only heard or already there.
+        public static ILookup<string, (string Name, bool IsSeen)> Steps { get; } = game.Elements("step").ToLookup(step => step.Attribute("where").Value, step => (step.Attribute("name").Value, step.Attribute("seen") != null));
+
         public string Title => window.Attribute("title").Value;
 
         // Every picture it can show, the rows included.

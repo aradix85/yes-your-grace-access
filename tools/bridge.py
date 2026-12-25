@@ -18,7 +18,7 @@ r"""Start the game with the bridge, ask it questions, tell it what to do, and st
     python tools\bridge.py events 120             the log after number 120
     python tools\bridge.py wait mode 120 60 Normal    until the log holds it after 120, or 60 s
 
-    python tools\bridge.py play "Down Return"     keys one by one, and after each what was heard
+    python tools\bridge.py play "DownArrow Return"     keys one by one, and after each what was heard
     python tools\bridge.py do press "Space:3"     keys in a row without waiting; :3 holds one three seconds
     python tools\bridge.py do mouse "960 540"     let the pointer of a trial rest there
     python tools\bridge.py do speaks 2.5          a trial goes on as if NVDA spoke that many seconds on each text

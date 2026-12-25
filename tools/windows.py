@@ -11,7 +11,8 @@ a scene too. After the parts of a window stand all pictures it can show, those t
 while playing too, and the rows the game makes in it while playing, as copies of an object that some
 script holds. After the windows stand the rooms in the same way: all people, things and
 places where walking does something, with the king last and for pictures how a script there can make him stand. Then
-everybody who can speak, with the name the game shows under the mouse, and the texts of the game with their numbers.
+everybody who can speak, with the name the game shows under the mouse, the steps of the scripts that show something,
+each with its scene, or Room for a script that any can run, and the texts of the game with their numbers.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -33,6 +34,24 @@ COPIED = [  # in which window, which script, and what it copies
     ("Tasks Panel", "TasksPanel", "taskPrefab"),
     ("Quest Log", "QuestLogManager", "questPrefab"),
 ]
+SHOWS = {  # the steps of a script that show something, and the field with the name of it, as plugin\Films.cs has them
+    "AC.ActionAnim": "clip2D",
+    "AC.ActionCharAnim": "clip2D",
+    "AC.ActionVisible": "obToAffect",
+    "AC.ActionSpriteFade": "spriteFader",
+    "AC.ActionCamera": "linkedCamera",
+    "AC.ActionAudioSignal": "config",
+    "AC.ActionFMODSound": "soundConfig",
+    "AC.ActionFMODMusic": "musicConfig",
+}
+# Of these only with nought there: plays it once, and not from now on; comes or begins, and does not go or end.
+LEFT_OUT = {
+    "AC.ActionCharAnim": "method",
+    "AC.ActionVisible": "visState",
+    "AC.ActionSpriteFade": "fadeType",
+    "AC.ActionFMODMusic": "musicAction",
+}
+SOUNDS = ("AC.ActionAudioSignal", "AC.ActionFMODSound", "AC.ActionFMODMusic")
 CLICKED = {"never": "ignoreMouseClicks", "in_scene": "canClickInCutscene"}
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
 STANDS, IDLE = 3, 0  # what a step that moves somebody does: sets how they are from now on, when they do nothing
@@ -59,6 +78,8 @@ def windows(files: assets.Files) -> ElementTree.Element:
     found.extend(rooms(files))
     for name, called in sorted(set(people(files))):
         ElementTree.SubElement(found, "person", name=name, called=called)
+    for (scene, name), is_seen in sorted(set(steps(files))):
+        ElementTree.SubElement(found, "step", {"where": scene, "name": name, **({"seen": "1"} if is_seen else {})})
     _, speech = next(files.of_class(None, "AC.SpeechManager"))
     for line in speech["lines"]:
         ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
@@ -97,6 +118,18 @@ def people(files: assets.Files) -> Iterator[tuple[str, str]]:
             parts = [part for _, _, parts in files.tree(place, person["m_GameObject"]) for part in parts]
             named = [files.fields(part)["hotspotName"] for part in parts if files.script(part) == "AC.Hotspot"]
             yield files.owner(place, person), named[0] if named else ""
+
+
+def steps(files: assets.Files) -> Iterator[tuple[tuple[str, str], bool]]:
+    """The scene and the name of every step that shows something, and whether something is seen then: a sound is only
+    heard, and a picture that is elsewhere at once is there with whatever begins in it."""
+    for scene, file in files.places():
+        for kind, field in SHOWS.items():
+            for place, step in files.of_class(file, kind):
+                name = step[field] if field == "clip2D" else files.name_of(place, step[field])
+                if name and not (kind in LEFT_OUT and step[LEFT_OUT[kind]]):
+                    is_seen = step["transitionTime"] > 0 if kind == "AC.ActionCamera" else kind not in SOUNDS
+                    yield ("Room" if scene == assets.SHARED else scene, name), is_seen
 
 
 def _clicked(menu: assets.Fields) -> dict[str, str]:

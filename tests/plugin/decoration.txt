@@ -1,5 +1,7 @@
 # The pictures that mean nothing by themselves: background, frames, and what a button looks like under
-# the pointer. Per window, as in plugin\meanings.txt.
+# the pointer. Per window, as in plugin\meanings.txt. And per scene, or under [Room] when any can run them, the steps of the
+# game's scripts that show nothing of their own: how somebody or something stands from then on, what ends, what belongs to a step
+# that has its sentence, and a picture that slides without telling anything.
 
 [*]
 picture 1
@@ -157,3 +159,218 @@ picture Yes, Your Grace Logo No Flowers Small
 
 [Hotspot]
 picture HotspotBg
+
+[Room]
+shows AdvisorSittingIdle
+shows ArcherShoot
+shows CedaniIdle_R
+shows CedaniInvisible
+shows CedaniNewDressIdle_R
+shows DialogueOptionHighlight
+shows ErykIdle
+shows FlashingButton
+shows Pigeon_IdleNoLetter
+shows RollCredits
+shows RoosterSqueek
+shows SittingDown
+shows SittingDownNoCrown
+shows ThroneIdle
+shows ThroneIdleNoCrown
+
+[BedChamber]
+shows AdvisorInvisible
+shows AureleaInvisible
+shows BearSitting_R
+shows BedSleeping
+shows BedroomDay
+shows BedroomNight
+shows CedaniDead
+shows CedaniNewDressDead
+shows DoorsOn
+shows DrawerAlone2
+shows ErykInvisible
+shows ErykUse
+shows Hunter1Dead
+shows ZoomLeft
+
+[CastleWallDay]
+shows ErykUnHug
+shows LorsuliaHug
+shows LorsuliaUnHug
+shows LorsuliaWallIdle
+shows ReinforcedGateDay
+shows ReinforcedWall
+
+[CastleWallIntro]
+shows ArmyNightSmall
+shows ArrowsBackAtana
+shows ArrowsRight
+shows CameraTop
+shows DeserterDeadIdle_R
+shows DeserterKill
+shows ErykUnHug
+shows GeneralFree
+shows LorsuliaHug
+shows LorsuliaUnHug
+shows ReinforcedGateNight
+shows ReinforcedWallNight
+
+[CastleWallSiege]
+shows ArmyDayMedium
+shows ArmyDaySmall
+shows ArmyNightFull
+shows ArmyNightMedium
+shows ArmyNightSmall
+shows ArrowsBackAtana
+shows ArrowsBackAtanaOff
+shows ArrowsLeftOff
+shows ArrowsRight
+shows ArrowsRightOff
+shows AtanaFightAttack
+shows AtanaFightBlock
+shows AtanaFightIdle
+shows AureleaHug
+shows AureleaUnHug
+shows BehindWall
+shows BombUse
+shows BouldersOff
+shows CameraBottom
+shows CameraTop
+shows Day
+shows ErykInvisible
+shows ErykLadder
+shows ErykUnHugAurelea
+shows ErykUse_R
+shows FinalStand
+shows HeadsOff
+shows LightRayShiningOff
+shows Night
+shows ReinforcedGateDay
+shows ReinforcedGateNight
+shows ReinforcedWall
+shows ReinforcedWallNight
+shows SiegeTower
+shows SiegeTower2
+shows SiegeTowerNormal
+shows Supplies0
+shows Supplies1
+shows Supplies2
+shows Supplies3
+shows Supplies4
+shows Suuplies5
+shows TowerFull
+shows TowerGone
+shows TowerNightFull
+shows TowerNightGone
+
+[CouncilChamber]
+shows CedaniHug
+shows CedaniHugNew
+shows CedaniUnHug
+shows CedaniUnHugNew
+shows ErykUnHugCedani
+shows ErykUnHugCedaniNew
+shows TableEvidence
+shows TableFruit
+shows TableParticlesOff
+shows TableParticlesOn
+
+[Gardens]
+shows AsaliaFightAttack
+shows AsaliaFightDefense
+shows AsaliaHug
+shows AsaliaUnHug
+shows BowAndArrows
+shows Crack
+shows DoorsCamera
+shows ErykUnHugAsalia
+shows ErykUse
+shows Lifted
+shows MayaSwordAttack
+shows NavCam1
+shows Sword InGardens
+
+[MainMenu]
+shows Birds
+shows CamMain
+
+[Mountains]
+shows ArrowsBack
+shows ArrowsBackOff
+shows ArrowsLeftOff
+shows ArrowsRight
+shows ArrowsRightOff
+shows BattleBisonsIdle
+shows BattleFight
+shows BattleTank
+shows BisonsOff
+shows DarkCloudsOverOff
+shows DarkCloudsOverOn
+shows DarkLight
+shows DarkSkyOff
+shows FireIdle
+shows FireworksOff
+shows FrontSnow
+shows FullView
+shows NewUnitsOff
+shows Thunder
+shows ZoomedCamera
+
+[RoyalTrial]
+
+
+[SiegeEnd]
+shows ArmyIdleImpact
+shows ErykInvisible
+shows ZoomedOut
+
+[TheRitual]
+shows AfterBirthIdle
+shows Anim_Ritual
+shows AureleaInvisible
+shows BGColouredOff
+shows BabyIdle
+shows BirthIdle
+shows BirthIdleNoEryk
+shows DelilahInvisible
+shows ErykInvisible
+shows ErykUse
+shows Explosion
+shows GreenAppear
+shows GreenExplosion
+shows GreenGhostOff
+shows GreenOff
+shows GreenSmoke
+shows GreenSmokeAppearOff
+shows GreenSmokeOff
+shows KneelIdle
+shows PinkAppear
+shows PinkExplosion
+shows PinkGhostOff
+shows PinkOff
+shows PinkSmoke
+shows PinkSmokeAppearOff
+shows PinkSmokeOff
+shows WokenUpIdle
+shows YellowGhostOff
+shows YellowSmoke
+shows YellowSmokeAppear
+shows YellowSmokeAppearOff
+shows YellowSmokeOff
+
+[ThroneRoom]
+shows ArrowOn
+shows BrokenGlass
+shows ErykUseNoCrown
+shows NoaksyThrow
+shows StandingUp
+shows StandingUpNoCrown
+shows ThroneRoomZoomedIn
+shows WholeThroneRoomCam
+
+[WeddingScene]
+shows IvoFallen
+shows IvoToastIdle
+shows TalysDrinking
+shows TalysOnGroundNoCrown
+shows TalysShakeHand
