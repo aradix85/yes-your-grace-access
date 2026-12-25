@@ -43,6 +43,7 @@ namespace YesYourGraceAccess
             Films.Listen(harmony, name => Guard(() => layer.Show(films.Sentence(name))));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
 
+            AC.EventManager.OnChangeLanguage += _ => Guard(layer.Translate);
             AC.EventManager.OnFinishLoading += () => Guard(Forget);
             AC.EventManager.OnRestartGame += () => Guard(Forget);
 

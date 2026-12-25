@@ -33,6 +33,11 @@ namespace YesYourGraceAccess
             Show(ours ?? before ?? around.FirstOrDefault(window => window.Opened == went));
         }
 
+        public void Translate()
+        {
+            foreach (Place place in places.Values) place.Translate();
+        }
+
         // From the room to what lies beside it, one after the other, and back to the room: the list one comes to. Null when
         // there is no other to go to, or when they are not in front.
         public Place? Aside()

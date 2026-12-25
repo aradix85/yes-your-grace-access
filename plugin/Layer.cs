@@ -62,6 +62,11 @@ namespace YesYourGraceAccess
             numbers.Forget();
         }
 
+        public void Translate()
+        {
+            attention.Translate();
+        }
+
         public void CloseList()
         {
             list = null;

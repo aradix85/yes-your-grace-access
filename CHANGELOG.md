@@ -44,4 +44,6 @@ You can keep a list of tasks. Enter on the word tasks opens it, Create a task ma
 
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.
 
+The game can be played in each of its ten languages: all it shows is read out in the one you choose in the options, and choosing one says only which it is now. What the mod says of its own is English, and stands in one file, words.txt, to be translated.
+
 The game starts in a window instead of in full screen, beside NVDA and your other programs. When you open its options it stays as it is and they show how it stands, where the game itself went to full screen and to the size of your desktop. Full screen or another size is still yours to choose there. A window keeps its size the next time. Full screen lasts until the game ends, unless you first switch off StartInWindow in the settings file of BepInEx. The log the game writes no longer grows by hundreds of megabytes an hour.

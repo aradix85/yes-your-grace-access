@@ -952,6 +952,63 @@ namespace YesYourGraceAccess.Tests
             Assert.Empty(heard);
         }
 
+        // Neither in the window in which it was chosen, nor in the one under it.
+        [Fact]
+        public void Another_language_changes_nothing_but_what_was_pressed()
+        {
+            var menu = new List<Window> { Of(1, Called("play", "New Game"), Called("quit", "Quit")) };
+            List<Window> With(params Part[] options) => menu.Concat(new[] { Of(2, options) }).ToList();
+            Frames(20, menu[0]);
+            Done();
+            for (int time = 0; time < 20; time++) Frame(With(Called("size", "Resolution"), Called("language", "Language: English"), Called("back", "Back")));
+            Frame(With(Called("size", "Resolution"), Called("language", "Language: English"), Called("back", "Back")), Key.Down);
+            Done();
+            heard.Clear();
+            Frame(With(Called("size", "Resolution"), Called("language", "Language: English"), Called("back", "Back")), Key.Press);
+            layer.Translate();
+            menu = new List<Window> { Of(1, Called("play", "Neues Spiel"), Called("quit", "Spiel verlassen")) };
+            for (int time = 0; time < 20; time++) Frame(With(Called("size", "Auflösung"), Called("language", "Sprache: Deutsch"), Called("back", "Zurück")));
+            Assert.Equal(new[] { "cut", "Press Language: English", "Sprache: Deutsch" }, heard);
+            Done();
+            for (int time = 0; time < 20; time++) Frame(menu);
+            Assert.Equal("Sprache: Deutsch", heard.Last());
+            menu = new List<Window> { Of(1, Called("play", "Neues Spiel"), Called("quit", "Spiel verlassen"), Text("V2")) };
+            for (int time = 0; time < 20; time++) Frame(menu);
+            Assert.Equal("V2", heard.Last());
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void In_a_room_that_is_back_in_another_language_one_hears_only_where_one_stands(bool isOnHisWay)
+        {
+            void See(params string[] names)
+            {
+                var view = new View { Right = 9, TakesClick = true, IsWalking = walks };
+                view.Found.AddRange(names.Select((name, at) => new Part { Thing = at, Text = name, Left = at, Role = Role.Person }));
+                room = throneRoom.Read(view);
+            }
+
+            See("Peasant", "Cook");
+            Frames(5);
+            Frames(5, Of(1, Button("Language"), Button("Back")));
+            Done();
+            heard.Clear();
+            layer.Translate();
+            walks = isOnHisWay;
+            See("Bauer", "Koch");
+            Frames(20);
+            Done();
+            walks = false;
+            See("Bauer", "Koch");
+            Frames(20);
+            Assert.Equal(new[] { "Bauer" }, heard);
+            Done();
+            See("Bauer", "Koch", "Audry");
+            Frames(20);
+            Assert.Equal(new[] { "Bauer", "Audry" }, heard);
+        }
+
         [Fact]
         public void Of_a_window_in_which_everything_changed_by_itself_the_next_key_says_what_stands_there_now()
         {
@@ -1718,6 +1775,11 @@ namespace YesYourGraceAccess.Tests
         private static Part Text(string text)
         {
             return new Part { Thing = text, Text = text };
+        }
+
+        private static Part Called(string thing, string text)
+        {
+            return new Part { Thing = thing, Text = text, Role = Role.Button };
         }
 
         private static Part Gold(string thing, int amount, Role role)

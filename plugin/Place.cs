@@ -19,6 +19,7 @@ namespace YesYourGraceAccess
         private Window? known;  // as it was last told, but for what covered it for a while or changed while he walks
         private string? told, shown;  // all its words when it was last told, and at the frame before
         private bool isBack;  // the room, or what lies beside it, was away, and nothing was told of it since
+        private bool isTranslated;  // it got another language since it was last told, so other words of it are no change
         private bool isBehind;  // he walks, and what changes in the picture meanwhile is told when he stands still
         private List<Item> met = new();  // who is in the room as far as the player was told, in the picture or beside it
 
@@ -31,7 +32,7 @@ namespace YesYourGraceAccess
         public Window Window { get; private set; }
 
         // Whether there is nothing to tell by itself. Who leaves the room from beside the picture changes no word of the list.
-        public bool IsTold => pressed == null && !isBack && told == Window.AllText && (Window.IsWalkedIn || !(isBehind || Window.Gone(met).Any()));
+        public bool IsTold => pressed == null && !isBack && !isTranslated && told == Window.AllText && (Window.IsWalkedIn || !(isBehind || Window.Gone(met).Any()));
 
         // What the last key brought about was not told yet.
         public bool IsAnswering => pressed != null;
@@ -68,7 +69,7 @@ namespace YesYourGraceAccess
             bool rests = Window.AllText == shown;
             shown = Window.AllText;
             if (!rests) return string.Empty;
-            string text = Sentences.Join(known == null ? Opening(news) : Changes(known));
+            string text = Sentences.Join(known == null ? Opening(news) : Changes(isTranslated ? Window : known));
             SetKnown();
             return text;
         }
@@ -98,6 +99,12 @@ namespace YesYourGraceAccess
             heard = null;
             shown = null;
             isBack = Window.Stays;
+        }
+
+        // The game is played in another language from here on.
+        public void Translate()
+        {
+            isTranslated = true;
         }
 
         // Another list came before this one: nothing more is brought here by the last key.
@@ -151,7 +158,12 @@ namespace YesYourGraceAccess
                 met = Window.With(met);
             }
 
-            if (known == null || !(Window.IsCovered || isBehind)) known = Window;
+            if (known == null || !(Window.IsCovered || isBehind))
+            {
+                known = Window;
+                isTranslated = false;
+            }
+
             pressed = null;
             isBack = false;
         }
