@@ -74,6 +74,17 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
+        public void Who_does_not_just_stand_there_says_how_and_that_is_not_their_name()
+        {
+            Part Peasant(float left, string picture) => new() { Name = "Peasant", Text = "Peasant", Left = left, Role = Role.Person, Picture = picture };
+            Part first = Peasant(-1, "ManTorch1Idle"), second = Peasant(1, "WomanAxeIdle"), aurelea = Person("Aurelea", 2);
+            aurelea.Picture = "AureleaPregnantIdle";
+            first.InLine = 1;
+            Assert.Equal(new[] { "Peasant 1, the only one waiting, with a torch", "Peasant 2, with an axe", "Aurelea, with child", "you are standing" }, Read(first, second, aurelea));
+            Assert.Equal("Peasant 2", room.NameOf(second.Thing));
+        }
+
+        [Fact]
         public void Who_waits_in_the_line_says_so_until_the_king_has_called_them()
         {
             Part peasant = Person("Peasant", -1);
@@ -254,7 +265,7 @@ namespace YesYourGraceAccess.Tests
 
         private static Part Copy(Part part)
         {
-            var copy = new Part { Thing = part.Thing, Name = part.Name, Text = part.Text, Left = part.Left, Role = part.Role, InLine = part.InLine };
+            var copy = new Part { Thing = part.Thing, Name = part.Name, Text = part.Text, Left = part.Left, Role = part.Role, InLine = part.InLine, Picture = part.Picture };
             copy.Words.AddRange(part.Words);
             copy.Parts.AddRange(part.Parts.Select(Copy));
             return copy;

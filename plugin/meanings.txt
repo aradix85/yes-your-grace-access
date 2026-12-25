@@ -24,13 +24,15 @@
 #   covers NAME = OTHER    the same, but for OTHER, which lies on top as well and is told only then
 #   beside                 the window lies beside the room and not over it
 #   key NAME = KEY         that key goes straight to it; KEY is its name in the settings file
+#   people NAME            from that step on, by a name as with shows, it is told who comes into the picture, until that goes elsewhere
+#   people NAME = OTHER    the same, and of these things too; more with a comma between them
 #   shows NAME = SENTENCE  what is seen, and said by nobody, as a script of the game comes to that step: it starts an animation,
 #                          shows an object, plays a sound or music, or moves the picture to a camera of that name
 # The engine itself puts some pictures in and calls them otherwise than the files do, with _0 behind the name.
 # A picture that means nothing has no line here; the tests keep a list of those.
 # Under [Talk] stand no windows but people: those who have no name under the mouse, or one from inside the game.
 # Under [Room] stands what holds in every room, and under the name of its scene what holds in one. A room is read as a window,
-# with who and what is in the picture for its objects. A picture is there how the king stands, and last is every way out.
+# with who and what is in the picture for its objects. A picture is there how somebody or the king stands, and last is every way out.
 # Of what a script starts at once one step has the sentence. A step that shows nothing of its own has no line here either.
 
 [*]
@@ -93,12 +95,72 @@ key DoorsHotspot = CastleMap
 # Not of the game but made by us, where a room is wider than the picture.
 last FurtherLeft
 last FurtherRight
+# How somebody stands, by the state of their animation.
+picture AsaliaTraining = Practises
+picture MayaTraining = Practises
+picture AsaliaFightIdle = WithSword
+picture MayaSwordIdle = WithSword
+picture AsaliaBroomIdle = WithBroom
+picture AsaliaCleaning = Sweeps
+picture LorsuliaWallIdle = BackTurned
+picture CedaniBackIdle = BackTurned
+picture AureleaPregnantIdle = WithChild
+picture AureleaEnd = WithJug
+picture AureleaRitualIdle = Lies
+picture CedaniDead = Lies
+picture CedaniNewDressDead = Lies
+picture Hunter1Dead = Lies
+picture DeserterDeadIdle = Lies
+picture DeserterDeadIdle_R = Lies
+picture CedaniEnd = SitsDown
+picture BearSitting = SitsDown
+picture BearSitting_R = SitsDown
+picture BonfireLeftSoldier = SitsByTheFire
+picture BonfireRightSoldier = SitsByTheFire
+picture BonfireStandingSoldier = WithCup
+picture Peasant11Idle = HoldsOutCup
+picture AdvisorSittingIdle = Sits
+picture Pigeon_Idle = WithLetter
+picture ArcherFrontIdle = WithBow
+picture SobikIdle = WithBow
+picture OracleTreatsIdle = WithBasket
+picture VexingImpIdle = WithBasket
+picture SuppliesForGoldIdle = WithPack
+picture StomachAcheIdle = WithPack
+picture SorcererIngredientsIdle = WithPouch
+picture LostPigIdle = WithPouch
+picture DelilahRitualIdle = OnHerKnees
+picture BeyranKneelIdle = OnOneKnee
+picture BeyranStandingIdle = BetweenSoldiers
+picture BeyranIdle = HeldBySoldiers
+picture DeserterTiedIdle = Tied
+picture CedaniStabberIdle = WithHedgehog
+picture CedaniCommand = TrainsFox
+picture Hunter1FoxIdle = WithFox
+picture RoosterMerchantIdle = UnderCloth
+picture RoosterMerchantUncoveredIdle = WithRooster
+picture Marzanna1GoodIdle = DressedDoll
+picture Marzanna2GoodIdle = DressedDoll
+picture Marzanna3GoodIdle = DressedDoll
+picture Marzanna1BadIdle = BareDoll
+picture Marzanna2BadIdle = BareDoll
+picture Marzanna3BadIdle = ArmedDoll
+picture ManPitchforkIdle = WithPitchfork
+picture ManSickleIdle = WithSickle
+picture ManTorch1Idle = WithTorch
+picture ManTorch2Idle = WithTorch
+picture WomanTorchIdle = WithTorch
+picture WomanAxeIdle = WithAxe
+picture WomanScytheIdle = WithScythe
+picture ServantIdle = WithTray
+picture FamousPainterIdle = WithPalette
+picture ExoticMerchantIdle = WithPack
+# What a script shows.
 shows ArrowsLeft = ArrowsLeft
 shows ArcherDraw = ArcherDraw
 shows ErykFaintStanding = ErykFaintStanding
 shows PutCrownOn = PutCrownOn
 shows AdvisorStandingUp = AdvisorStandingUp
-shows AsaliaCleaning = AsaliaCleaning
 shows ErykHug = HugLorsulia
 shows BeyranThrown = BeyranThrown
 shows ByeranStandsUp = BeyranStandsUp
@@ -146,6 +208,8 @@ shows BedHandDown = BedHandDown
 shows GetUpBed = GetUpBed
 shows Kneel = Kneel
 shows DoorsEnd = DoorsEnd
+people ZoomLeft = Newborn
+picture ErykFightIdle = WithSword
 
 [CouncilChamber]
 called = CouncilChamber
@@ -197,6 +261,8 @@ shows BombExplode = BombExplode
 shows ErykHugAurelea = HugAurelea
 shows TopZoomLeft = AlongTheWall
 shows BotZoomRight = FootOfTheWall
+people BotZoomRight
+picture ErykFightIdle = WithSword
 
 [Mountains]
 called = Mountains
@@ -242,6 +308,7 @@ shows ArmyIdle = ArmyIdle
 shows AlliesCome = AlliesCome
 
 [WeddingScene]
+people IvoToastIdle
 shows Flowers = Flowers
 shows Fabrics = Fabrics
 shows IvoStartToast = IvoStartToast
@@ -257,6 +324,15 @@ shows IvoKneel = IvoKneel
 shows IvoBow = IvoBow
 shows IvoPickUpCrown = IvoPickUpCrown
 shows IvoPutOnCrown = IvoPutOnCrown
+
+[ThroneRoomEnding]
+shows End = FullThroneRoom
+people End
+picture ThroneIdle = OnTheThrone
+
+[RoyalTrial]
+people Owl
+picture ThroneIdle = OnTheThrone
 
 [Game Options]
 title MenuLabel

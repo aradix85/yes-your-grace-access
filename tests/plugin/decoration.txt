@@ -1,7 +1,8 @@
 # The pictures that mean nothing by themselves: background, frames, and what a button looks like under
-# the pointer. Per window, as in plugin\meanings.txt. And per scene, or under [Room] when any can run them, the steps of the
-# game's scripts that show nothing of their own: how somebody or something stands from then on, what ends, what belongs to a step
-# that has its sentence, and a picture that slides without telling anything.
+# the pointer. Per window, as in plugin\meanings.txt. And per scene, or under [Room] when any can have them:
+# the pictures of people who just stand there, with empty hands or with what their name says already; and the
+# steps of the game's scripts that show nothing of their own: how somebody or something stands from then on,
+# what ends, what belongs to a step that has its sentence, and a picture that slides without telling anything.
 
 [*]
 picture 1
@@ -161,8 +162,123 @@ picture Yes, Your Grace Logo No Flowers Small
 picture HotspotBg
 
 [Room]
+picture AdaIdle
+picture AdvisorIdle
+picture AitwarIdle
+picture AnExpenseIdle
+picture AsaliaIdle
+picture AsaliaNewDressIdle
+picture AtanaAdvisorIdle
+picture AtanaIdle
+picture AttackedVillageIdle
+picture AureleaIdle
+picture BanditsThreatenIdle
+picture BankerIdle
+picture BearIdle
+picture BedSittingHandDownIdle
+picture BedSittingIdle
+picture CedaniIdle
+picture CedaniNewDressIdle
+picture CookIdle
+picture DavernSoldierIdle
+picture DelilahIdle
+picture DeserterIdle
+picture DifficultBeginningIdle
+picture Dress1Idle
+picture Dress2Idle
+picture Dress3Idle
+picture DungeonGuardIdle
+picture DungeonPeasantIdle
+picture DustyIdle
+picture ErykFightIdle
+picture ErykIdle
+picture FabiounIdle
+picture FloodedPotrewIdle
+picture FogInForestIdle
+picture FoxIdle
+picture FoxTrainingIdle
+picture GaleIdle
+picture General1Idle
+picture General2Idle
+picture GoldForSuppliesIdle
+picture GregoVesemaryIdle
+picture HedgehogPeasantIdle
+picture HolyShrineIdle
+picture HoundIdle
+picture Hunter1Idle
+picture IlidaIdle
+picture IvoIdle
+picture IvoIdleCrown
+picture IvoToastIdle
+picture JarosInVillageIdle
+picture JonasIdle
+picture KneelIdle
+picture LenaIdle
+picture LordEttonIdle
+picture LordJovanIdle
+picture LorsuliaIdle
+picture LostCasketIdle
+picture LostWaresIdle
+picture LoveProblemsIdle
+picture LulieIdle
+picture LursIdle
+picture MagicalAnomaliesIdle
+picture MashaIdle
+picture MayaIdle
+picture Mercenary2Idle
+picture MercenaryIdle
+picture Merchant1Idle
+picture Merchant2Idle
+picture Merchant3Idle
+picture MonsterInTheWellIdle
+picture MudbugIdle
+picture MuddyIdle
+picture NoaksyIdle
+picture ParanoidIdle
+picture Peasant10Idle
+picture Peasant12Idle
+picture Peasant13Idle
+picture Peasant1Idle
+picture Peasant2Idle
+picture Peasant3Idle
+picture Peasant4Idle
+picture Peasant5Idle
+picture Peasant6Idle
+picture Peasant7Idle
+picture Peasant8Idle
+picture Peasant9Idle
+picture PikemenIdle
+picture RadoviaAttackIdle
+picture RadovianMessengerIdle
+picture RadovianRefugeesIdle
+picture RadovianSoldier2Idle
+picture RadovianSoldier3Idle
+picture RoosterIdle
+picture RoosterMerchantNormalIdle
+picture SavedPeasants
+picture ShieldmanIdle
+picture SideBusinessIdle
+picture SiegePeasants
+picture SirFriderickIdle
+picture SirFriderickSwordIdle
+picture SirFriderickdIdle
+picture StefanIdle
+picture TalysIdle
+picture ThroneIdle
+picture ThroneIdleNoCrown
+picture TorlandoIdle
+picture TreeCultIdle
+picture VaridIdle
+picture ViaLytIdle
+picture WhiteFlagIdle
+picture Witch1Idle
+picture WolfAttackIdle
+picture WoundedHusbandIdle
+picture YedrikIdle
+picture idle
 shows AdvisorSittingIdle
 shows ArcherShoot
+shows AsaliaCleaning
 shows CedaniIdle_R
 shows CedaniInvisible
 shows CedaniNewDressIdle_R

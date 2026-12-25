@@ -79,7 +79,8 @@ def test_a_room_holds_its_people_with_what_hangs_under_them_its_things_and_its_w
     assert part(throne_room, "ThroneHotspot").attrib["control"] == "Thing"
     assert part(throne_room, "Trigger2D Left").attrib["text"] == ""
     assert throne_room[0][-1].attrib == {"name": "King Eryk"}
-    assert pictures(throne_room) == {"ErykIdle", "ErykIdleNoCrown", "ThroneIdle", "ThroneIdleNoCrown"}
+    assert {"ErykIdle", "ErykIdleNoCrown", "ThroneIdle", "ThroneIdleNoCrown", "WomanTorchIdle"} <= pictures(throne_room)
+    assert "AureleaPregnantIdle" in pictures(throne_room)  # a script does that which any room can run
 
 
 def test_nearly_everybody_who_speaks_has_a_name_under_the_mouse(files: assets.Files) -> None:

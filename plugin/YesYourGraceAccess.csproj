@@ -8,7 +8,7 @@
     <None Include="*.txt" Exclude="BannedSymbols.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="nvda\*" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
     <!-- By name and not by the dozen: what the game does not have, such as TextMeshPro, does not build. -->
-    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.Physics2DModule.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.Physics2DModule.dll" Private="false" />
     <Reference Include="$(Managed)\UnityEngine.UI.dll;$(Managed)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(Core)\0Harmony.dll" Private="false" />
   </ItemGroup>

@@ -10,7 +10,7 @@ pointer has that for its text. A window that never takes a click says so, and on
 a scene too. After the parts of a window stand all pictures it can show, those that a script puts there
 while playing too, and the rows the game makes in it while playing, as copies of an object that some
 script holds. After the windows stand the rooms in the same way: all people, things and
-places where walking does something, with the king last and for pictures how a script there can make him stand. Then
+places where walking does something, with the king last and for pictures how anybody there can stand. Then
 everybody who can speak, with the name the game shows under the mouse, the steps of the scripts that show something,
 each with its scene, or Room for a script that any can run, and the texts of the game with their numbers.
 The file holds texts of the game, so it stays where git does not look.
@@ -88,6 +88,7 @@ def windows(files: assets.Files) -> ElementTree.Element:
 
 def rooms(files: assets.Files) -> Iterator[ElementTree.Element]:
     place, player = next(files.of_class(None, "AC.Player"))
+    shared = {name for scene, file in files.places() if scene == assets.SHARED for name in _poses(files, file)}
     for scene, file in files.scenes():
         room = ElementTree.Element("room", title=scene)
         root = ElementTree.SubElement(room, "part", name=scene)
@@ -98,10 +99,16 @@ def rooms(files: assets.Files) -> Iterator[ElementTree.Element]:
         for at, _ in files.of_class(file, "AC.AC_Trigger"):
             _stand(files, root, "Way", at, "")
         ElementTree.SubElement(root, "part", name=files.owner(place, player))
-        moves = [step for _, step in files.of_class(file, "AC.ActionCharAnim") if step["isPlayer"]]
-        stands = {step["clip2D"] for step in moves if (step["method"], step["standard"]) == (STANDS, IDLE)}
-        room.extend(ElementTree.Element("picture", name=name) for name in sorted(stands))
+        room.extend(ElementTree.Element("picture", name=name) for name in sorted(shared | set(_poses(files, file))))
         yield room
+
+
+def _poses(files: assets.Files, file: Any) -> Iterator[str]:
+    """How everybody in a file can stand: from the start, and from a step of a script on."""
+    yield from (person["idleAnimSprite"] for _, person in files.of_class(file, "AC.NPC") if person["idleAnimSprite"])
+    for _, step in files.of_class(file, "AC.ActionCharAnim"):
+        if (step["method"], step["standard"]) == (STANDS, IDLE):
+            yield step["clip2D"]
 
 
 def _stand(files: assets.Files, room: ElementTree.Element, control: str, place: Any, named: str) -> None:

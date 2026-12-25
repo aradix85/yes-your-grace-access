@@ -36,6 +36,8 @@ In a battle, and by day in a siege, you hear how many men each army has, and eve
 
 What the game only shows, and nobody says, you hear in a sentence, at its place between the lines of a talk or in a scene in which nobody speaks: that somebody draws a sword, falls down or takes somebody in their arms, that arrows fly or a gate breaks. You are the king in those sentences. A scene goes on by itself meanwhile, and what you had not heard yet still comes.
 
+In the few scenes in which the picture passes by people who say nothing, you hear who they are as they come into it. And of somebody who does not just stand there you hear how they do, behind their name, in those scenes and in every room: that somebody kneels, lies on the ground, is with child, practises with a sword or holds a torch.
+
 At the end of the game you hear of every picture who is on it, in colour or in grey, what became of them, and which of the possible endings that is.
 
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.

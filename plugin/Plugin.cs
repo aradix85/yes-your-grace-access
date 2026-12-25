@@ -27,7 +27,7 @@ namespace YesYourGraceAccess
             var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             windows = new Windows(meanings, words, talk);
             rooms = new Rooms(meanings, words, talk);
-            films = new Films(meanings, words);
+            films = new Films(meanings, words, rooms);
             hand = new Hand(words);
             keys = new Keys(Config, words);
             nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
@@ -56,6 +56,7 @@ namespace YesYourGraceAccess
             // The game does not know the list of keys, so it opens its menu then, or closes what lies under the list.
             if (Input.GetKeyDown(Keys.OfTheGame)) layer.CloseList();
             layer.Learn(hand.Look());
+            layer.Show(films.Look());
             layer.Frame(rooms.Read(), windows.Read(), keys.Pressed());
         }
 

@@ -195,6 +195,50 @@ Fmod = FMOD
 # The picture that explains a controller.
 Controller = Controller: the left stick moves the cursor, the left trigger makes it fast and the right one slow, A selects, B goes back or cancels
 
+# How somebody stands who does not just stand, or what they hold: said behind their name.
+Practises = practises with a sword
+WithSword = with a drawn sword
+WithBroom = with a broom
+Sweeps = sweeps the floor
+BackTurned = with her back to you
+WithChild = with child
+WithJug = holds up a jug, ready to strike
+Lies = lies on the ground
+SitsDown = sits on the ground
+SitsByTheFire = sits by the fire
+WithCup = holds a cup
+HoldsOutCup = holds out a cup
+Sits = sits
+OnTheThrone = on the throne
+WithLetter = with a letter
+WithBow = with a bow
+WithBasket = with a basket
+WithPouch = with a green pouch
+OnHerKnees = on her knees
+OnOneKnee = on one knee, two soldiers behind him
+BetweenSoldiers = between two soldiers
+HeldBySoldiers = held by two soldiers
+Tied = on his knees, his hands tied behind his back
+WithHedgehog = holds a hedgehog
+TrainsFox = waves her arm to train the fox
+WithFox = carries a fox
+UnderCloth = holds something under a cloth
+WithRooster = holds a cage with a black rooster
+DressedDoll = holds a straw doll on a pole, dressed in colours
+BareDoll = holds a bare straw doll on a pole
+ArmedDoll = holds a straw doll on a pole, with a helmet and a sword
+WithPitchfork = with a pitchfork
+WithSickle = with a sickle
+WithTorch = with a torch
+WithAxe = with an axe
+WithScythe = with a scythe
+WithTray = with a tray
+WithPalette = with a palette
+WithPack = with a large pack on the back
+
+# The king, among those who come into the picture in a scene in which nobody speaks.
+You = You
+
 # What is seen while nobody says it, as a sentence that stands by itself: it is told between the lines of a talk, or in a scene
 # without any. The king is the player, so he is "you".
 
@@ -204,7 +248,6 @@ ArcherDraw = The archers draw their bows.
 ErykFaintStanding = You put a hand to your head and fall to the ground.
 PutCrownOn = You put on the crown.
 AdvisorStandingUp = Your advisor gets up.
-AsaliaCleaning = Asalia sweeps the floor.
 BeyranThrown = Two soldiers throw the Radovian king to the ground before you, and he gets up on one knee.
 BeyranStandsUp = The Radovian king stands up.
 RoosterMerchantUncover = The merchant pulls a cloth off a cage. In it sits a black rooster.
@@ -308,6 +351,9 @@ FootOfTheWall = The picture goes along the foot of the wall.
 # What is seen at the end of the siege.
 ArmyIdle = The castle from above, by night. The army of Atana presses through the broken gate, and inside your men stand around it.
 AlliesCome = From both sides a great army with torches closes in on the army of Atana.
+
+# What is seen in the last talk of the game.
+FullThroneRoom = The Throne Room is full of people.
 
 # What is seen in the ritual.
 RitualRoom = The room is dark. On the floor is a large red circle with a star in it and candles all round, and in it lies Aurelea.

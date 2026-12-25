@@ -12,7 +12,7 @@ namespace YesYourGraceAccess.Tests
         // What the makers left standing where the game writes something else while it is played.
         private static readonly string[] placeholders = { "Button", "New Text", "Option A", "text" };
         private static readonly string[] unused = { "Pause", "Options", "Profiles", "Debug Menu" };
-        private static readonly string[] madeWhilePlaying = { "Blocker", "Dropdown List", nameof(Word.FurtherLeft), nameof(Word.FurtherRight) };
+        private static readonly string[] madeWhilePlaying = { "Blocker", "Dropdown List", nameof(Word.FurtherLeft), nameof(Word.FurtherRight), "BonfireStandingSoldier", "Pigeon_Idle" };  // those two begin in what their drawing starts with
         private static readonly string[] keyNames = { "UpArrow", "DownArrow", "LeftArrow", "RightArrow", "Home", "End", "Return", "Tab", "Backspace", "Escape", "None" };
         private static readonly Words silent = new(DataFile.Lines(GameWindow.Lines(Words.File)).Select(line => line.Split('=')[0] + "=" + (line.StartsWith(nameof(Word.Abbreviations), StringComparison.Ordinal) ? "Mr." : "")), number => "");
 
@@ -99,6 +99,18 @@ namespace YesYourGraceAccess.Tests
             }
         }
 
+        // From the start or after a step of a script, in its own scene or in what any scene shares.
+        [Fact]
+        public void How_everybody_can_stand_has_a_word_or_is_known_to_mean_nothing()
+        {
+            string[] decoration = GameWindow.Lines("decoration.txt");
+            foreach (GameWindow room in GameWindow.Rooms)
+            {
+                var nothing = new Meanings(decoration, room.Title, nameof(Room));
+                Assert.Equal(Array.Empty<string>(), room.Pictures.Where(name => room.Meanings.Find(Meaning.Picture, name) == null && nothing.Find(Meaning.Picture, name) == null).Select(name => room.Title + ": " + name));
+            }
+        }
+
         // A line for something that is not there is a slip of the pen, or a game that was changed.
         [Theory]
         [InlineData(Meanings.File)]
@@ -114,7 +126,8 @@ namespace YesYourGraceAccess.Tests
 
                 string[] sides = line.Split('='), thing = sides[0].Trim().Split(new[] { ' ' }, 2);
                 List<GameWindow> windows = section == nameof(Room) ? GameWindow.Rooms : GameWindow.All.Concat(GameWindow.Rooms).Where(window => section == "*" || window.Title == section).ToList();
-                HashSet<string> there = new(thing[0] == "shows" ? Steps(section).Select(step => step.Name) : thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name));
+                HashSet<string> there = new((thing[0] == "picture" ? windows.SelectMany(window => window.Pictures) : windows.SelectMany(window => window.Rows.Concat(new[] { window.Root })).SelectMany(part => part.All()).Select(part => part.Name))
+                    .Concat(thing[0] is "shows" or "people" or "picture" ? Steps(section).Select(step => step.Name) : Array.Empty<string>()));
                 IEnumerable<string> names = thing.Skip(1).Concat(NamesObjects(line) ? sides.Skip(1).SelectMany(side => side.Split(',')).Select(name => name.Trim()) : Array.Empty<string>());
                 if (windows.Count == 0 || names.Any(name => !there.Contains(name) && !madeWhilePlaying.Contains(name))) absent.Add(section + ": " + line);
             }
@@ -443,7 +456,7 @@ namespace YesYourGraceAccess.Tests
 
         private static bool NamesObjects(string line)
         {
-            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "folds" or "covers";
+            return line.Split(' ')[0] is "label" or "bar" or "mark" or "of" or "tells" or "hides" or "folds" or "covers" or "people";
         }
 
         private static IEnumerable<GameWindow> Used()
