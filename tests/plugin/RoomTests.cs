@@ -226,10 +226,18 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal(new[] { "BottomDoors, leads up", "TopDoors, leads down" }, doors.Select(item => item.Part.Name + item.Text.Substring(item.Text.IndexOf(','))).OrderBy(text => text));
         }
 
+        // Each has its own use, and only what is painted on it tells which it is.
+        [Fact]
+        public void The_three_pots_of_the_ritual_are_told_apart()
+        {
+            IEnumerable<Item> pots = Whole(GameWindow.Rooms.Single(room => room.Title == "TheRitual")).Items.Where(item => item.Part.Text == "Pot");
+            Assert.Equal(new[] { "PotGrown, young woman", "PotOld, elderly woman", "PotYoung, little girl" }, pots.Select(item => item.Part.Name + item.Text.Substring(item.Text.IndexOf(','))).OrderBy(text => text));
+        }
+
         [Fact]
         public void The_rooms_he_walks_in_have_a_name_of_the_game()
         {
-            Assert.Equal(new[] { "ThroneRoom Throne Room", "Mountains Mountains", "CastleWallSiege Castle Wall", "Gardens Gardens", "Dungeon Dungeon", "BedChamber Bed Chamber", "CastleWallDay Castle Wall", "CouncilChamber Council Chamber", "CastleWallIntro Castle Wall" },
+            Assert.Equal(new[] { "ThroneRoom Throne Room", "Mountains Mountains", "CastleWallSiege Castle Wall", "TheRitual The Ritual", "Gardens Gardens", "Dungeon Dungeon", "BedChamber Bed Chamber", "CastleWallDay Castle Wall", "CouncilChamber Council Chamber", "CastleWallIntro Castle Wall" },
                 GameWindow.Rooms.Where(room => Whole(room).Title.Length > 0).Select(room => room.Title + " " + Whole(room).Title));
         }
 

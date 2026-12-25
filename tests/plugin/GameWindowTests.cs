@@ -292,6 +292,21 @@ namespace YesYourGraceAccess.Tests
             }));
         }
 
+        // The number is no page: it tells which of the ways this could have ended it is, and how many there are.
+        [Fact]
+        public void A_picture_at_the_end_says_who_is_in_colour_or_in_grey_and_which_ending_it_is()
+        {
+            IEnumerable<string> read = AsPlayed("End Slides", root =>
+            {
+                string[] shown = { "AudryBW", "DecisionText", "Text", "ContinueButton", "EndingNumber" };
+                GameWindow.Remove(root, root.All().Select(part => part.Name).Except(shown).ToArray());
+                (root.Named("DecisionText").Text, root.Named("EndingNumber").Text) = ("You lost the well:", "2/3");
+                root.Parts.Find(part => part.Name == "Text").Text = "It was dry.\n\nNobody came.";
+                root.Named("ContinueButton").Named("Text").Text = "Next";
+            });
+            Assert.Equal(new[] { "Audry, in grey", "You lost the well:", "It was dry.", "Nobody came.", "ending 2/3", "Next" }, read);
+        }
+
         [Fact]
         public void In_the_prologue_the_covered_part_of_the_panel_is_not_told()
         {

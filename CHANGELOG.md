@@ -34,6 +34,8 @@ When you get something to carry or it is gone, you hear that as soon as you are 
 
 In a battle, and by day in a siege, you hear how many men each army has, and every change of that as it comes, also while people talk.
 
+At the end of the game you hear of every picture who is on it, in colour or in grey, what became of them, and which of the possible endings that is.
+
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.
 
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.

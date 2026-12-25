@@ -51,7 +51,6 @@ Witches = witches {0}
 Hunters = hunters {0}
 Pigeons = pigeons {0}
 Crates = crates
-Page = page {0}
 
 # Somebody who stands in the line of those that want to speak to the king; the first one says with how many they are, or that
 # nobody waits behind them. And what the mark over the advisor tells.
@@ -75,6 +74,11 @@ LeadsDown = leads down
 # Where a room goes on beyond the picture.
 FurtherLeft = further left
 FurtherRight = further right
+
+# What is painted on the three pots of the ritual.
+LittleGirl = little girl
+YoungWoman = young woman
+ElderlyWoman = elderly woman
 
 # Windows without a title.
 MainMenu = 10848
@@ -110,6 +114,7 @@ ThroneRoom = 10737
 Bedchamber = 10738
 Dungeon = 10739
 Mountains = 6107
+Ritual = 102
 MustGo = you are needed here
 MayGo = a talk that is up to you
 KingIsHere = you are here
@@ -167,7 +172,8 @@ Atana = against Atana
 AlsoUpdated = also an entry updated
 AlsoNewAndUpdated = also a new entry and one updated
 
-# The pictures at the end: who, and whether they are in colour or in grey.
+# The pictures at the end: who, and whether they are in colour or in grey. And which of the endings it is, and of how many, as 2/3.
+Ending = ending {0}
 InColour = in colour
 InGrey = in grey
 Eryk = 11

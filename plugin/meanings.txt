@@ -124,6 +124,12 @@ called = CastleWall
 [Mountains]
 called = Mountains
 
+[TheRitual]
+called = Ritual
+object PotYoung = LittleGirl
+object PotGrown = YoungWoman
+object PotOld = ElderlyWoman
+
 [Game Options]
 title MenuLabel
 label Resolution = ResolutionLabel
@@ -301,7 +307,7 @@ picture AtanaSymbol_0 = Atana
 
 [End Slides]
 last ContinueButton
-object EndingNumber = Page
+object EndingNumber = Ending
 picture ErykEndSlide_0 = Eryk, InColour
 picture ErykEndSlideB&W_0 = Eryk, InGrey
 picture AureleaEndSlide_0 = Aurelea, InColour

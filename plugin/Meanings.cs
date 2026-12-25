@@ -78,6 +78,9 @@ namespace YesYourGraceAccess
         {
             part.IsTitle |= Find(Meaning.Title, part.Name) != null;
             part.Words.AddRange(Find(Meaning.Object, part.Name) ?? new string[0]);
+
+            // The picture of a thing mostly has its name, and what the file says of that is said once.
+            part.Parts.FindAll(under => under.Name == part.Name).ForEach(picture => picture.Name = string.Empty);
             if (Find(Meaning.Text, part.Text) is string[] meant)
             {
                 part.Text = string.Empty;
