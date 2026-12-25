@@ -42,19 +42,6 @@ namespace YesYourGraceAccess
             return chosen.Keys.Where(IsDown).OrderByDescending(key => chosen[key].Value.Modifiers.Count()).Select(key => (Key?)key).FirstOrDefault();
         }
 
-        // The item one comes to by a key, if any.
-        public static Item? Walk(Place place, Key key)
-        {
-            return key switch
-            {
-                Key.Up => place.Move(-1),
-                Key.Down => place.Move(1),
-                Key.First => place.To(0),
-                Key.Last => place.To(place.Window.Items.Count - 1),
-                _ => null,
-            };
-        }
-
         // All keys with what they do, as a message of our own, with the one of the game itself at the end. No window of the game
         // has its number.
         public Window List()

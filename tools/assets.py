@@ -89,6 +89,12 @@ class Files:
                 if kind == name:
                     yield found, self.fields(found)
 
+    def menus(self) -> Iterator[tuple[Any, Fields]]:
+        """(object, fields) of every window, in the order of the game's own list."""
+        for place, manager in self.of_class(None, "AC.MenuManager"):
+            for pointer in manager["menus"]:
+                yield self.follow(place, pointer)
+
     def fields(self, found: Any) -> Fields:
         fields: Fields = found.read_typetree(self._generator.get_nodes_up(*self._script(found)))
         return fields

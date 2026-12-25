@@ -30,13 +30,6 @@ namespace YesYourGraceAccess
             harmony.Patch(OptionsOpen, postfix: new HarmonyMethod(typeof(OnScreen), nameof(Open)));
         }
 
-        // The picture of the game has to be 1.778 wide, which none of the sizes it offers is to the last decimal, and at any other the
-        // engine writes a warning in the log in every frame, some 100 KB a second. Its own switch for a finished game ends that.
-        public static void KeepLogSmall()
-        {
-            KickStarter.settingsManager.showDebugLogs = ShowDebugLogs.Never;
-        }
-
         // At every opening, since Alt with Enter changes it too, and before the game carries out what the box says.
         public static void Opens(Menu menu)
         {

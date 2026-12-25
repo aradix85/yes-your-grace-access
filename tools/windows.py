@@ -24,6 +24,8 @@ from typing import Any
 from xml.etree import ElementTree
 
 import assets
+import rooms
+import steps
 
 CONTROLS = ("Button", "Toggle", "Slider", "Dropdown", "InputField")
 FILLS_FIRST = ("MenuButton", "MenuToggle", "MenuCycle")  # an element that writes in the first text under its control
@@ -35,27 +37,8 @@ COPIED = [  # in which window, which script, and what it copies
     ("Tasks Panel", "TasksPanel", "taskPrefab"),
     ("Quest Log", "QuestLogManager", "questPrefab"),
 ]
-SHOWS = {  # the steps of a script that show something, and the field with the name of it, as plugin\Films.cs has them
-    "AC.ActionAnim": "clip2D",
-    "AC.ActionCharAnim": "clip2D",
-    "AC.ActionVisible": "obToAffect",
-    "AC.ActionSpriteFade": "spriteFader",
-    "AC.ActionCamera": "linkedCamera",
-    "AC.ActionAudioSignal": "config",
-    "AC.ActionFMODSound": "soundConfig",
-    "AC.ActionFMODMusic": "musicConfig",
-}
-# Of these only with nought there: plays it once, and not from now on; comes or begins, and does not go or end.
-LEFT_OUT = {
-    "AC.ActionCharAnim": "method",
-    "AC.ActionVisible": "visState",
-    "AC.ActionSpriteFade": "fadeType",
-    "AC.ActionFMODMusic": "musicAction",
-}
-SOUNDS = ("AC.ActionAudioSignal", "AC.ActionFMODSound", "AC.ActionFMODMusic")
 CLICKED = {"never": "ignoreMouseClicks", "in_scene": "canClickInCutscene"}
 RUNS_SCRIPT, TELLS_CODE = 3, 4  # what a click is for: a script named beside it, or code that this game does not have
-STANDS, IDLE = 3, 0  # what a step that moves somebody does: sets how they are from now on, when they do nothing
 UNSEEN = 0.02  # how solid a text or a picture has to be to be seen
 FILLED = 3  # the kind of picture that can be shown for a part
 
@@ -64,81 +47,26 @@ Tree = list[tuple[int, assets.Fields, dict[str, Any]]]
 
 def windows(files: assets.Files) -> ElementTree.Element:
     found = ElementTree.Element("windows")
-    for place, manager in files.of_class(None, "AC.MenuManager"):
-        for pointer in manager["menus"]:
-            where, menu = files.follow(place, pointer)
-            elements = [_element(files, where, part) for part in menu["elements"]]
-            window = ElementTree.SubElement(found, "window", {"title": menu["title"], **_clicked(menu)})
-            _add(window, *_tree(files, where, menu["canvas"]), elements)
-            for title, script, field in COPIED:
-                if title == menu["title"]:
-                    holder, held = next(files.of_class(None, script))
-                    copy = ElementTree.SubElement(window, "copy")
-                    _add(copy, *_tree(files, holder, held[field]), [])
-                    copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
-    found.extend(ElementTree.Element("shows", kind=kind.removeprefix("AC.")) for kind in SHOWS)
-    found.extend(rooms(files))
-    for name, called in sorted(set(people(files))):
+    for where, menu in files.menus():
+        elements = [_element(files, where, part) for part in menu["elements"]]
+        window = ElementTree.SubElement(found, "window", {"title": menu["title"], **_clicked(menu)})
+        _add(window, *_tree(files, where, menu["canvas"]), elements)
+        for title, script, field in COPIED:
+            if title == menu["title"]:
+                holder, held = next(files.of_class(None, script))
+                copy = ElementTree.SubElement(window, "copy")
+                _add(copy, *_tree(files, holder, held[field]), [])
+                copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
+    found.extend(ElementTree.Element("shows", kind=kind.removeprefix("AC.")) for kind in steps.SHOWS)
+    found.extend(rooms.rooms(files))
+    for name, called in sorted(set(rooms.people(files))):
         ElementTree.SubElement(found, "person", name=name, called=called)
-    for (scene, name), is_seen in sorted(set(steps(files))):
+    for (scene, name), is_seen in sorted(set(steps.shown(files))):
         ElementTree.SubElement(found, "step", {"where": scene, "name": name, **({"seen": "1"} if is_seen else {})})
     _, speech = next(files.of_class(None, "AC.SpeechManager"))
     for line in speech["lines"]:
         ElementTree.SubElement(found, "text", number=str(line["lineID"])).text = line["text"]
     return found
-
-
-def rooms(files: assets.Files) -> Iterator[ElementTree.Element]:
-    place, player = next(files.of_class(None, "AC.Player"))
-    shared = {name for scene, file in files.places() if scene == assets.SHARED for name in _poses(files, file)}
-    for scene, file in files.scenes():
-        room = ElementTree.Element("room", title=scene)
-        root = ElementTree.SubElement(room, "part", name=scene)
-        for at, thing in files.of_class(file, "AC.Hotspot"):
-            somebody = files.above(at, thing, "AC.NPC")
-            named = thing["hotspotName"] or files.owner(at, thing)
-            _stand(files, root, "Thing" if somebody is None else "Person", at if somebody is None else somebody, named)
-        for at, _ in files.of_class(file, "AC.AC_Trigger"):
-            _stand(files, root, "Way", at, "")
-        ElementTree.SubElement(root, "part", name=files.owner(place, player))
-        room.extend(ElementTree.Element("picture", name=name) for name in sorted(shared | set(_poses(files, file))))
-        yield room
-
-
-def _poses(files: assets.Files, file: Any) -> Iterator[str]:
-    """How everybody in a file can stand: from the start, and from a step of a script on."""
-    yield from (person["idleAnimSprite"] for _, person in files.of_class(file, "AC.NPC") if person["idleAnimSprite"])
-    for _, step in files.of_class(file, "AC.ActionCharAnim"):
-        if (step["method"], step["standard"]) == (STANDS, IDLE):
-            yield step["clip2D"]
-
-
-def _stand(files: assets.Files, room: ElementTree.Element, control: str, place: Any, named: str) -> None:
-    """Puts somebody or something in a room, with all that hangs under them."""
-    name, *under = (held["m_Name"] for _, held, _ in files.tree(place, files.fields(place)["m_GameObject"]))
-    part = ElementTree.SubElement(room, "part", name=name, control=control, text=named)
-    part.extend(ElementTree.Element("part", name=one) for one in under)
-
-
-def people(files: assets.Files) -> Iterator[tuple[str, str]]:
-    """The object of everybody who can speak, and the name the game shows under the mouse, empty without one."""
-    for kind in ("AC.NPC", "AC.Player"):
-        for place, person in files.of_class(None, kind):
-            parts = [part for _, _, parts in files.tree(place, person["m_GameObject"]) for part in parts]
-            named = [files.fields(part)["hotspotName"] for part in parts if files.script(part) == "AC.Hotspot"]
-            yield files.owner(place, person), named[0] if named else ""
-
-
-def steps(files: assets.Files) -> Iterator[tuple[tuple[str, str], bool]]:
-    """The scene and the name of every step that shows something, and whether something is seen then: a sound is only
-    heard, and a picture that is elsewhere at once is there with whatever begins in it."""
-    for scene, file in files.places():
-        for kind, field in SHOWS.items():
-            for place, step in files.of_class(file, kind):
-                name = step[field] if field == "clip2D" else files.name_of(place, step[field])
-                if name and not (kind in LEFT_OUT and step[LEFT_OUT[kind]]):
-                    is_seen = step["transitionTime"] > 0 if kind == "AC.ActionCamera" else kind not in SOUNDS
-                    yield ("Room" if scene == assets.SHARED else scene, name), is_seen
 
 
 def _clicked(menu: assets.Fields) -> dict[str, str]:

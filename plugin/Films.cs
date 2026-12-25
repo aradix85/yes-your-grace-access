@@ -4,29 +4,25 @@
 using System;
 using AC;
 using HarmonyLib;
-using UnityEngine.SceneManagement;
-using SceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace YesYourGraceAccess
 {
     internal sealed class Films
     {
         private static Action<AC.Action> begins = null!;
-        private readonly string[] lines;
+        private readonly Scenes scenes;
         private readonly Words words;
-        private readonly Rooms rooms;
-        private Scene scene;
-        private Meanings meanings;
+        private readonly People people;
+        private Meanings? followed;  // of the scene in which that began
         private Crowd? crowd;  // as long as who comes into the picture is told
         private string[] things = new string[0];  // which are told with them
         private _Camera? shown;  // the picture that was gone to then
 
-        public Films(string[] lines, Words words, Rooms rooms)
+        public Films(Scenes scenes, Words words, People people)
         {
-            this.lines = lines;
+            this.scenes = scenes;
             this.words = words;
-            this.rooms = rooms;
-            meanings = new Meanings(lines);
+            this.people = people;
         }
 
         // Hears of each step as it begins, in the order of the game and between the lines of a talk. The
@@ -56,17 +52,11 @@ namespace YesYourGraceAccess
         // Empty for what means nothing.
         public string Sentence(string name)
         {
-            Scene now = SceneManager.GetActiveScene();
-            if (now != scene)
-            {
-                scene = now;
-                meanings = new Meanings(lines, now.name, nameof(Room));
-                crowd = null;
-            }
-
+            Meanings meanings = scenes.Now();
             if (meanings.Find(Meaning.People, name) is string[] with)
             {
                 crowd = new Crowd(meanings, words);
+                followed = meanings;
                 things = with;
                 shown = null;
             }
@@ -80,7 +70,7 @@ namespace YesYourGraceAccess
             if (crowd == null) return string.Empty;
             _Camera now = KickStarter.mainCamera.attachedCamera;
             if (shown == null) shown = now;
-            if (now == shown && SceneManager.GetActiveScene() == scene && !KickStarter.stateHandler.IsInGameplay()) return crowd.Tell(rooms.Drawn(things));
+            if (now == shown && scenes.Now() == followed && !KickStarter.stateHandler.IsInGameplay()) return crowd.Tell(people.Drawn(things));
             crowd = null;
             return string.Empty;
         }

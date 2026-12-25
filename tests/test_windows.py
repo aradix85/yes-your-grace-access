@@ -6,6 +6,8 @@ from xml.etree import ElementTree
 import pytest
 
 import assets
+import rooms
+import steps
 import windows
 
 ANSWER = 2  # the kind of text an answer is
@@ -72,7 +74,7 @@ def test_the_rows_the_game_copies_are_there(found: dict[str, ElementTree.Element
 
 
 def test_a_room_holds_its_people_with_what_hangs_under_them_its_things_and_its_ways_out(files: assets.Files) -> None:
-    throne_room = next(room for room in windows.rooms(files) if room.attrib["title"] == "ThroneRoom")
+    throne_room = next(room for room in rooms.rooms(files) if room.attrib["title"] == "ThroneRoom")
     assert len(throne_room[0]) == 38 + 2 + 1  # and the king; the 38 were counted in the running game
     assert part(throne_room, "Audry").attrib == {"name": "Audry", "control": "Person", "text": "Audry"}
     assert "AdvisorTip" in {under.attrib["name"] for under in part(throne_room, "Audry")}
@@ -84,20 +86,20 @@ def test_a_room_holds_its_people_with_what_hangs_under_them_its_things_and_its_w
 
 
 def test_nearly_everybody_who_speaks_has_a_name_under_the_mouse(files: assets.Files) -> None:
-    called = dict(windows.people(files))
+    called = dict(rooms.people(files))
     assert called["Cook"] == "Cook"
     assert {name for name, shown in called.items() if not shown} == {"King Eryk", "SoldierLeft", "SoldierRight"}
 
 
 def test_a_step_that_shows_something_goes_by_the_name_of_what_it_shows(files: assets.Files) -> None:
-    steps = dict(windows.steps(files))
-    assert steps["CastleWallSiege", "GateRammed"]  # an animation
-    assert steps["Mountains", "BattleSnowedIn"]  # an object that comes; one that goes is left out
-    assert ("CastleWallSiege", "ReinforcedGateNight") in steps
-    assert ("TheRitual", "AureleaRitualIdle") not in steps  # how she lies from then on
-    assert steps["BedChamber", "ZoomLeft"]
-    assert not steps["BedChamber", "ZoomRight"]  # the picture is there at once
-    assert not steps["Room", "Flashback_Begin"]  # a sound, in a script that any scene can run
+    shown = dict(steps.shown(files))
+    assert shown["CastleWallSiege", "GateRammed"]  # an animation
+    assert shown["Mountains", "BattleSnowedIn"]  # an object that comes; one that goes is left out
+    assert ("CastleWallSiege", "ReinforcedGateNight") in shown
+    assert ("TheRitual", "AureleaRitualIdle") not in shown  # how she lies from then on
+    assert shown["BedChamber", "ZoomLeft"]
+    assert not shown["BedChamber", "ZoomRight"]  # the picture is there at once
+    assert not shown["Room", "Flashback_Begin"]  # a sound, in a script that any scene can run
 
 
 def test_the_colours_that_mean_something_are_those_the_scripts_hold(files: assets.Files) -> None:

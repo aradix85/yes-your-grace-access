@@ -5,13 +5,13 @@ one that fails; of a failed one the output is shown. .githooks\pre-commit runs t
 a new clone switches that on with: git config core.hooksPath .githooks
 """
 
-import io
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import console
 import game
 
 BASE = Path(__file__).parents[1]
@@ -57,8 +57,7 @@ def passes(check: tuple[str, list[list[str]]]) -> bool:
 
 
 def main() -> int:
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a failed test may show any character
+    console.speak_utf8()
     subprocess.run([*PYTHON, "coverage", "erase"], cwd=BASE, check=True)  # what a check that was broken off left behind
     with ThreadPoolExecutor() as together:
         good = all(list(together.map(passes, CHECKS.items())))

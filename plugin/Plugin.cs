@@ -39,15 +39,17 @@ namespace YesYourGraceAccess
         private void Begin()
         {
             if (NativeMethods.IsSpeaking(out _) == NativeMethods.IsTooOld) nvda.Queue(words[Word.OldNvda]);
+            KeepLogSmall();
             string[] meanings = File.ReadAllLines(Beside(Meanings.File));
             var talk = new Talk(new Meanings(meanings, nameof(Talk)), words);
             windows = new Windows(meanings, words, talk);
-            rooms = new Rooms(meanings, words, talk);
-            films = new Films(meanings, words, rooms);
+            var scenes = new Scenes(meanings);
+            var people = new People(words, talk);
+            rooms = new Rooms(scenes, words, people);
+            films = new Films(scenes, words, people);
             hand = new Hand(words);
             keys = new Keys(Config, words);
             if (Config.Bind(nameof(OnScreen), nameof(OnScreen.StartInWindow), true, words[Word.StartInWindow]).Value) OnScreen.StartInWindow();
-            OnScreen.KeepLogSmall();
             OnScreen.Listen(harmony, options => Guard(() => OnScreen.KeepSize(options)));
             layer = new Layer(nvda, Pointer.Use, Talk.GoOn, Hand.PutBack, Pointer.Reaches, keys.List);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
@@ -64,6 +66,13 @@ namespace YesYourGraceAccess
             // Asked right after this whether it has a time limit, and some seconds are too short to hear the answers.
             AC.EventManager.OnStartConversation += answers => Guard(() => answers.isTimed = false);
             enabled = true;
+        }
+
+        // The picture of the game has to be 1.778 wide, which none of the sizes it offers is to the last decimal, and at any other the
+        // engine writes a warning in the log in every frame, some 100 KB a second. Its own switch for a finished game ends that.
+        private static void KeepLogSmall()
+        {
+            AC.KickStarter.settingsManager.showDebugLogs = AC.ShowDebugLogs.Never;
         }
 
         private void Update()

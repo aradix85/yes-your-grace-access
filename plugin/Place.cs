@@ -123,6 +123,19 @@ namespace YesYourGraceAccess
             return Window.Items;
         }
 
+        // The item one comes to by a key, if any.
+        public Item? Go(Key key)
+        {
+            return key switch
+            {
+                Key.Up => Move(-1),
+                Key.Down => Move(1),
+                Key.First => To(0),
+                Key.Last => To(Window.Items.Count - 1),
+                _ => null,
+            };
+        }
+
         // Null at the ends, which are silent.
         public Item? Move(int by)
         {

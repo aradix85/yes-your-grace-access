@@ -36,7 +36,6 @@ order the game opens them, also within one frame), line (the game's own dialogue
 do not repeat an action, ask `alive` instead.
 """
 
-import io
 import json
 import os
 import shutil
@@ -47,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 import channel
+import console
 import game
 import snippet
 
@@ -181,8 +181,7 @@ def carry_out(words: list[str]) -> Any:
 
 
 def main(words: list[str]) -> int:
-    if isinstance(sys.stdout, io.TextIOWrapper):  # pragma: no branch, a test may catch the output otherwise
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    console.speak_utf8()
     if not words:
         sys.exit(__doc__)
     try:

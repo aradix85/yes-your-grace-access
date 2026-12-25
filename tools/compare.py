@@ -25,13 +25,13 @@ windows in a message when they open for the first time, and that can come over t
 Clean is not proof: a text can be said in the wrong place or at the wrong moment.
 """
 
-import io
 import re
 import sys
 from collections import Counter
 from typing import Any
 
 import bridge
+import console
 import snippet
 
 Part = dict[str, Any]
@@ -136,8 +136,7 @@ def tour(name: str) -> None:
 
 
 def main(words: list[str]) -> None:
-    if isinstance(sys.stdout, io.TextIOWrapper):  # pragma: no branch, a test may catch the output otherwise
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    console.speak_utf8()
     if words:
         tour(words[1] if len(words) > 1 else "")
     else:

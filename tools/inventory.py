@@ -16,13 +16,13 @@ Counting rule: what lies in the files counts once per place it lies in. A person
 copy in two rooms counts twice; what the game makes a copy of while playing counts once.
 """
 
-import io
 import sys
 from collections import Counter
 from collections.abc import Iterator
 from typing import Any
 
 import assets
+import console
 
 Fields = dict[str, Any]
 TIMED, LISTED = "isTimed", "options"
@@ -50,15 +50,13 @@ def rooms(files: assets.Files) -> dict[str, list[str]]:
 def windows(files: assets.Files) -> dict[str, list[str]]:
     """Per window its elements; one that shows no text of its own says so."""
     found = {}
-    for place, manager in files.of_class(None, "AC.MenuManager"):
-        for pointer in manager["menus"]:
-            where, menu = files.follow(place, pointer)
-            lines = []
-            for part in menu["elements"]:
-                _, element = files.follow(where, part)
-                text = element.get("label") or ""
-                lines.append(f"{files.kind(where, part)} {element['title']}: {text or 'NO TEXT'}")
-            found[menu["title"]] = lines
+    for where, menu in files.menus():
+        lines = []
+        for part in menu["elements"]:
+            _, element = files.follow(where, part)
+            text = element.get("label") or ""
+            lines.append(f"{files.kind(where, part)} {element['title']}: {text or 'NO TEXT'}")
+        found[menu["title"]] = lines
     return found
 
 
@@ -66,14 +64,12 @@ def layouts(files: assets.Files) -> dict[str, list[str]]:
     """Per window what it draws, in the order the game keeps it: texts, pictures and controls. What is
     switched off in the file has a minus: the game switches it on when it is needed."""
     found = {}
-    for place, manager in files.of_class(None, "AC.MenuManager"):
-        for pointer in manager["menus"]:
-            where, menu = files.follow(place, pointer)
-            found[menu["title"]] = [
-                f"{'  ' * depth}{'' if held['m_IsActive'] else '-'}{held['m_Name']}{drawn}"
-                for depth, held, parts in files.tree(where, menu["canvas"])
-                if (drawn := "".join(_drawn(files, part) for part in parts))
-            ]
+    for where, menu in files.menus():
+        found[menu["title"]] = [
+            f"{'  ' * depth}{'' if held['m_IsActive'] else '-'}{held['m_Name']}{drawn}"
+            for depth, held, parts in files.tree(where, menu["canvas"])
+            if (drawn := "".join(_drawn(files, part) for part in parts))
+        ]
     return found
 
 
@@ -81,14 +77,12 @@ def pictures(files: assets.Files) -> dict[str, list[str]]:
     """Per picture the windows it can appear in: drawn there from the start, or held by a script of the
     window that puts it there while playing."""
     found: dict[str, set[str]] = {}
-    for place, manager in files.of_class(None, "AC.MenuManager"):
-        for pointer in manager["menus"]:
-            where, menu = files.follow(place, pointer)
-            for _, _, parts in files.tree(where, menu["canvas"]):
-                for part in parts:
-                    if part.type.name == "MonoBehaviour":
-                        for name in files.pictures(part, files.fields(part)):
-                            found.setdefault(name, set()).add(menu["title"])
+    for where, menu in files.menus():
+        for _, _, parts in files.tree(where, menu["canvas"]):
+            for part in parts:
+                if part.type.name == "MonoBehaviour":
+                    for name in files.pictures(part, files.fields(part)):
+                        found.setdefault(name, set()).add(menu["title"])
     return {name: sorted(windows) for name, windows in sorted(found.items())}
 
 
@@ -169,8 +163,7 @@ def counts(files: assets.Files) -> Iterator[str]:
 
 
 def main(words: list[str]) -> None:
-    if isinstance(sys.stdout, io.TextIOWrapper):  # pragma: no branch, a test may catch the output otherwise
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    console.speak_utf8()
     files = assets.Files()
     if not words:
         print("\n".join(counts(files)))

@@ -160,7 +160,7 @@ namespace YesYourGraceAccess
         private void Answer(Place place, Key key)
         {
             if (key is Key.Press or Key.Less or Key.More or Key.LookOrPutBack) Use(place, key);
-            else if (Keys.Walk(place, key) is Item item) nvda.Replace(item.Text);
+            else if (place.Go(key) is Item item) nvda.Replace(item.Text);
         }
 
         private void Use(Place place, Key key)
