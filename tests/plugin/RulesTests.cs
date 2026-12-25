@@ -60,6 +60,16 @@ namespace YesYourGraceAccess.Tests
             None(declared.Where(symbol => !called.Contains(symbol) && !IsCalledFromOutside(symbol)).Select(symbol => symbol.ToDisplayString()));
         }
 
+        // The tests on what a script shows go by the steps tools\windows.py takes out of the game's files, and the plugin by those it
+        // knows itself. The camera is not among them: the engine tells of that apart.
+        [Fact]
+        public void The_plugin_knows_the_steps_that_show_something()
+        {
+            IEnumerable<string> known = Source.Plugin.Where(node => Source.File(node) == "Films.cs").OfType<SwitchExpressionArmSyntax>()
+                .Select(arm => arm.Pattern switch { DeclarationPatternSyntax pattern => pattern.Type, RecursivePatternSyntax pattern => pattern.Type, _ => null }).OfType<TypeSyntax>().Select(type => type.ToString());
+            Assert.Equal(GameWindow.KindsOfSteps.Where(kind => kind != "ActionCamera").OrderBy(kind => kind, StringComparer.Ordinal), known.OrderBy(kind => kind, StringComparer.Ordinal));
+        }
+
         private static void None(IEnumerable<string> breaches)
         {
             Assert.True(!breaches.Any(), string.Join(Environment.NewLine, breaches));

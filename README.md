@@ -51,7 +51,7 @@ Tell it [here](https://github.com/aradix85/yes-your-grace-access/issues): what y
 
 ## Translate
 
-You hear the game in the language you play it in. The words of the mod itself stand in `BepInEx\plugins\YesYourGraceAccess\words.txt`, with at the top how to translate them. Keep a copy of your translation: a new version puts the English file back.
+You hear the game in the language you play it in. The words of the mod itself stand in `BepInEx\plugins\YesYourGraceAccess\words.txt`, with at the top how to translate them. Your translation stays when a new version comes, and what it does not have yet is said in English.
 
 ## Build
 

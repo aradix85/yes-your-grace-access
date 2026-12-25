@@ -32,7 +32,7 @@ namespace YesYourGraceAccess
         // Before the first one opens the engine has no list yet.
         public List<Window> Read()
         {
-            if (opened.Count > 0) before = PlayerMenus.GetMenus().Where(menu => menu.IsOn() && menu.IsUnityUI()).Select(Read).OfType<Window>().ToList();
+            if (opened.Count > 0) before = PlayerMenus.GetMenus().Where(menu => menu.IsOn()).Select(Read).OfType<Window>().ToList();
             return before;
         }
 

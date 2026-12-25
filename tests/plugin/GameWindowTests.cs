@@ -184,8 +184,19 @@ namespace YesYourGraceAccess.Tests
             Assert.Equal("close", Read(Of("Castle Map")).Items.Last().Text);
             Assert.Equal("close", Read(Of("Lord Panel")).Items.Last().Text);
             Assert.Equal("CONTINUE", Read(Of("Letter")).Items.Last().Text);
+            Assert.Equal("CANCEL", Read(Of("Confirm New Game")).Items.Last().Text);
+            Assert.Equal("BACK", Read(Of("Intro Message")).Items.Last().Text);
             List<string> map = Read(Of("Map")).Items.Select(item => item.Text).ToList();
             Assert.Equal(new[] { "General", "Witch", "Hunter", "Cancel 2" }, map.GetRange(map.IndexOf("General"), 4));
+        }
+
+        // Each has the name of who is on it, and B&W when it is in grey. The one of Asalia and Maya together has only half of hers.
+        [Fact]
+        public void Who_is_in_a_picture_at_the_end_and_whether_in_colour_is_what_its_name_says()
+        {
+            List<Match> lines = GameWindow.Lines(Meanings.File).Select(line => Regex.Match(line, @"^picture (\w+)EndSlide(B&W)?_0 = (\w+), (\w+)$")).Where(line => line.Success).ToList();
+            Assert.Equal(19, lines.Count);
+            Assert.All(lines, line => Assert.Equal((line.Groups[1].Value, line.Groups[2].Success ? "InGrey" : "InColour"), (line.Groups[3].Value, line.Groups[4].Value)));
         }
 
         [Fact]

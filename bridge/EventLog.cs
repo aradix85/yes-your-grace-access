@@ -23,10 +23,11 @@ namespace YesYourGraceBridge
             if (entries.Count > Length) entries.Dequeue();
         }
 
-        // What the log holds after that number.
+        // What the log holds after that number. What it had to let go is not passed over in silence.
         public static object After(string number)
         {
             int since = int.Parse(number, CultureInfo.InvariantCulture);
+            if (entries.Count > 0 && since < (int)entries.Peek()[0] - 1) throw new InvalidOperationException("the log begins at " + entries.Peek()[0]);
             return entries.Where(entry => (int)entry[0] > since).ToList();
         }
     }

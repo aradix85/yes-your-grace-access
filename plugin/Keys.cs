@@ -36,10 +36,10 @@ namespace YesYourGraceAccess
             chosen = fromTheStart.ToDictionary(one => one.Key, one => settings.Bind(nameof(Keys), one.Key.ToString(), new KeyboardShortcut(one.Value), Does(one.Key)));
         }
 
-        // The key that goes down in this frame, if any.
+        // The key that goes down in this frame, if any. One with Ctrl goes before the same without, which goes down too.
         public Key? Pressed()
         {
-            return chosen.Keys.Where(IsDown).Select(key => (Key?)key).FirstOrDefault();
+            return chosen.Keys.Where(IsDown).OrderByDescending(key => chosen[key].Value.Modifiers.Count()).Select(key => (Key?)key).FirstOrDefault();
         }
 
         // The item one comes to by a key, if any.

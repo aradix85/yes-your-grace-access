@@ -1,6 +1,7 @@
 // Where the loader and the engine come in.
 using System;
 using System.IO;
+using System.Linq;
 using BepInEx;
 using HarmonyLib;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace YesYourGraceAccess
     [BepInIncompatibility("com.hasajaza.yesyourgraceaccess")]  // both answer the same keys: as long as that one is there only it loads
     public sealed class Plugin : BaseUnityPlugin
     {
-        private const int Patience = 30;  // frames: half a second as the game usually runs
+        private const int Patience = 30;  // frames, of which the game makes 48 to some 220 a second; NVDA begins within a fortieth of one
         private static readonly Harmony harmony = new(nameof(YesYourGraceAccess));
         private Nvda nvda = null!;
         private Words words = null!;
@@ -28,8 +29,8 @@ namespace YesYourGraceAccess
         private void Awake()
         {
             if (NativeMethods.LoadLibrary(Beside(NativeMethods.Client)) == IntPtr.Zero) throw new FileNotFoundException(null, NativeMethods.Client);
-            words = new Words(File.ReadAllLines(Beside(Words.File)), GameTexts.Get);
-            nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience, words[Word.Patience]).Value);
+            words = new Words(File.ReadAllLines(Beside(Words.File)).Concat(Translation()), GameTexts.Get);
+            nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, IsBusy, Config.Bind(nameof(Nvda), nameof(Patience), Patience, words[Word.Patience]).Value);
             enabled = false;
             Guard(Begin);
         }
@@ -46,13 +47,14 @@ namespace YesYourGraceAccess
             hand = new Hand(words);
             keys = new Keys(Config, words);
             if (Config.Bind(nameof(OnScreen), nameof(OnScreen.StartInWindow), true, words[Word.StartInWindow]).Value) OnScreen.StartInWindow();
-            OnScreen.Mend(harmony);
+            OnScreen.KeepLogSmall();
+            OnScreen.Listen(harmony, options => Guard(() => OnScreen.KeepSize(options)));
             layer = new Layer(nvda, Pointer.Use, Talk.GoOn, Hand.PutBack, Pointer.Reaches, keys.List);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => OnScreen.Opens(menu));
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnSwitchCamera += (_, to, _) => Guard(() => layer.Show(films.Sentence(to.name)));
-            Films.Listen(harmony, name => Guard(() => layer.Show(films.Sentence(name))));
+            Films.Listen(harmony, step => Guard(() => layer.Show(films.Sentence(step))));
             AC.EventManager.OnEnterGameState += state => Guard(() => { if (state == AC.GameState.Normal) talk.Ends(); });
 
             AC.EventManager.OnChangeLanguage += _ => Guard(layer.Translate);
@@ -60,7 +62,7 @@ namespace YesYourGraceAccess
             AC.EventManager.OnRestartGame += () => Guard(Forget);
 
             // Asked right after this whether it has a time limit, and some seconds are too short to hear the answers.
-            AC.EventManager.OnStartConversation += answers => answers.isTimed = false;
+            AC.EventManager.OnStartConversation += answers => Guard(() => answers.isTimed = false);
             enabled = true;
         }
 
@@ -84,10 +86,23 @@ namespace YesYourGraceAccess
             layer.Frame(rooms.Read(), windows.Read(), keys.Pressed());
         }
 
+        // With another program in front NVDA is taken too, though it may be silent: the game goes on then, and what it has to tell waits.
+        private static bool IsBusy()
+        {
+            return !Application.isFocused || (NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks);
+        }
+
         private void Forget()
         {
             hand.Forget();
             layer.Forget();
+        }
+
+        // Beside the settings, where a new version of the mod leaves it alone.
+        private string[] Translation()
+        {
+            string file = Path.ChangeExtension(Config.ConfigFilePath, Words.File);
+            return File.Exists(file) ? File.ReadAllLines(file) : new string[0];
         }
 
         private string Beside(string file)

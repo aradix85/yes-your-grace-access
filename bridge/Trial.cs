@@ -25,6 +25,7 @@ namespace YesYourGraceBridge
             harmony.Patch(AccessTools.Method(typeof(SaveFileHandler_SystemFile), "GetSaveDirectory"), new HarmonyMethod(typeof(Trial), nameof(OwnFolder)));
             // Not through the property: that reads the options at once, and the game is not that far yet.
             AccessTools.Field(typeof(Options), "optionsFileHandlerOverride").SetValue(null, new TrialOptions());
+            // Our layer is silent as long as another program is in front, and a trial never is.
             harmony.Patch(AccessTools.PropertyGetter(typeof(Application), nameof(Application.isFocused)), postfix: new HarmonyMethod(typeof(Trial), nameof(Yes)));
             harmony.Patch(AccessTools.PropertyGetter(typeof(Input), nameof(Input.mousePosition)), postfix: new HarmonyMethod(typeof(Trial), nameof(Pointer)));
             // The game goes full screen by itself once its options are there, and that takes the foreground.

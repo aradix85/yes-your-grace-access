@@ -1,11 +1,13 @@
 """What the bridge's Python side does with the answers of the game, without a game."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 import bridge
+import build
 import channel
 import snippet
 from fake_game import FakeGame
@@ -94,3 +96,13 @@ def test_no_answer_is_unknown_and_a_refusal_is_no(
 def test_without_a_command_the_explanation_is_given() -> None:
     with pytest.raises(SystemExit, match="Start the game with the bridge"):
         bridge.main([])
+
+
+def test_what_the_bridge_asks_of_the_plugin_by_name_is_there() -> None:
+    asks = (build.BASE / "bridge" / "Layer.cs").read_text(encoding="utf-8")
+    plugin = "\n".join(path.read_text(encoding="utf-8") for path in (build.BASE / "plugin").glob("*.cs"))
+    names = set(re.findall(r'(?:Field|Property|Method)\((?:\w+, )?"(\w+)"', asks))
+    assert {"windows", "isSpeaking", "Queue", "Front"} <= names
+    assert not [
+        name for name in names if not re.search(rf"^ {{8}}(?:private|public) .*\b{name}\b", plugin, re.MULTILINE)
+    ]

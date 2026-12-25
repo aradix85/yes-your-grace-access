@@ -12,7 +12,8 @@ while playing too, and the rows the game makes in it while playing, as copies of
 script holds. After the windows stand the rooms in the same way: all people, things and
 places where walking does something, with the king last and for pictures how anybody there can stand. Then
 everybody who can speak, with the name the game shows under the mouse, the steps of the scripts that show something,
-each with its scene, or Room for a script that any can run, and the texts of the game with their numbers.
+each with its scene, or Room for a script that any can run, the kinds of such steps, and the texts of the game with
+their numbers.
 The file holds texts of the game, so it stays where git does not look.
 """
 
@@ -75,6 +76,7 @@ def windows(files: assets.Files) -> ElementTree.Element:
                     copy = ElementTree.SubElement(window, "copy")
                     _add(copy, *_tree(files, holder, held[field]), [])
                     copy[0].attrib["name"] += "(Clone)"  # as the running game calls it
+    found.extend(ElementTree.Element("shows", kind=kind.removeprefix("AC.")) for kind in SHOWS)
     found.extend(rooms(files))
     for name, called in sorted(set(people(files))):
         ElementTree.SubElement(found, "person", name=name, called=called)

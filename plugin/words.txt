@@ -1,5 +1,6 @@
 # What the mod says besides what stands on the screen.
-# To translate: change what stands after the equals sign, never what stands before it. In the place of {0}
+# To translate: copy this file to the folder BepInEx\config, under the name aradix85.yesyourgraceaccess.words.txt, and change it there: a new
+# version of the mod leaves that one alone, and what is not in it is said in English. Change what stands after the equals sign, never what stands before it. In the place of {0}
 # comes a number, or what the remark above the line says, and in that of {1} a second one. Leave a line with
 # only a number after the equals sign: that is the number of a text of the game itself, which it has in all
 # its languages. A line that begins with # is not read.

@@ -32,7 +32,9 @@ CHECKS = {
         [str(TESTS / "YesYourGraceAccess.Tests.exe")],
     ],
     **{
-        f"{tests.stem} passes": [[*PYTHON, "coverage", "run", "-m", "pytest", "-q", "--tb=short", str(tests)]]
+        f"{tests.stem} passes": [
+            [*PYTHON, "coverage", "run", "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", str(tests)]
+        ]
         for tests in sorted((BASE / "tests").glob("test_*.py"))
     },
 }

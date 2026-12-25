@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace YesYourGraceAccess
 {
@@ -16,13 +17,19 @@ namespace YesYourGraceAccess
     internal sealed class Words
     {
         public const string File = "words.txt";
-        private readonly Dictionary<string, string> words;
+        private readonly Dictionary<string, string> words = new();
         private readonly Func<int, string> ofTheGame;
 
+        // The lines of a translation come after our own and take their place. What it does not have stays English, and so does a line that
+        // cannot be said: without an equals sign, or with other places to put something in than ours has.
         public Words(IEnumerable<string> lines, Func<int, string> ofTheGame)
         {
             this.ofTheGame = ofTheGame;
-            words = DataFile.Lines(lines).Select(line => line.Split(new[] { '=' }, 2)).ToDictionary(line => line[0].Trim(), line => line[1].Trim());
+            foreach (string[] line in DataFile.Lines(lines).Select(line => line.Split(new[] { '=' }, 2)).Where(line => line.Length > 1))
+            {
+                string name = line[0].Trim();
+                if (!words.TryGetValue(name, out string ours) || Places(ours).SequenceEqual(Places(line[1]))) words[name] = line[1].Trim();
+            }
         }
 
         public string this[string name] => int.TryParse(words[name], NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? ofTheGame(number) : words[name];
@@ -35,6 +42,11 @@ namespace YesYourGraceAccess
         public string Called(Enum key)
         {
             return words.ContainsKey(key.ToString()) ? this[key.ToString()] : key.ToString();
+        }
+
+        private static IEnumerable<string> Places(string text)
+        {
+            return Regex.Matches(text, "{[0-9]}|[{}]").Cast<Match>().Select(place => place.Value).OrderBy(place => place, StringComparer.Ordinal);
         }
 
         // With what belongs in its places, {0} and so on.

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+import build
 import game
 import pack
 
@@ -31,6 +32,11 @@ def test_it_holds_what_goes_into_the_folder_of_the_game_and_nothing_else(dist: P
     core = {f"BepInEx/core/{path.name}" for path in game.CORE.iterdir()}
     assert "BepInEx/core/BepInEx.Preloader.dll" in core
     assert names - core == {"winhttp.dll", "doorstop_config.ini", OURS}
+
+
+def test_no_other_library_goes_along() -> None:
+    nvda = build.BASE / "plugin" / "nvda"
+    assert {path.name for path in nvda.iterdir()} == {"nvdaControllerClient.dll", "nvdaControllerClient-license.txt"}
 
 
 def test_loadstone_gets_the_version_and_the_hash_and_all_the_mod_says_of_itself(dist: Path) -> None:
