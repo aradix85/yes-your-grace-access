@@ -18,6 +18,6 @@
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.Physics2DModule.dll" />
     <Reference Include="$(Managed)\UnityEngine.UI.dll;$(Managed)\Assembly-CSharp.dll" />
     <Reference Include="System.Xml.Linq" />
-    <Content Include="..\..\CHANGELOG.md;decoration.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\CHANGELOG.md;..\..\README.md;decoration.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

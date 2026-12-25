@@ -16,16 +16,23 @@ BASE = Path(__file__).parents[1]
 PROJECTS = {"plugin": "YesYourGraceAccess", "bridge": "YesYourGraceBridge"}  # and the name of its folder in the game
 
 
+def compiled(project: str) -> Path:
+    """Where the plugin or the bridge lies, compiled anew, without what an earlier one left there."""
+    made = BASE / project / "bin" / "Release"
+    shutil.rmtree(made, ignore_errors=True)
+    subprocess.run(
+        ["dotnet", "build", BASE / project, "-c", "Release", "-nologo", "-v", "quiet", game.BUILD_PROPERTY], check=True
+    )
+    return made
+
+
 def main() -> None:
     if game.running():
         sys.exit("the game is running and holds the plugins: quit it first")
     for project, name in PROJECTS.items():
-        subprocess.run(
-            ["dotnet", "build", BASE / project, "-c", "Release", "-nologo", "-v", "quiet", game.BUILD_PROPERTY],
-            check=True,
-        )
+        made = compiled(project)
         shutil.rmtree(game.PLUGINS / name, ignore_errors=True)
-        shutil.copytree(BASE / project / "bin" / "Release", game.PLUGINS / name)
+        shutil.copytree(made, game.PLUGINS / name)
     print(f"built into {game.PLUGINS}")
 
 

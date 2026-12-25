@@ -54,6 +54,13 @@ namespace YesYourGraceAccess.Tests
         }
 
         [Fact]
+        public void The_front_page_has_the_same_list()
+        {
+            string[] page = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "README.md"));
+            Assert.Equal(keys.List().Items.Select(item => item.Text).Where(text => text != "close"), page.Where(line => line.StartsWith("- ", StringComparison.Ordinal)).Select(line => line.Substring(2)));
+        }
+
+        [Fact]
         public void The_list_calls_a_key_as_the_player_has_it_now()
         {
             foreach (ConfigDefinition one in settings.Keys.Where(one => one.Key == nameof(Key.Throne))) settings[one].BoxedValue = new KeyboardShortcut(KeyCode.Return, KeyCode.LeftControl);

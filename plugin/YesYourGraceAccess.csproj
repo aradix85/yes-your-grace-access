@@ -6,6 +6,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="BannedSymbols.txt" />
     <None Include="*.txt" Exclude="BannedSymbols.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE.txt" />
     <None Include="nvda\*" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
     <!-- By name and not by the dozen: what the game does not have, such as TextMeshPro, does not build. -->
     <Reference Include="$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.AnimationModule.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.Physics2DModule.dll" Private="false" />

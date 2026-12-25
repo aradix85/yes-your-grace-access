@@ -423,6 +423,12 @@ Tab = tab
 Backspace = backspace
 Escape = escape
 
+# Said as the game starts with an older NVDA, which cannot tell when it is done speaking.
+OldNvda = Yes, Your Grace Access needs NVDA 2026.3 or later: with this one a key can take away what you had not heard yet.
+
+# Said once when something in the mod does not work any more.
+Fault = Something in Yes, Your Grace Access does not work, perhaps because the game was updated: look on its page on GitHub for a new version, or report it there.
+
 # Not said, but written in the settings file, above what can be set there besides the keys.
 StartInWindow = the game starts in a window; without this it can start in full screen
 Patience = after how many frames of the game something new is told although the screen reader never said that it was speaking, as with its speech off

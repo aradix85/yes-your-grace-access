@@ -9,6 +9,7 @@ namespace YesYourGraceAccess
     internal static class NativeMethods
     {
         public const string Client = "nvdaControllerClient.dll";
+        public const int IsTooOld = 1717;  // what NVDA before 2026.3 answers to IsSpeaking, which it does not know
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
         public static extern IntPtr LoadLibrary(string path);
