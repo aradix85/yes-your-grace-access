@@ -423,6 +423,10 @@ Tab = tab
 Backspace = backspace
 Escape = escape
 
+# Not said, but written in the settings file, above what can be set there besides the keys.
+StartInWindow = the game starts in a window; without this it can start in full screen
+Patience = after how many frames of the game something new is told although the screen reader never said that it was speaking, as with its speech off
+
 # Not said. After these a sentence goes on, though they end in a full stop: those that the game's texts
 # use, in all its languages together. A space between each.
 Abbreviations = Mr. M. Sr.

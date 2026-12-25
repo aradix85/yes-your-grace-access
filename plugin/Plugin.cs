@@ -32,9 +32,12 @@ namespace YesYourGraceAccess
             films = new Films(meanings, words, rooms);
             hand = new Hand(words);
             keys = new Keys(Config, words);
-            nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience).Value);
+            nvda = new Nvda(NativeMethods.Speak, NativeMethods.Braille, NativeMethods.Cancel, () => NativeMethods.IsSpeaking(out bool speaks) == 0 && speaks, Config.Bind(nameof(Nvda), nameof(Patience), Patience, words[Word.Patience]).Value);
+            if (Config.Bind(nameof(OnScreen), nameof(OnScreen.StartInWindow), true, words[Word.StartInWindow]).Value) OnScreen.StartInWindow();
+            OnScreen.Mend(harmony);
             layer = new Layer(nvda, Pointer.Use, Talk.GoOn, Hand.PutBack, Pointer.Reaches, keys.List);
             AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => windows.Opens(menu));
+            AC.EventManager.OnMenuTurnOn += (menu, _) => Guard(() => OnScreen.Opens(menu));
             AC.EventManager.OnStartSpeech_Alt += speech => Guard(() => layer.Hear(talk.Line(rooms.NameOf(speech.speaker), speech.FullText, speech.isBackground)));
             AC.EventManager.OnSwitchCamera += (_, to, _) => Guard(() => layer.Show(films.Sentence(to.name)));
             Films.Listen(harmony, name => Guard(() => layer.Show(films.Sentence(name))));

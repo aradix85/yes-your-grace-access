@@ -43,3 +43,5 @@ At the end of the game you hear of every picture who is on it, in colour or in g
 You can keep a list of tasks. Enter on the word tasks opens it, Create a task makes a new one, and Enter on that lets you type. Enter again ends the typing, and you hear the text as the game keeps it. While you type all keys are for the text. Escape gives up what you typed, and opens the menu of the game as well.
 
 Left and right change a volume, a tenth at a time. In the options Enter opens the list of resolutions at the one in use, and the screen changes only when you choose another one there.
+
+The game starts in a window instead of in full screen, beside NVDA and your other programs. When you open its options it stays as it is and they show how it stands, where the game itself went to full screen and to the size of your desktop. Full screen or another size is still yours to choose there. A window keeps its size the next time. Full screen lasts until the game ends, unless you first switch off StartInWindow in the settings file of BepInEx. The log the game writes no longer grows by hundreds of megabytes an hour.
