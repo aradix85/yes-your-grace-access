@@ -1,0 +1,7 @@
+{
+  "mode": "single-mod",
+  "mod": "yes-your-grace-access",
+  "title": "Yes, Your Grace Access",
+  "registries": ["github:aradix85/yes-your-grace-access"],
+  "lockRegistries": true
+}

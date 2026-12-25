@@ -1,0 +1,14 @@
+{
+  "manifestVersion": 1,
+  "kind": "game",
+  "id": "yes-your-grace",
+  "name": "Yes, Your Grace",
+  "detect": {
+    "steam": { "appId": 1115690, "dirName": "Yes, Your Grace" },
+    "gog": {},
+    "markers": ["Yes, Your Grace.exe"]
+  },
+  "userData": {
+    "windows": "${localLow}/Brave At Night/Yes, Your Grace"
+  }
+}

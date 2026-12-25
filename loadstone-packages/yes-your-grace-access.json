@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "id": "yes-your-grace-access",
+  "name": "Yes, Your Grace Access",
+  "description": "Yes, Your Grace for blind players, with the screen reader NVDA. Everything is done by key: conversations, rooms and windows are read out in speech and braille, and choices with a time limit wait for you. It needs NVDA 2026.3 or later. If you have hasajaza's version, first remove it with its own uninstaller.",
+  "authors": ["aradix85"],
+  "license": "MIT",
+  "game": "yes-your-grace",
+  "distributions": {
+    "steam": "supported",
+    "gog": "untested"
+  },
+  "install": [
+    { "step": "extract-archive", "routes": [{ "from": "**", "to": "${gameDir}" }] },
+    {
+      "step": "expect",
+      "checks": [
+        {
+          "fileExists": "${gameDir}/BepInEx/plugins/YesYourGraceAccess/YesYourGraceAccess.dll",
+          "message": "The download does not hold the mod."
+        }
+      ]
+    }
+  ],
+  "userData": ["${gameDir}/BepInEx/config/aradix85.yesyourgraceaccess.cfg"],
+  "launch": [
+    { "step": "open-url", "when": { "distribution": "steam" }, "url": "steam://rungameid/${steam.appId}" },
+    { "step": "run", "when": { "distribution": ["gog", "standalone"] }, "program": "${gameDir}/Yes, Your Grace.exe" }
+  ]
+}

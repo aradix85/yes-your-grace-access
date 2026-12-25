@@ -1,0 +1,21 @@
+# Builds the installer that every release carries: Loadstone, a mod manager made for screen readers, which by
+# installer/profile.json opens straight at this mod. It takes the mod from the newest release here, so it is built anew only
+# for a newer Loadstone, by the commit of that in both places below. Run it by hand:
+#
+#     gh workflow run installer.yml
+#     gh run download --name installer-windows --dir dist
+
+name: Installer
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    uses: bradjrenshaw/loadstone/.github/workflows/build-installer.yml@9062579754cceb5d238ee389d70bf45e5190030a
+    with:
+      profile: installer/profile.json
+      windows-name: YesYourGraceAccessInstaller
+      loadstone-ref: 9062579754cceb5d238ee389d70bf45e5190030a
